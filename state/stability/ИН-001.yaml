@@ -7,14 +7,14 @@ defects:
     text: "Кнопка «Отобразить подтверждённые» прилипла к карточкам счетов — нет отступа (элемент button.b4-btn, #view-home)."
     severity: low
     commit_found: dcbb71a
-    status: open
-    fix_commit: null
+    status: fixed
+    fix_commit: 3c0b11e
     closed_by: null
   - id: ДФ-002
     ref: ЗД-006 (главный экран S1)
     text: "Карточка-заголовок «Счета за <месяц>» прилипла к шапке — нет отступа (элемент div.mm-month)."
     severity: low
     commit_found: dcbb71a
-    status: open
-    fix_commit: null
+    status: fixed
+    fix_commit: 3c0b11e
     closed_by: null

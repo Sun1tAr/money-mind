@@ -160,10 +160,10 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-005.md"
     },
     "ЗД-006": {
-      "status": "changes",
+      "status": "review",
       "loops": 0,
       "interruption_recoveries": 0,
-      "commit": "47c1cf5",
+      "commit": "3c0b11e",
       "write_files": ["src/ui/index.html", "src/ui/app.js", "src/ui/styles/app.css", "src/ui/styles/home.css", "src/ui/screens/home.js", "tests/ui/home.e2e.spec.ts"],
       "parallel_group": null,
       "packet": "state/packets/ИН-001-implementation-ЗД-006.md",
@@ -200,7 +200,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-009.md"
     }
   },
-  "stability": { "open": 2, "closed": 0, "registry": "state/stability/ИН-001.yaml" },
+  "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-001.yaml" },
   "release": null,
   "risk": "normal",
   "break": null,

@@ -70,3 +70,4 @@
 | 2026-12-01T00:40:00Z | project-manager | G6 machine-verdict: `pass` (commit 56cba50; 9/9 ревью approve); H6 поставлен заказчику (локальная приёмка) | `state/gates/ИН-001/G6-56cba50.json` |
 | 2026-11-30T21:19:44Z | заказчик | H6 rejected: 2 дефекта вёрстки S1 (кнопка «Отобразить подтверждённые» и заголовок месяца прилипли); «в остальном хорошо» | чат |
 | 2026-11-30T21:19:44Z | project-manager | Дефекты ДФ-001/ДФ-002 записаны; возврат в `active`, короткий цикл fix → G6 → H6-r2 | `state/stability/ИН-001.yaml` |
+| 2026-11-30T21:30:00Z | implementer | fix ДФ-001/ДФ-002: `[data-block="list"]` → `display:grid; gap:var(--space-3)`; e2e 22/22 | `src/ui/styles/home.css`, `tests/ui/home.e2e.spec.ts` |
