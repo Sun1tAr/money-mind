@@ -53,3 +53,4 @@
 | 2026-11-30T19:52:00Z | decomposition | `decomposition`: 9 ЗД (DAG ацикличен, КП 15/15), parallel_group `pg-services`={ЗД-003,004,005}; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-001/` |
 | 2026-11-30T19:56:04Z | cicd | `cicd` build: ci.yml, docs/ci/pipeline.yaml, compose.prod.yaml, env examples, scripts, customer/guides; Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
 | 2026-11-30T19:56:04Z | project-manager | G5 machine-verdict: `pass` (commit 12c8d95); поток 3 → `implementation` | `state/gates/ИН-001/G5-12c8d95.json` |
+| 2026-11-30T20:05:00Z | implementer | `ЗД-001` домен/валидация: 19 тестов зелёные, покрытие 100% строк; ИК-001; Handoff принят | `src/domain/`, `tests/domain/`, `docs/tree.yaml` |

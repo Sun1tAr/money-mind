@@ -94,7 +94,18 @@
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
-  "tasks": {},
+  "tasks": {
+    "ЗД-001": {
+      "status": "review",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": "023feb6",
+      "write_files": ["src/domain/types.ts", "src/domain/validation.ts", "tests/domain/validation.test.ts"],
+      "parallel_group": null,
+      "packet": "state/packets/ИН-001-implementation-ЗД-001.md",
+      "handoff": "state/handoffs/ИН-001-implementation-ЗД-001.md"
+    }
+  },
   "stability": { "open": 0, "closed": 0, "registry": null },
   "release": null,
   "risk": "normal",
