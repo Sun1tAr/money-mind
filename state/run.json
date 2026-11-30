@@ -1,14 +1,14 @@
 {
   "schema": "b4e/run@4",
   "project": "money-mind",
-  "initiative": "ИН-001",
-  "flow": 3,
-  "stage": "implementation",
+  "initiative": null,
+  "flow": null,
+  "stage": null,
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "in_progress",
+  "status": "idle",
   "waiting_hitl": null,
   "gates": {
     "G1": {
@@ -67,6 +67,20 @@
       "evidence": ["customer/approvals/ИН-001-H6-r2.md", "state/releases/ИН-001-233327c.yaml", "state/gates/ИН-001/G6-233327c.json"],
       "loops": 1,
       "at": "2026-11-30T21:30:18Z"
+    },
+    "H7": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-001/H7-936b802.json",
+      "evidence": ["customer/approvals/ИН-001-H7.md", "state/stability/ИН-001.yaml"],
+      "loops": 0,
+      "at": "2026-11-30T22:26:06Z"
+    },
+    "G7": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-001/G7-e55a337.json",
+      "evidence": ["archive/ИН-001/", "state/accumulator.yaml", "customer/inbox.md"],
+      "loops": 0,
+      "at": "2026-11-30T22:37:02Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -112,6 +126,13 @@
       "at": "2026-11-30T21:40:00Z",
       "by": "заказчик",
       "record": "customer/approvals/ИН-001-H6-r2.md"
+    },
+    "H7": {
+      "status": "approved",
+      "rev": 1,
+      "at": "2026-11-30T22:25:21Z",
+      "by": "заказчик",
+      "record": "customer/approvals/ИН-001-H7.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -207,11 +228,11 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-009.md"
     }
   },
-  "stability": { "open": 1, "closed": 3, "registry": "state/stability/ИН-001.yaml" },
+  "stability": { "open": 0, "closed": 4, "registry": "state/stability/ИН-001.yaml" },
   "release": { "commit": "233327c", "contours": ["stage"], "record": "state/releases/ИН-001-233327c.yaml", "delivery": "github-release" },
   "risk": "normal",
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T18:54:47Z",
-  "updated_at": "2026-11-30T18:57:11Z"
+  "updated_at": "2026-11-30T22:37:02Z"
 }

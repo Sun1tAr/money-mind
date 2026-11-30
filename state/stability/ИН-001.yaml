@@ -33,6 +33,6 @@ defects:
     severity: high
     commit_found: null
     found_at: 2026-11-30T22:05:00Z
-    status: open
-    fix_commit: null
-    closed_by: null
+    status: fixed
+    fix_commit: 9415698
+    closed_by: "заказчик: CI зелёный (джобы apk/release)"
