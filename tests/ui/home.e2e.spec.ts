@@ -1,0 +1,344 @@
+/**
+ * Сквозная проверка пути S1 «Главный» — ЗД-006.
+ *
+ * Покрывает КП-001…КП-009 (docs/tree.yaml). Проверка выполняется в реальном браузере
+ * (Playwright/Chromium): приложение `src/ui/` загружается по HTTP, разметка и обработчики
+ * работают без подмены DOM. Сервисы (`MonthViewService`, `ConfirmationService`) — реальные
+ * модули `src/services/*.ts`; статический сервер отдаёт их, снимая типы через
+ * `node:module.stripTypeScriptTypes`.
+ *
+ * Хранилище подставляется через контракт `AccountRepository`/`ConfirmationRepository`
+ * (api/contracts.md §4): `window.__MM_SEED__` наполняет браузерное in-memory хранилище;
+ * для состояния «Ошибка» подставляется отказывающий репозиторий через
+ * `window.__MM_REPOSITORIES__`. Момент времени фиксируется `window.__MM_NOW__`
+ * (период 2026-11), чтобы сценарии были детерминированными.
+ *
+ * Запуск (из каталога projects/money-mind):
+ *   npx playwright test tests/ui/home.e2e.spec.ts
+ */
+import { test, expect, type Page } from '@playwright/test';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { stripTypeScriptTypes } from 'node:module';
+
+/** Корень проекта: ищем вверх каталог с `src/ui/index.html`. */
+function findProjectRoot(start: string): string {
+  let dir = start;
+  for (let i = 0; i < 8; i += 1) {
+    if (fs.existsSync(path.join(dir, 'src', 'ui', 'index.html'))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  throw new Error(`Не найден корень проекта (src/ui/index.html) от ${start}`);
+}
+
+const PROJECT_ROOT = findProjectRoot(process.cwd());
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.ts': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+  '.ico': 'image/x-icon',
+};
+
+/** Статический сервер: раздаёт файлы проекта; для `.ts` снимает типы (Node strip). */
+function createServer(): http.Server {
+  return http.createServer((req, res) => {
+    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    const filePath = path.join(PROJECT_ROOT, urlPath);
+    if (!filePath.startsWith(PROJECT_ROOT)) {
+      res.writeHead(403);
+      res.end('forbidden');
+      return;
+    }
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      res.writeHead(404);
+      res.end('not found');
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    let body: string | Buffer = fs.readFileSync(filePath);
+    if (ext === '.ts') {
+      body = stripTypeScriptTypes(body.toString('utf8'), { mode: 'strip' });
+    }
+    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream' });
+    res.end(body);
+  });
+}
+
+let server: http.Server;
+let baseURL: string;
+let pageErrors: string[];
+
+test.beforeAll(async () => {
+  server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  baseURL = `http://127.0.0.1:${port}`;
+});
+
+test.afterAll(async () => {
+  server.closeAllConnections?.();
+  await new Promise<void>((resolve) => {
+    server.close(() => resolve());
+    server.unref();
+  });
+});
+
+test.beforeEach(async ({ page }) => {
+  pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  // Приложение офлайн: любые внешние запросы (кроме статики проекта) прерываем,
+  // чтобы проверка не зависела от сети и не зависала на внешних ресурсах.
+  await page.route('**/*', (route) => {
+    const url = route.request().url();
+    if (url.startsWith(baseURL) || url.startsWith('data:') || url.startsWith('blob:')) {
+      return route.continue();
+    }
+    return route.abort();
+  });
+});
+
+const NOW = '2026-11-15T12:00:00'; // период 2026-11
+
+/** Открывает главный экран с заданными счетами/подтверждениями и ждёт итогового состояния. */
+async function openHome(page: Page, seed: unknown = {}) {
+  await page.addInitScript(
+    ({ seed, now }) => {
+      (window as unknown as { __MM_SEED__: unknown }).__MM_SEED__ = seed;
+      (window as unknown as { __MM_NOW__: string }).__MM_NOW__ = now;
+    },
+    { seed, now: NOW },
+  );
+  await page.goto(`${baseURL}/src/ui/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector(
+    '[data-block="list"]:not([hidden]), [data-block="empty"]:not([hidden]), '
+    + '[data-block="all-done"]:not([hidden]), [data-block="error"]:not([hidden])',
+  );
+}
+
+const cardIds = (page: Page) =>
+  page.locator('.mm-card').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.id));
+const card = (page: Page, id: string) => page.locator(`.mm-card[data-id="${id}"]`);
+
+// --- КП-001: счета текущего месяца, порядок от старой к новой -----------------
+
+test('КП-001: карточки показаны по возрастанию планируемой даты', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a-late', type: 'out', title: 'Поздний', amountMinor: 100000, planDay: 20, dueDay: 25 },
+      { id: 'a-early', type: 'out', title: 'Ранний', amountMinor: 100000, planDay: 5, dueDay: 10 },
+      { id: 'a-mid', type: 'in', title: 'Средний', amountMinor: 100000, planDay: 12, dueDay: 12 },
+    ],
+  });
+
+  expect(await cardIds(page)).toEqual(['a-early', 'a-mid', 'a-late']);
+  // Подзаголовок — текущий месяц периода [T-02]; плашка списка [T-03].
+  await expect(page.locator('[data-month-label]')).toHaveText('Ноябрь 2026');
+  await expect(page.locator('.mm-month__title')).toHaveText('Счета за ноябрь');
+});
+
+// --- КП-002: карточка показывает данные счёта и кнопку подтверждения ----------
+
+test('КП-002: карточка показывает наименование, сумму со знаком, ссылку и круглую кнопку', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, link: 'https://example.ru/pay/arenda' },
+    ],
+  });
+
+  const first = card(page, 'a1');
+  await expect(first.locator('.mm-card__title')).toHaveText('Аренда офиса');
+  await expect(first.locator('.mm-amount')).toHaveText('\u2212 45 000 ₽');
+  await expect(first.locator('.mm-link')).toBeVisible();
+  await expect(first.locator('.mm-link')).toHaveAttribute('href', 'https://example.ru/pay/arenda');
+  await expect(first.locator('.mm-confirm')).toBeVisible();
+});
+
+// --- КП-003: карточка без гиперссылки ----------------------------------------
+
+test('КП-003: счёт без ссылки — элемент ссылки не показан, остальные данные на месте', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Интернет и связь', amountMinor: 120000, planDay: 8, dueDay: 12 },
+    ],
+  });
+
+  const first = card(page, 'a1');
+  await expect(first.locator('.mm-link')).toHaveCount(0);
+  await expect(first.locator('.mm-card__title')).toHaveText('Интернет и связь');
+  await expect(first.locator('.mm-amount')).toHaveText('\u2212 1 200 ₽');
+  await expect(first.locator('.mm-confirm')).toBeVisible();
+});
+
+// --- КП-004: подтверждение оплаты исходящего счёта ---------------------------
+
+test('КП-004: подтверждение исходящего счёта переводит его в состояние «оплачено»', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+      { id: 'a2', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12 },
+    ],
+  });
+
+  const first = card(page, 'a1');
+  await expect(first).toHaveAttribute('data-done', '0');
+  await first.locator('.mm-confirm').click();
+
+  await expect(first).toHaveAttribute('data-done', '1');
+  await expect(first.locator('.mm-done-badge')).toHaveText('Оплачено');
+});
+
+// --- КП-005: подтверждение получения входящего счёта -------------------------
+
+test('КП-005: подтверждение входящего счёта переводит его в состояние «получено»', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'in', title: 'Оплата от клиента', amountMinor: 8000000, planDay: 3, dueDay: 3 },
+      { id: 'a2', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12 },
+    ],
+  });
+
+  const first = card(page, 'a1');
+  await first.locator('.mm-confirm').click();
+
+  await expect(first).toHaveAttribute('data-done', '1');
+  await expect(first.locator('.mm-done-badge')).toHaveText('Получено');
+});
+
+// --- КП-006: цвет карточки по типу и состоянию -------------------------------
+
+test('КП-006: входящий — синий, исходящий — оранжевый, подтверждённый — серый', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a-in', type: 'in', title: 'Входящий', amountMinor: 100000, planDay: 3, dueDay: 3 },
+      { id: 'a-out', type: 'out', title: 'Исходящий', amountMinor: 100000, planDay: 5, dueDay: 10 },
+      { id: 'a-done', type: 'in', title: 'Подтверждённый', amountMinor: 100000, planDay: 15, dueDay: 20 },
+    ],
+    confirmations: [{ accountId: 'a-done', period: '2026-11' }],
+  });
+
+  await expect(card(page, 'a-in')).toHaveClass(/mm-card--in/);
+  await expect(card(page, 'a-out')).toHaveClass(/mm-card--out/);
+  await expect(card(page, 'a-done')).toHaveAttribute('data-done', '1');
+});
+
+// --- КП-007: знак суммы зависит от типа счёта --------------------------------
+
+test('КП-007: сумма входящего — со знаком «+», исходящего — со знаком «−»', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a-in', type: 'in', title: 'Входящий', amountMinor: 8000000, planDay: 3, dueDay: 3 },
+      { id: 'a-out', type: 'out', title: 'Исходящий', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+    ],
+  });
+
+  await expect(card(page, 'a-in').locator('.mm-amount')).toHaveText('+ 80 000 ₽');
+  await expect(card(page, 'a-out').locator('.mm-amount')).toHaveText('\u2212 45 000 ₽');
+});
+
+// --- КП-008: подтверждённые скрыты по умолчанию ------------------------------
+
+test('КП-008: подтверждённый счёт скрыт по умолчанию, неподтверждённый показан', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a-done', type: 'out', title: 'Оплачен', amountMinor: 100000, planDay: 5, dueDay: 10 },
+      { id: 'a-open', type: 'out', title: 'Не оплачен', amountMinor: 100000, planDay: 8, dueDay: 12 },
+    ],
+    confirmations: [{ accountId: 'a-done', period: '2026-11' }],
+  });
+
+  await expect(card(page, 'a-done')).toBeHidden();
+  await expect(card(page, 'a-open')).toBeVisible();
+});
+
+// --- КП-009: кнопка «отобразить подтверждённые» ------------------------------
+
+test('КП-009: кнопка показывает скрытые подтверждённые и повторно их скрывает', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a-done', type: 'out', title: 'Оплачен', amountMinor: 100000, planDay: 5, dueDay: 10 },
+      { id: 'a-open', type: 'out', title: 'Не оплачен', amountMinor: 100000, planDay: 8, dueDay: 12 },
+    ],
+    confirmations: [{ accountId: 'a-done', period: '2026-11' }],
+  });
+
+  const toggle = page.locator('[data-block="list"] [data-toggle-done]');
+  await expect(card(page, 'a-done')).toBeHidden();
+
+  await toggle.click();
+  await expect(card(page, 'a-done')).toBeVisible();
+  await expect(page.locator('[data-done-count]')).toHaveText('Показано подтверждённых: 1');
+  await expect(toggle.locator('[data-toggle-text]')).toHaveText('Скрыть подтверждённые');
+
+  await toggle.click();
+  await expect(card(page, 'a-done')).toBeHidden();
+});
+
+// --- Состояния экрана S1 (UI-спецификация §4): пусто / все подтверждены / ошибка
+
+test('состояние «пусто»: счетов нет — показано пустое состояние [T-11, T-12]', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+
+  await expect(page.locator('[data-block="empty"]')).toBeVisible();
+  await expect(page.locator('[data-block="empty"] .mm-empty__title')).toHaveText('Счетов пока нет');
+});
+
+test('состояние «все подтверждены»: показан экран и кнопка показа [T-18, T-19]', async ({ page }) => {
+  await openHome(page, {
+    accounts: [{ id: 'a1', type: 'out', title: 'Единственный', amountMinor: 100000, planDay: 5, dueDay: 10 }],
+    confirmations: [{ accountId: 'a1', period: '2026-11' }],
+  });
+
+  await expect(page.locator('[data-block="all-done"]')).toBeVisible();
+  await expect(page.locator('[data-block="all-done"] .mm-empty__title')).toHaveText('Все счета подтверждены');
+
+  await page.locator('[data-block="all-done"] [data-toggle-done]').click();
+  await expect(card(page, 'a1')).toBeVisible();
+});
+
+test('состояние «ошибка»: сбой хранилища — алерт и кнопка «Повторить» [T-15..T-17]', async ({ page }) => {
+  await page.addInitScript(
+    ({ now }) => {
+      (window as unknown as { __MM_NOW__: string }).__MM_NOW__ = now;
+      (window as unknown as { __MM_REPOSITORIES__: unknown }).__MM_REPOSITORIES__ = {
+        accounts: {
+          list: async () => { throw new Error('storage unavailable'); },
+          get: async () => undefined,
+          create: async () => { throw new Error('storage unavailable'); },
+          update: async () => { throw new Error('storage unavailable'); },
+          delete: async () => { throw new Error('storage unavailable'); },
+        },
+        confirmations: {
+          listByPeriod: async () => [],
+          isConfirmed: async () => false,
+          confirm: async () => { throw new Error('storage unavailable'); },
+          clearForAccount: async () => {},
+        },
+      };
+    },
+    { now: NOW },
+  );
+  await page.goto(`${baseURL}/src/ui/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-block="error"]:not([hidden])');
+
+  await expect(page.locator('[data-block="error"] .b4-alert__title')).toHaveText('Не удалось загрузить счета');
+  await expect(page.locator('[data-block="error"] [data-retry]')).toBeVisible();
+});
+
+// --- Разметка: карточка без ошибок в консоли браузера ------------------------
+
+test('экран S1 загружается без ошибок в консоли браузера', async ({ page }) => {
+  await openHome(page, {
+    accounts: [{ id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 }],
+  });
+
+  await expect(page.locator('[data-block="list"]')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});

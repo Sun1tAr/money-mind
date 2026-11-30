@@ -1,0 +1,192 @@
+/* =========================================================================
+   ИН-001 — экран S1 «Главный» (ЗД-006).
+   Компоненты префикса mm-* (обоснование — UI-спецификация §7).
+   Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css).
+   ========================================================================= */
+
+/* ---------- Плашка месяца [T-03, T-04] ---------- */
+.mm-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mm-month__title { font-size: 15px; font-weight: 700; }
+.mm-month__count { font-size: 13px; color: var(--text-muted); }
+
+/* ---------- Список карточек ---------- */
+.mm-cards { display: grid; gap: var(--space-3); }
+
+/* ---------- Карточка счёта (UI §3 S1, РШ-002) ---------- */
+.mm-card {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 0;
+}
+.mm-card::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.mm-card__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  cursor: pointer;
+  text-align: left;
+}
+.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
+.mm-card__title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: var(--lh-ui);
+  overflow-wrap: anywhere;
+}
+.mm-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-small);
+  line-height: 18px;
+  color: var(--text-muted);
+}
+.mm-card__side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Сумма со знаком [T-07] */
+.mm-amount {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Гиперссылка карточки [T-06] */
+.mm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--link);
+}
+.mm-link .b4-icon { width: 14px; height: 14px; }
+
+/* ---------- Варианты по типу и состоянию [ТР-004, КП-006] ---------- */
+/* Входящий — синий */
+.mm-card--in {
+  background: var(--interactive-soft);
+  border-color: color-mix(in srgb, var(--interactive) 28%, transparent);
+}
+.mm-card--in::before { background: var(--interactive); }
+.mm-card--in .mm-amount { color: var(--interactive-text); }
+
+/* Исходящий — оранжевый */
+.mm-card--out {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.mm-card--out::before { background: var(--accent); }
+.mm-card--out .mm-amount { color: var(--accent-text); }
+
+/* Подтверждённый — серый */
+.mm-card[data-done="1"] { background: var(--surface-2); border-color: var(--border); }
+.mm-card[data-done="1"]::before { background: var(--navy-300); }
+.mm-card[data-done="1"] .mm-card__title { color: var(--text-secondary); }
+.mm-card[data-done="1"] .mm-amount { color: var(--text-muted); }
+
+/* Круглая кнопка подтверждения справа [РШ-003] */
+.mm-confirm { flex: none; align-self: center; }
+.mm-card[data-done="1"] .mm-confirm { display: none; }
+
+/* Метка «Оплачено»/«Получено» [T-08] */
+.mm-done-badge { display: none; }
+.mm-card[data-done="1"] .mm-done-badge { display: inline-flex; }
+
+/* Скрытие подтверждённых по умолчанию [ТР-006, КП-008] */
+[data-block="list"][data-hide-done="1"] .mm-card[data-done="1"] { display: none; }
+
+/* ---------- Пустое / загрузка / успех ---------- */
+.mm-empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+}
+.mm-empty__title { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+.mm-empty__text {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 21px;
+  max-width: 30ch;
+}
+
+.mm-skel-card {
+  display: flex;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.mm-skel-card__main { flex: 1; display: grid; gap: 8px; }
+.mm-skel-card .b4-skeleton--circle { width: 40px; height: 40px; flex: none; }
+.mm-skel-card__main .b4-skeleton:first-child { width: 60%; }
+.mm-skel-card__main .b4-skeleton:last-child { width: 35%; }
+
+.mm-error-actions { margin-top: var(--space-4); display: flex; gap: var(--space-3); }
+
+.mm-success {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+}
+.mm-success__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+}
+.mm-success__icon .b4-icon { width: 40px; height: 40px; }
+
+/* ---------- Тултипы у края экрана (UI §7) ----------
+   Плашка не выходит за рамку: у верхних кнопок открывается вниз и прижимается
+   к правому краю; у FAB — с выравниванием вправо. */
+.mm-tip-below::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: translate(0, -4px);
+}
+.mm-tip-below:hover::after,
+.mm-tip-below:focus-visible::after { transform: translate(0, 0); }
+
+.mm-tip-end::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.mm-tip-end:hover::after,
+.mm-tip-end:focus-visible::after { transform: translate(0, 0); }
