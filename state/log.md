@@ -71,3 +71,4 @@
 | 2026-11-30T21:19:44Z | заказчик | H6 rejected: 2 дефекта вёрстки S1 (кнопка «Отобразить подтверждённые» и заголовок месяца прилипли); «в остальном хорошо» | чат |
 | 2026-11-30T21:19:44Z | project-manager | Дефекты ДФ-001/ДФ-002 записаны; возврат в `active`, короткий цикл fix → G6 → H6-r2 | `state/stability/ИН-001.yaml` |
 | 2026-11-30T21:30:00Z | implementer | fix ДФ-001/ДФ-002: `[data-block="list"]` → `display:grid; gap:var(--space-3)`; e2e 22/22 | `src/ui/styles/home.css`, `tests/ui/home.e2e.spec.ts` |
+| 2026-11-30T21:35:00Z | reviewer | Re-review ЗД-006: **approve** (ДФ-001/002 закрыты, 12/12 px, регрессий нет) | `docs/reviews/ИН-001/ЗД-006.md` |
