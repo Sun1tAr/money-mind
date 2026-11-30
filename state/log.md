@@ -20,3 +20,5 @@
 | 2026-11-30T19:09:33Z | заказчик | H2 approved: «Подтверждаю» (ТЗ ИН-001 согласовано) | чат |
 | 2026-11-30T19:09:33Z | project-manager | H2 зафиксирован; `waiting_hitl` очищен | `customer/approvals/ИН-001-H2.md` |
 | 2026-11-30T19:09:37Z | project-manager | G2 machine-verdict: `pass` (commit 6f42362); поток 1 → `back_translation` | `state/gates/ИН-001/G2-6f42362.json` |
+| 2026-11-30T19:10:51Z | back-translation | `back_translation`: `readers.md` создан (19 утверждений, 8 расхождений R1–R8); Handoff принят | `docs/initiatives/ИН-001/readers.md`, `state/handoffs/ИН-001-back_translation.md` |
+| 2026-11-30T19:10:51Z | project-manager | H3 поставлен заказчику: подтверждение обратного перевода (R1, R2, R6) | `customer/approvals/ИН-001-H3.md` |
