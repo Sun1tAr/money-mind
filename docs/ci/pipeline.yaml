@@ -5,7 +5,7 @@ schema: b4e/ci@1
 project: money-mind
 
 stack:
-  node: "20 (LTS, >= 20)"
+  node: "22 (LTS, >= 22.6)"                    # согласовано с ci.yml NODE_VERSION и package.json engines.node
   jdk: "17 (Temurin LTS)"
   android:
     platform: 34
