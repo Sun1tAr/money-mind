@@ -1,43 +1,143 @@
 # money-mind
 
-**Назначение:** локальное Android-приложение — «напоминатель о ежемесячных счетах».
-Пользователь ведёт счета двух типов (входящие/исходящие) с полями (наименование, сумма ₽,
-ссылка на оплату, описание, планируемая и крайняя даты — числа месяца), видит счета текущего
-месяца на главном экране и отмечает оплату/получение. Счета — повторяющиеся ежемесячные шаблоны.
+> **Напоминатель о ежемесячных счетах для Android.** Все счета текущего месяца — на одном экране,
+> оплата или получение подтверждаются одним касанием. Приложение полностью работает офлайн, данные
+> хранятся только на устройстве — без учётной записи, сервера и сети.
 
-**Ключевое ограничение:** данные хранятся **только на устройстве** (SQLite), без сервера,
-учётной записи и сети. Платформа — Android; UI — HTML/CSS/JS на дизайн-системе B⁴e Старт
-в оболочке Capacitor (WebView).
+Локальное Android-приложение для тех, кто ведёт регулярные платежи (аренда, подписки, коммунальные,
+поступления). Счёт создаётся один раз как ежемесячный шаблон и появляется в нужное число каждого
+месяца; пользователю остаётся отмечать факт оплаты или получения.
 
-## Стек
+---
+
+## Зачем это нужно
+
+| Боль | Решение в money-mind |
+|---|---|
+| Счета разбросаны по заметкам, календарям и почте | Единый список счетов текущего месяца, отсортированный по дате |
+| Непонятно, что уже оплачено, а что нет | Плата/получение подтверждаются в один тап прямо на карточке |
+| Каждый месяц приходится заводить счета заново | Счёт — повторяющийся шаблон с числом месяца |
+| Банковские приложения смешивают планы и факты | Отдельный, приватный список «что и когда платить» |
+
+## Возможности
+
+- **Два типа счетов** — входящие (доход) и исходящие (расход).
+- **Главный экран** — все счета текущего месяца сверху вниз, от старой даты к новой.
+- **Карточка счёта** — наименование, сумма со знаком `+`/`−`, ссылка на оплату (если есть),
+  круглая кнопка подтверждения; цвет карточки отражает тип и состояние.
+- **Подтверждение в один тап** — исходящий становится «оплачено», входящий — «получено».
+- **Скрытие закрытых** — оплаченные/полученные по умолчанию скрыты, показываются кнопкой.
+- **Создание, редактирование, удаление** счетов с валидацией полей (сумма в рублях, даты — числа
+  месяца 1–31, гиперссылка только `http(s)`).
+- **Повторяемость** — счёт повторяется каждый месяц в указанное число, без пересоздания.
+- **Полная автономность** — ни одного сетевого или серверного запроса: данные лежат в SQLite на
+  устройстве.
+
+## Экраны
+
+Интерфейс спроектирован на дизайн-системе **B⁴e Старт**: единые токены, компоненты и типографика.
+
+| Экран | Назначение |
+|---|---|
+| Главный (S1) | Список счетов месяца, подтверждение, переключатель закрытых |
+| Создание счёта (S2) | Сегмент типа и поля счёта с валидацией |
+| Редактирование (S3) | Та же форма с предзаполнением; удаление через диалог |
+| Успех (S4) | Подтверждение сохранения |
+| Диалог удаления (D1) | Подтверждение необратимого действия |
+
+Интерактивный кликабельный прототип — `docs/ui/ИН-001/prototype/` (запуск — см. «Локальный запуск»).
+
+## Технологии
 
 | Слой | Технология |
 |---|---|
 | UI | HTML/CSS/JS на дизайн-системе B⁴e Старт (`src/ui/ds/`) |
-| Оболочка | Android WebView через Capacitor 6; сборка APK — Gradle (JDK 17) |
-| Прикладной слой | сервисы на TS (`src/services/`), домен и валидация (`src/domain/`) |
-| Хранение | SQLite на устройстве (`@capacitor-community/sqlite`) через драйвер `Db` |
-| Тесты | `node:test` (unit) + Playwright/Chromium (e2e); покрытие — `c8` |
+| Оболочка | Android WebView через **Capacitor 6**; сборка APK — Gradle (JDK 17) |
+| Домен и прикладной слой | TypeScript: валидация (`src/domain/`), сервисы (`src/services/`) |
+| Хранение | **SQLite на устройстве** (`@capacitor-community/sqlite`) через драйвер `Db` |
+| Сборка web-UI | `esbuild` (`src/build/build.mjs`) |
+| Тесты | `node:test` (unit) + **Playwright/Chromium** (e2e); покрытие — `c8` |
 
-Требуется **Node.js ≥ 22.6** (тесты используют `node --test --experimental-strip-types`).
+Требуется **Node.js ≥ 22.6** (тесты запускаются через `node --test --experimental-strip-types`).
 
-## Структура
+## Архитектура
+
+Локальное приложение без серверного API и учётной записи. Слои разделены так, чтобы домен и
+сервисы были полностью тестируемы в отрыве от Android:
 
 ```mermaid
 flowchart LR
-  P["money-mind/"] --> SRC["src/ — domain, data, services, ui, build"]
-  P --> T["tests/ — unit (domain/data/services/device) и e2e (ui)"]
-  P --> D["docs/ — tree.yaml, initiatives/, ui/, arch/, views/, reviews/, ci/"]
-  P --> C["customer/ — канал заказчика (approvals/, decisions/, guides/)"]
-  P --> I["infra/ — локальная dev-compose (nginx-превью)"]
-  P --> ST["state/ — run.json, log.md, accumulator.yaml, gates/, evidence/, releases/"]
-  P --> A["archive/ — index.md + снимки закрытых ИН"]
+  UI["UI (WebView/Capacitor)\nsrc/ui"] --> SV["Прикладной слой\nsrc/services"]
+  SV --> DOM["Домен и валидация\nsrc/domain"]
+  SV --> REP["Репозитории\nsrc/data"]
+  REP --> DB["Драйвер Db\n(localStorage / SQLite)"]
+  SV --> MV["MonthViewService\nвхождения месяца из шаблонов"]
+  UI --> MV
 ```
 
-## Локальная разработка
+- **Один источник истины** — запись счёта; знак суммы, цвет и порядок вычисляются при отображении
+  и не дублируются в данных.
+- **Подтверждение — пометка на период** (`account_id`, `period=YYYY-MM`), идемпотентный upsert,
+  не переносится на следующий месяц.
+- **Хранение денег** — целое в копейках (без ошибок округления).
+- **Удаление** — в транзакции, каскадно с подтверждениями, идемпотентно.
+- Архитектурные решения и модель угроз — `docs/arch/ИН-001/` (ADR, STRIDE, runtime.md).
+
+## Качество
+
+| Проверка | Инструмент | Порог / статус |
+|---|---|---|
+| Unit-тесты | `node:test` | домен, данные, сервисы |
+| E2E | Playwright/Chromium | реальные пути пользователя в браузере |
+| Покрытие | `c8` | **порог 70 %** в CI (в проекте ≈99 %) |
+| Типы | `tsc --noEmit` | без ошибок |
+| Линт | ESLint | без ошибок |
+| Секреты | gitleaks | скан в CI |
+| Зависимости | `npm audit --audit-level=high` | HIGH/CRITICAL = 0 |
+| SBOM | `anchore/sbom-action` | SPDX-артефакт сборки |
+
+## CI/CD
+
+CI на **GitHub Actions** (`.github/workflows/ci.yml`, описание — `docs/ci/pipeline.yaml`).
+Разработка ведётся в `develop`/`feature/**`; слияние в `main` собирает и публикует APK.
+
+```mermaid
+flowchart LR
+  PUSH["push develop/feature/**, pull_request"] --> Q["quality:\nlint · typecheck · tests ≥70%\ngitleaks · npm audit · SBOM · compose config"]
+  Q --> M{"слияние в main?"}
+  M -->|да| A["apk:\nnpm ci → build → cap sync\n→ Gradle assembleRelease"]
+  M -->|нет| S["только проверки"]
+  A --> R["release:\nGitHub Release + app-release.apk + .sha256"]
+```
+
+| Job | Когда | Что делает | Артефакт |
+|---|---|---|---|
+| `quality` | push, PR | lint, typecheck, тесты с покрытием ≥ 70 %, secrets-scan (gitleaks), SCA, SBOM, `compose config` | `sbom.spdx.json` |
+| `apk` | только `main` | сборка web-UI → `cap sync android` → подпись из GitHub Secrets → `./gradlew assembleRelease` | `app-release.apk` |
+| `release` | только `main` | считает `sha256`, создаёт **GitHub Release** (тег `v0.0.<run_number>`) с ассетами | `app-release.apk`, `.sha256` |
+
+Секреты подписи хранятся только в GitHub Secrets (в репозитории — лишь имена переменных):
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+## Доставка релиза (APK)
+
+Отдельного сервера нет — приложению он не нужен. APK доставляется **через GitHub Release**
+(постоянная ссылка `…/releases/download/<tag>/app-release.apk`). Способ зафиксирован в
+`docs/arch/ИН-001/adr/005-apk-delivery-github-release.md`.
+
+```mermaid
+flowchart LR
+  M["Слияние в main"] --> CI["CI: Gradle assembleRelease"]
+  CI --> REL["GitHub Release (v0.0.N)"]
+  REL -->|скачивание ассета| PHONE["Android-телефон"]
+```
+
+Пошаговая инструкция для пользователя без ИТ-подготовки — `customer/guides/deploy.md`.
+
+## Локальный запуск
 
 ```powershell
-npm ci                    # установка зависимостей (запускает patch-package)
+npm ci                    # установка зависимостей (выполняет patch-package)
 npm run build             # сборка web-UI → src/ui/app.bundle.js
 npm test                  # unit-тесты (node:test)
 npm run test:coverage     # покрытие (порог ≥ 70 %)
@@ -46,89 +146,58 @@ npm run typecheck         # tsc --noEmit
 npm run lint              # eslint
 ```
 
-Локальные превью (nginx в Docker):
+Превью интерфейса (nginx в Docker):
 
 ```powershell
 # Собранный web-UI приложения:
-docker compose -f infra/compose.local.yaml up -d web          # http://localhost:8081/
-# UI-прототипы инициатив (docs/ui/<ИН>/prototype/):
-docker compose -f infra/compose.local.yaml --profile prototype up -d   # http://localhost:8080/<ИН>/prototype/
+docker compose -f infra/compose.local.yaml up -d web                    # http://localhost:8081/
+# Интерактивный прототип инициативы:
+docker compose -f infra/compose.local.yaml --profile prototype up -d   # http://localhost:8080/
 docker compose -f infra/compose.local.yaml --profile prototype down --remove-orphans
 ```
 
 > В браузере приложение использует временное хранилище; постоянное локальное хранилище
 > (SQLite на устройстве) активно только в native-сборке Android.
 
-## CI/CD
-
-CI — GitHub Actions, `.github/workflows/ci.yml` (описание — `docs/ci/pipeline.yaml`).
-Разработка — в ветке `develop` (и `feature/**`); слияние в `main` запускает сборку APK.
+## Структура проекта
 
 ```mermaid
 flowchart LR
-  D["push develop / feature/**, pull_request"] --> Q["quality: lint · typecheck · test≥70% · gitleaks · npm audit · SBOM · compose config"]
-  Q --> M{"слияние в main?"}
-  M -->|да| A["apk: npm ci → build → cap sync android → Gradle assembleRelease"]
-  M -->|нет| STOP["только проверки"]
-  A --> R["release: GitHub Release (тег v0.0.<run>) с assets app-release.apk + app-release.sha256"]
+  P["money-mind/"] --> SRC["src/ — domain, data, services, ui, build"]
+  P --> T["tests/ — unit + e2e"]
+  P --> D["docs/ — tree.yaml, initiatives/, ui/, arch/, views/, reviews/, ci/"]
+  P --> C["customer/ — approvals/, decisions/, guides/"]
+  P --> I["infra/ — docker compose (dev-превью)"]
+  P --> ST["state/ — run.json, log.md, gates/, evidence/, releases/"]
+  P --> A["archive/ — index.md + снимки закрытых инициатив"]
 ```
 
-| Job | Когда | Что делает | Артефакт |
-|---|---|---|---|
-| `quality` | push `develop`/`feature/**`/`main`, PR | lint, typecheck, тесты с покрытием ≥ 70 %, secrets-scan (gitleaks), SCA (`npm audit --audit-level=high`), SBOM (SPDX), проверка `compose config` | `sbom.spdx.json` |
-| `apk` | только push в `main` | `npm ci` → `npm run build` → `npx cap sync android` → подпись из GitHub Secrets → `./gradlew assembleRelease` | `app-release.apk` |
-| `release` | только push в `main` (needs `apk`) | скачивает `app-release.apk`, считает `sha256`, создаёт **GitHub Release** (тег `v0.0.<run_number>`) с assets | `app-release.apk`, `app-release.sha256` |
-
-Секреты подписи (только **имена**; значения — в GitHub Secrets репозитория):
-`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-
-Деплоя из CI нет и отдельного сервера нет: APK доставляется **через GitHub Release** (постоянная
-ссылка `…/releases/download/<tag>/app-release.apk`); установка на устройство — за заказчиком.
-
-## Доставка релиза (APK)
-
-Способ доставки зафиксирован в `docs/arch/ИН-001/adr/005-apk-delivery-github-release.md`.
-Self-hosted сервер (VPS/домен/Docker/TLS) не используется — приложению он не нужен.
-
-- Соберите APK в CI (слияние `develop → main`) — создаётся GitHub Release с `app-release.apk`.
-- Скачайте APK со страницы **Releases** репозитория и установите на телефон.
-- Пошагово для пользователя без ИТ-подготовки — `customer/guides/deploy.md`.
-
-```mermaid
-flowchart LR
-  M["Слияние develop → main"] --> CI["CI: Gradle assembleRelease"]
-  CI --> REL["GitHub Release (тег v0.0.N)"]
-  REL -->|скачивание ассета| PHONE["Android-телефон"]
-```
-
-## Документация инициатив
+## Документация
 
 | Артефакт | Путь |
 |---|---|
-| ТЗ, обратный перевод | `docs/initiatives/ИН-001/` |
+| ТЗ и обратный перевод | `docs/initiatives/ИН-001/` |
 | UI-спецификация и прототип | `docs/ui/ИН-001/` |
 | Архитектура, ADR, STRIDE, runtime | `docs/arch/ИН-001/` |
-| Представления (требования/задачи/трассировка) | `docs/views/ИН-001/` |
+| Представления (требования, задачи, трассировка) | `docs/views/ИН-001/` |
 | Ревью | `docs/reviews/ИН-001/` |
-| CI-описание | `docs/ci/pipeline.yaml` |
-| Состояние процесса | `state/run.json`, `state/log.md`, `state/gates/` |
+| Описание CI | `docs/ci/pipeline.yaml` |
+| Итерации и статусы | `docs/tree.yaml`, `state/run.json`, `state/log.md` |
 
-## Роли
+## Статус
 
-| Роль | Кто |
-|---|---|
-| Заказчик | владелец студии |
-| PO | пользователь (владелец студии) |
-| Delivery Lead | владелец студии |
-| Security Champion | владелец студии |
+| Инициатива | Название | Статус |
+|---|---|---|
+| ИН-001 | Счета и главный экран | active |
+| ИН-002 | Напоминания и уведомления по счетам | planned |
 
-Порог покрытия тестами: 70 % (качество тестов важнее процента).
+## О разработке
 
-## Статус инициатив
+Проект ведётся в контуре **B⁴e Studio** — агентской студии разработки с человеком в контуре
+принятия решений. Требования, интерфейс, архитектура, код и поставка проходят через независимые
+проверки (ревью, machine-гейты, приёмку заказчика); каждая инициатива имеет трассируемое ТЗ.
+Команды управления — `/b4e-*`.
 
-| ИН | Название | Статус | depends_on |
-|---|---|---|---|
-| ИН-001 | Счета и главный экран | stabilizing | — |
-| ИН-002 | Напоминания и уведомления по счетам | planned | ИН-001 |
+---
 
-Работа ведётся командами `/b4e-*` из контура студии (B⁴e Studio).
+*Приложение private, распространяется как подписанный APK через GitHub Releases.*
