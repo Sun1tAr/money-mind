@@ -581,6 +581,14 @@ nodes:
     write_files: ["src/domain/types.ts", "src/domain/validation.ts", "tests/domain/validation.test.ts"]
     parallel_group: null
 
+  # --- ИК (implementer, поток 3): изменения кода по ЗД ---
+  - id: ИК-001
+    type: ИК
+    parent: ЗД-001
+    commit: 023feb6
+    test_refs: ["tests/domain/validation.test.ts"]
+    sbom_ref: null
+
   - id: ЗД-002
     type: ЗД
     parent: РШ-013
