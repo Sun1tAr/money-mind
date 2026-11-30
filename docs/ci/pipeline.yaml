@@ -1,10 +1,50 @@
-# Описание CI (реализация — .github/workflows/ci.yml). Заполняет агент cicd.
-stages:
-  - build
-  - lint
-  - test        # coverage >= 70%
-  - security    # SAST, SCA, secrets
-  - sbom
-  - artifact    # образ с тегом commit sha
-compose_local: infra/compose.local.yaml  # путь локальной compose от корня проекта
-deploy: manual  # stage/prod разворачивает заказчик: customer/guides/deploy.md
+# Описание CI (реализация — .github/workflows/ci.yml). Автор — агент cicd (G5).
+# Проект: локальное Android-приложение (Capacitor/WebView + SQLite). Серверного рантайма нет;
+# stage/prod — публикация APK-релиза на статическом хосте для установки на устройство.
+schema: b4e/ci@1
+project: money-mind
+
+stack:
+  node: "20 (LTS, >= 20)"
+  jdk: "17 (Temurin LTS)"
+  android:
+    platform: 34
+    build_tools: "34.0.0"
+  gradle: "wrapper (AGP 8.x)"
+  capacitor: "6.x"
+
+jobs:
+  quality:                                  # все push и pull_request
+    runner: ubuntu-24.04
+    steps:
+      - lint                                # eslint
+      - typecheck                           # tsc --noEmit
+      - test:coverage                       # порог покрытия >= 70% (coverage-summary.json)
+      - secrets                             # gitleaks
+      - sca                                 # npm audit --audit-level=high
+      - sbom                                # anchore/sbom-action → sbom.spdx.json
+      - compose-config                      # docker compose -f <compose_local> config -q
+    artifacts: [sbom.spdx.json]
+
+  apk:                                      # только слияние в main
+    needs: [quality]
+    runner: ubuntu-24.04
+    steps:
+      - setup: [jdk17, android-sdk-34, gradle]
+      - build: [npm ci, "npm run build", "npx cap sync android"]
+      - sign: "keystore из GitHub Secrets → android/keystore.properties"
+      - release: "./gradlew assembleRelease"
+    artifacts: [app-release.apk]
+
+artifacts:
+  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; привязана к commit"
+  sbom.spdx.json: "SPDX SBOM сборки"
+
+secrets: # только имена; значения — в GitHub Secrets репозитория
+  - ANDROID_KEYSTORE_BASE64
+  - ANDROID_KEYSTORE_PASSWORD
+  - ANDROID_KEY_ALIAS
+  - ANDROID_KEY_PASSWORD
+
+compose_local: infra/compose.local.yaml     # путь локальной compose от корня проекта
+deploy: manual                              # stage/prod — заказчик: customer/guides/deploy.md

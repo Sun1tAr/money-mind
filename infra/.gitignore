@@ -1,0 +1,5 @@
+# Собранные релизы и бэкапы не коммитятся; держим только заглушки index.html и healthz.
+release/*.apk
+release/*.sha256
+release/*.tar.gz
+release/*.prev.apk

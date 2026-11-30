@@ -51,3 +51,5 @@
 | 2026-11-30T19:48:00Z | Delivery Lead | H4b approved: «вопросов нет - принимаем» (архитектура принята; risk normal) | чат |
 | 2026-11-30T19:48:13Z | project-manager | G4b machine-verdict: `pass` (commit 2194cc9); поток 3 | `state/gates/ИН-001/G4b-2194cc9.json` |
 | 2026-11-30T19:52:00Z | decomposition | `decomposition`: 9 ЗД (DAG ацикличен, КП 15/15), parallel_group `pg-services`={ЗД-003,004,005}; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-001/` |
+| 2026-11-30T19:56:04Z | cicd | `cicd` build: ci.yml, docs/ci/pipeline.yaml, compose.prod.yaml, env examples, scripts, customer/guides; Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
+| 2026-11-30T19:56:04Z | project-manager | G5 machine-verdict: `pass` (commit 12c8d95); поток 3 → `implementation` | `state/gates/ИН-001/G5-12c8d95.json` |
