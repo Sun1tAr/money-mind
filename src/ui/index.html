@@ -17,6 +17,8 @@
   <div id="app" class="app-shell"></div>
 
   <script src="./ds/ds.js"></script>
-  <script type="module" src="./app.js"></script>
+  <!-- Точка входа собирается `npm run build` (src/build/build.mjs) из ./app.js:
+       WebView (Capacitor) исполняет только JavaScript, поэтому загружается бандл. -->
+  <script type="module" src="./app.bundle.js"></script>
 </body>
 </html>
