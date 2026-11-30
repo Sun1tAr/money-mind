@@ -17,3 +17,6 @@
 | 2026-11-30T19:05:40Z | understanding | `understanding`: ТЗ ИН-001 доведено до полного; Handoff принят | `docs/initiatives/ИН-001/ТЗ.md`, `state/handoffs/ИН-001-understanding.md` |
 | 2026-11-30T19:06:23Z | project-manager | G1 machine-verdict: `pass` (commit 2036932) | `state/gates/ИН-001/G1-2036932.json` |
 | 2026-11-30T19:06:23Z | project-manager | H2 поставлен заказчику: согласование ТЗ ИН-001 | `customer/approvals/ИН-001-H2.md` |
+| 2026-11-30T19:09:33Z | заказчик | H2 approved: «Подтверждаю» (ТЗ ИН-001 согласовано) | чат |
+| 2026-11-30T19:09:33Z | project-manager | H2 зафиксирован; `waiting_hitl` очищен | `customer/approvals/ИН-001-H2.md` |
+| 2026-11-30T19:09:37Z | project-manager | G2 machine-verdict: `pass` (commit 6f42362); поток 1 → `back_translation` | `state/gates/ИН-001/G2-6f42362.json` |
