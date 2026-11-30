@@ -39,3 +39,5 @@
 | 2026-11-30T19:32:59Z | project-manager | Views перегенерированы (`--check`=0); H4a-r3 поставлен заказчику | `customer/approvals/ИН-001-H4a-r3.md` |
 | 2026-11-30T19:34:59Z | заказчик | H4a-r3 rejected: 1 правка — выравнивание вкладок «входящий/исходящий» по половинам | чат |
 | 2026-11-30T19:34:59Z | project-manager | H4a-r3 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, r4) | `customer/approvals/ИН-001-H4a-r3.md` |
+| 2026-11-30T19:35:41Z | solution-ui | `solution_ui` r4: выравнивание переключателя типа счёта (оверрайд ДС в app.css); Handoff принят | `docs/ui/ИН-001/` |
+| 2026-11-30T19:35:41Z | project-manager | H4a-r4 поставлен заказчику (последний цикл G4a, 3/3) | `customer/approvals/ИН-001-H4a-r4.md` |

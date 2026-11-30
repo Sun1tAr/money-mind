@@ -92,7 +92,7 @@ flowchart TD
 | Элемент | Компонент ДС / решение | Токены |
 |---|---|---|
 | Верхняя панель | `.app-bar` + кнопка назад `b4-btn--ghost b4-btn--icon` (`i-arrow-left`) | `--text-secondary` |
-| Тип счёта | `b4-segmented` (радиогруппа «Входящий»/«Исходящий») | `--surface-3`, `--surface`, `--interactive-text` |
+| Тип счёта | `b4-segmented` (радиогруппа «Входящий»/«Исходящий»); растянут на всю ширину, варианты — на равных половинах | `--surface-3`, `--surface`, `--interactive-text` |
 | Поле | `b4-field`, `b4-label` (+`.req`) | `--text`, `--accent-text` |
 | Наименование | `b4-input` (text) | `--border-strong`, `--surface` |
 | Сумма, ₽ | `b4-input` (number) | — |

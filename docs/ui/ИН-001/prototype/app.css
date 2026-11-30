@@ -197,3 +197,10 @@ button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
 }
 .mm-tip-end:hover::after,
 .mm-tip-end:focus-visible::after { transform: translate(0, 0); }
+
+/* ---------- Переключатель типа счёта: варианты на своих половинах (замечание H4a-r3) ----------
+   ДС .b4-segmented по умолчанию inline-flex и сжимается к левому краю.
+   Растягиваем на всю ширину формы, каждый вариант — равная половина. */
+.mm-form .b4-segmented { display: flex; width: 100%; }
+.mm-form .b4-segmented label { flex: 1 1 0; }
+.mm-form .b4-segmented span { width: 100%; justify-content: center; }
