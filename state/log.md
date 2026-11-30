@@ -35,3 +35,5 @@
 | 2026-11-30T19:28:36Z | project-manager | Views перегенерированы (`--check`=0); H4a-r2 поставлен заказчику | `customer/approvals/ИН-001-H4a-r2.md` |
 | 2026-11-30T19:31:34Z | заказчик | H4a-r2 rejected: 2 правки по датам (на разных строках; крайняя < планируемой → следующий месяц); «в остальном отлично» | чат |
 | 2026-11-30T19:31:34Z | project-manager | H4a-r2 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, r3) | `customer/approvals/ИН-001-H4a-r2.md` |
+| 2026-11-30T19:32:59Z | solution-ui | `solution_ui` r3: 2 правки по датам (разные строки; крайняя < планируемой → след. месяц); Handoff принят; сигнал для `requirements` по ТР-007/ТР-008 | `docs/ui/ИН-001/`, `docs/tree.yaml` |
+| 2026-11-30T19:32:59Z | project-manager | Views перегенерированы (`--check`=0); H4a-r3 поставлен заказчику | `customer/approvals/ИН-001-H4a-r3.md` |

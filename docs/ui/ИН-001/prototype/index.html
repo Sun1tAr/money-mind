@@ -155,7 +155,8 @@
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Оплата от клиента «Ромашка»»">
                   <span class="mm-card__title">Оплата от клиента «Ромашка»</span>
                   <span class="mm-card__meta">
-                    <span>Планируемая: <span data-date="3">3 ноя</span></span><span>·</span><span>Крайняя: <span data-date="3">3 ноя</span></span>
+                    <span>Планируемая: <span data-date="3">3 ноя</span></span>
+                    <span>Крайняя: <span data-date="3" data-plan="3">3 ноя</span></span>
                   </span>
                 </button>
                 <span class="mm-card__side">
@@ -172,7 +173,8 @@
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Аренда офиса»">
                   <span class="mm-card__title">Аренда офиса</span>
                   <span class="mm-card__meta">
-                    <span>Планируемая: <span data-date="5">5 ноя</span></span><span>·</span><span>Крайняя: <span data-date="10">10 ноя</span></span>
+                    <span>Планируемая: <span data-date="5">5 ноя</span></span>
+                    <span>Крайняя: <span data-date="10" data-plan="5">10 ноя</span></span>
                   </span>
                   <a class="mm-link" href="#" onclick="return false">
                     <svg class="b4-icon"><use href="#i-external"/></svg> Перейти к оплате
@@ -192,7 +194,8 @@
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Интернет и связь»">
                   <span class="mm-card__title">Интернет и связь</span>
                   <span class="mm-card__meta">
-                    <span>Планируемая: <span data-date="8">8 ноя</span></span><span>·</span><span>Крайняя: <span data-date="12">12 ноя</span></span>
+                    <span>Планируемая: <span data-date="8">8 ноя</span></span>
+                    <span>Крайняя: <span data-date="12" data-plan="8">12 ноя</span></span>
                   </span>
                 </button>
                 <span class="mm-card__side">
@@ -209,7 +212,8 @@
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Возврат от поставщика»">
                   <span class="mm-card__title">Возврат от поставщика</span>
                   <span class="mm-card__meta">
-                    <span>Планируемая: <span data-date="15">15 ноя</span></span><span>·</span><span>Крайняя: <span data-date="20">20 ноя</span></span>
+                    <span>Планируемая: <span data-date="15">15 ноя</span></span>
+                    <span>Крайняя: <span data-date="20" data-plan="15">20 ноя</span></span>
                   </span>
                 </button>
                 <span class="mm-card__side">
@@ -218,12 +222,13 @@
                 </span>
               </article>
 
-              <!-- 21 ноя · исходящий, подтверждён (серая; скрыт по умолчанию) -->
-              <article class="mm-card" data-type="out" data-done="1" data-day="21">
+              <!-- 28 ноя · исходящий, подтверждён; крайняя 5 < планируемой 28 → крайняя в следующем месяце («5 дек») -->
+              <article class="mm-card" data-type="out" data-done="1" data-day="28">
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Подписка на сервис»">
                   <span class="mm-card__title">Подписка на сервис</span>
                   <span class="mm-card__meta">
-                    <span>Планируемая: <span data-date="21">21 ноя</span></span><span>·</span><span>Крайняя: <span data-date="25">25 ноя</span></span>
+                    <span>Планируемая: <span data-date="28">28 ноя</span></span>
+                    <span>Крайняя: <span data-date="5" data-plan="28">5 дек</span></span>
                   </span>
                 </button>
                 <span class="mm-card__side">
