@@ -19,7 +19,10 @@
  */
 import { LocalMonthViewService } from '../services/month-view-service.ts';
 import { LocalConfirmationService } from '../services/confirmation-service.ts';
+import { AccountServiceImpl } from '../services/account-service.ts';
 import { mountHome } from './screens/home.js';
+import { mountAccountForm } from './screens/account-form.js';
+import { mountSuccess } from './screens/success.js';
 
 /* =========================================================================
    Утилиты периода
@@ -164,12 +167,15 @@ export function createApp({ root, repositories, now = new Date() }) {
     confirmations: repositories.confirmations,
   });
   const confirmation = new LocalConfirmationService(repositories.confirmations);
+  const account = new AccountServiceImpl(repositories.accounts);
 
   const context = {
     period: periodOf(now),
     now: now instanceof Date ? now : new Date(now),
     monthView,
     confirmation,
+    account,
+    navigate,
   };
 
   /** @type {Map<string, (el: HTMLElement, ctx: object) => unknown>} */
@@ -206,9 +212,19 @@ export function createApp({ root, repositories, now = new Date() }) {
     return show(route.name, route.params);
   }
 
-  // Экран S1 — ЗД-006.
-  const api = { register, navigate, show, mount, services: { monthView, confirmation }, context };
+  // Экраны: S1 — ЗД-006; S2 (создание), S3 (правка), S4 (успех) — ЗД-007.
+  const api = {
+    register,
+    navigate,
+    show,
+    mount,
+    services: { monthView, confirmation, account },
+    context,
+  };
   register('home', (el, ctx) => mountHome(el, ctx));
+  register('create', (el, ctx) => mountAccountForm(el, { ...ctx, mode: 'create' }));
+  register('edit', (el, ctx) => mountAccountForm(el, { ...ctx, mode: 'edit' }));
+  register('success', (el, ctx) => mountSuccess(el, ctx));
   return api;
 }
 

@@ -696,6 +696,13 @@ nodes:
     write_files: ["src/ui/app.js", "src/ui/index.html", "src/ui/styles/form.css", "src/ui/screens/account-form.js", "src/ui/screens/success.js", "src/ui/screens/delete-dialog.js", "tests/ui/account-form.e2e.spec.ts"]
     parallel_group: null
 
+  - id: ИК-007
+    type: ИК
+    parent: ЗД-007
+    commit: null
+    test_refs: ["tests/ui/account-form.e2e.spec.ts"]
+    sbom_ref: null
+
   - id: ЗД-008
     type: ЗД
     parent: РШ-011

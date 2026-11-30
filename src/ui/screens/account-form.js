@@ -1,0 +1,397 @@
+/**
+ * Экраны S2 «Создание счёта» и S3 «Редактирование счёта» — ЗД-007.
+ *
+ * Единая форма для создания и правки (РШ-007, РШ-009): сегмент типа
+ * «входящий/исходящий» и поля — наименование, сумма ₽, ссылка, описание,
+ * планируемая и крайняя дата (числа месяца 1..31). Сохранение — через
+ * `AccountService.create/update` (api/contracts.md §5); ошибки валидации
+ * (`Validation`, §3) показываются под полями, введённые значения сохраняются.
+ *
+ * Соответствие: КП-010 (создание), КП-012 (правка). Тексты — UI-спецификация §5
+ * (T-23..T-42, T-50..T-60); состояния — §4. Разметка — классы дизайн-системы
+ * B⁴e Старт и компоненты префикса `mm-*`; цвета/шрифты — только токены ДС.
+ */
+import { openDeleteDialog } from './delete-dialog.js';
+
+/* =========================================================================
+   Вспомогательное
+   ========================================================================= */
+
+/** Экранирование пользовательского текста перед вставкой в разметку. */
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
+  ));
+}
+
+/** Сумма в копейках → строка рублей для поля ввода (45000 либо 45000.5). */
+function formatRubles(amountMinor) {
+  const rubles = amountMinor / 100;
+  return Number.isInteger(rubles) ? String(rubles) : rubles.toFixed(2);
+}
+
+/** Значение поля «Сумма, ₽» → целое в копейках; нечисло/отрицательное → NaN (ошибка валидации). */
+function rublesToMinor(raw) {
+  const normalised = String(raw ?? '').trim().replace(/\s/g, '').replace(',', '.');
+  if (normalised === '') return NaN;
+  const value = Number(normalised);
+  if (!Number.isFinite(value) || value < 0) return NaN;
+  return Math.round(value * 100);
+}
+
+/**
+ * Ввод числа месяца: только цифры (макс. 2 знака), значения > 31 обрезаются до 31.
+ * [UI §8, §11 r2: строго 1..31]
+ */
+function sanitizeDay(raw) {
+  const digits = String(raw).replace(/\D/g, '').slice(0, 2);
+  if (digits === '') return '';
+  return String(Math.min(Number(digits), 31));
+}
+
+/** Соответствие имён полей ошибок сервиса (contracts §3) и имён полей формы. */
+const FIELD_ALIAS = {
+  title: 'title',
+  amountMinor: 'amount',
+  link: 'link',
+  description: 'description',
+  planDay: 'planDay',
+  dueDay: 'dueDay',
+};
+
+/** Тост через ДС, если он подключён (ds.js определяет `window.b4Toast`). */
+function toast(type, title, text) {
+  if (typeof window !== 'undefined' && typeof window.b4Toast === 'function') {
+    window.b4Toast(type, title, text);
+  }
+}
+
+/* =========================================================================
+   Разметка формы
+   ========================================================================= */
+
+/**
+ * Поле-строка формы: label + input + подсказка + блок ошибки.
+ * `value` экранируется здесь; подсказка — доверенный текст UI-спецификации.
+ */
+function textField({
+  name, label, value = '', type = 'text', placeholder = '',
+  maxlength, min, max, step, inputmode, dayInput = false, hint = '', req = false,
+}) {
+  const attrs = [`class="b4-input"`, `id="f-${name}"`, `name="${name}"`, `type="${type}"`];
+  if (value !== '' && value != null) attrs.push(`value="${escapeHtml(String(value))}"`);
+  if (placeholder) attrs.push(`placeholder="${escapeHtml(placeholder)}"`);
+  if (maxlength != null) attrs.push(`maxlength="${maxlength}"`);
+  if (min != null) attrs.push(`min="${min}"`);
+  if (max != null) attrs.push(`max="${max}"`);
+  if (step != null) attrs.push(`step="${step}"`);
+  if (inputmode) attrs.push(`inputmode="${inputmode}"`);
+  if (dayInput) attrs.push('data-day-input');
+  if (req) attrs.push('required');
+
+  return `
+        <div class="b4-field" data-field="${name}">
+          <label class="b4-label" for="f-${name}">${label}${req ? ' <span class="req">*</span>' : ''}</label>
+          <input ${attrs.join(' ')}>
+          ${hint ? `<span class="b4-hint">${hint}</span>` : ''}
+          <span class="mm-field-error" data-error hidden role="alert"></span>
+        </div>`;
+}
+
+/** Верхняя панель формы: назад; в режиме правки — ещё и кнопка удаления. */
+function appBarMarkup(isEdit, subtitle) {
+  const back = `
+        <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-back aria-label="Назад">
+          <svg class="b4-icon"><use href="#i-arrow-left"/></svg>
+        </button>`;
+  if (isEdit) {
+    return `
+      <header class="app-bar">
+        ${back}
+        <span class="app-bar__title">Счёт${subtitle ? `<small>${escapeHtml(subtitle)}</small>` : ''}</span>
+        <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" type="button" data-delete
+                data-tooltip="Удалить счёт" aria-label="Удалить счёт">
+          <svg class="b4-icon"><use href="#i-trash"/></svg>
+        </button>
+      </header>`;
+  }
+  return `
+      <header class="app-bar">
+        ${back}
+        <span class="app-bar__title">Новый счёт</span>
+      </header>`;
+}
+
+/** Полная разметка формы S2 (create) / S3 (edit). */
+function formMarkup(mode, account) {
+  const isEdit = mode === 'edit';
+  const inChecked = !account || account.type === 'in' ? ' checked' : '';
+  const outChecked = account && account.type === 'out' ? ' checked' : '';
+  const typeHint = isEdit
+    ? ''
+    : '<span class="b4-hint"><svg class="b4-icon"><use href="#i-info"/></svg> Входящий — вы получаете; исходящий — вы оплачиваете.</span>';
+
+  const actions = isEdit
+    ? `
+            <div class="mm-form__actions">
+              <button class="b4-btn b4-btn--primary b4-btn--block b4-btn--l" type="submit">
+                <svg class="b4-icon"><use href="#i-check"/></svg> Сохранить изменения
+              </button>
+              <button class="b4-btn b4-btn--danger b4-btn--block" type="button" data-delete>
+                <svg class="b4-icon"><use href="#i-trash"/></svg> Удалить счёт
+              </button>
+            </div>`
+    : `
+            <div class="mm-form__actions">
+              <p class="mm-required-note">Поля со знаком <span class="req">*</span> обязательны.</p>
+              <button class="b4-btn b4-btn--primary b4-btn--block b4-btn--l" type="submit">
+                <svg class="b4-icon"><use href="#i-check"/></svg> Сохранить счёт
+              </button>
+            </div>`;
+
+  return `
+    <section class="view" id="view-${mode}" aria-label="${isEdit ? 'Редактирование счёта' : 'Создание счёта'}">
+      ${appBarMarkup(isEdit, account ? account.title : '')}
+      <div class="app-content">
+        <form class="mm-form" novalidate>
+          <div class="b4-field" data-field="type">
+            <span class="b4-label">Тип счёта <span class="req">*</span></span>
+            <div class="b4-segmented mm-segmented" role="radiogroup" aria-label="Тип счёта">
+              <label><input type="radio" name="type" value="in"${inChecked}><span>Входящий</span></label>
+              <label><input type="radio" name="type" value="out"${outChecked}><span>Исходящий</span></label>
+            </div>
+            ${typeHint}
+          </div>
+
+          ${textField({
+            name: 'title', label: 'Наименование', value: account ? account.title : '',
+            maxlength: 80, req: true,
+            placeholder: isEdit ? '' : 'Например, аренда офиса',
+            hint: isEdit ? '' : 'Как счёт будет называться на карточке.',
+          })}
+
+          ${textField({
+            name: 'amount', label: 'Сумма, ₽', value: account ? formatRubles(account.amountMinor) : '',
+            type: 'number', min: 0, step: '0.01', inputmode: 'decimal', req: true, placeholder: isEdit ? '' : '0',
+            hint: isEdit ? '' : 'Знак на карточке ставится автоматически: «−» для исходящих, «+» для входящих.',
+          })}
+
+          ${textField({
+            name: 'link', label: 'Где оплачивать (ссылка)', value: account && account.link ? account.link : '',
+            type: 'url', placeholder: isEdit ? '' : 'https://…',
+            hint: isEdit ? '' : 'Необязательно. На карточке появится ссылка «Перейти к оплате».',
+          })}
+
+          <div class="b4-field" data-field="description">
+            <label class="b4-label" for="f-description">Описание</label>
+            <textarea class="b4-input" id="f-description" name="description" maxlength="300"
+                      placeholder="${isEdit ? '' : 'Короткая заметка о счёте'}">${account && account.description ? escapeHtml(account.description) : ''}</textarea>
+            <span class="mm-field-error" data-error hidden role="alert"></span>
+          </div>
+
+          ${textField({
+            name: 'planDay', label: 'Планируемая дата оплаты (число месяца)',
+            value: account ? account.planDay : '', type: 'number', min: 1, max: 31,
+            inputmode: 'numeric', dayInput: true, req: true, placeholder: isEdit ? '' : '5',
+            hint: isEdit ? '' : 'Счёт будет повторяться каждый месяц в это число.',
+          })}
+
+          ${textField({
+            name: 'dueDay', label: 'Крайняя дата оплаты (число месяца)',
+            value: account ? account.dueDay : '', type: 'number', min: 1, max: 31,
+            inputmode: 'numeric', dayInput: true, req: true, placeholder: isEdit ? '' : '10',
+          })}
+
+          <div data-form-result hidden></div>
+          ${actions}
+        </form>
+      </div>
+    </section>`;
+}
+
+/* =========================================================================
+   Ошибки формы
+   ========================================================================= */
+
+/** Снимает все признаки ошибок и скрывает общую ошибку формы. */
+function clearErrors(form) {
+  for (const field of form.querySelectorAll('.b4-field.is-error')) field.classList.remove('is-error');
+  for (const message of form.querySelectorAll('[data-error]')) {
+    message.hidden = true;
+    message.textContent = '';
+  }
+  for (const control of form.querySelectorAll('[aria-invalid]')) control.removeAttribute('aria-invalid');
+  const result = form.querySelector('[data-form-result]');
+  if (result) {
+    result.hidden = true;
+    result.innerHTML = '';
+  }
+}
+
+/** Показывает ошибки полей по списку `FieldError[]` от сервиса. [T-55..T-58] */
+function showFieldErrors(form, errors) {
+  for (const error of errors) {
+    const name = FIELD_ALIAS[error.field] || error.field;
+    const field = form.querySelector(`[data-field="${name}"]`);
+    if (!field) continue;
+    field.classList.add('is-error');
+    const message = field.querySelector('[data-error]');
+    if (message) {
+      message.textContent = error.message;
+      message.hidden = false;
+    }
+    const control = field.querySelector('input, textarea, select');
+    if (control) control.setAttribute('aria-invalid', 'true');
+  }
+}
+
+/** Общая ошибка формы. [T-53, T-54] */
+function showFormError(form, title = 'Не удалось сохранить', text = 'Проверьте поля, отмеченные красным, и попробуйте снова.') {
+  const result = form.querySelector('[data-form-result]');
+  if (!result) return;
+  result.hidden = false;
+  result.innerHTML = `
+            <div class="b4-alert b4-alert--error" role="alert">
+              <svg class="b4-icon"><use href="#i-s-error"/></svg>
+              <div class="b4-alert__body">
+                <div class="b4-alert__title">${escapeHtml(title)}</div>
+                <div class="b4-alert__text">${escapeHtml(text)}</div>
+              </div>
+            </div>`;
+}
+
+/* =========================================================================
+   Сбор данных формы
+   ========================================================================= */
+
+/** Собирает значения формы в доменный ввод (`amountMinor` — копейки). [contracts §3] */
+function collect(form) {
+  const data = new FormData(form);
+  const checked = form.querySelector('input[name="type"]:checked');
+  return {
+    type: checked ? checked.value : 'in',
+    title: String(data.get('title') ?? ''),
+    amountMinor: rublesToMinor(data.get('amount')),
+    // Пусто → '' (не undefined): при правке это очищает необязательное поле,
+    // при создании `optionalText` отбросит пустое значение. [contracts §5]
+    link: String(data.get('link') ?? '').trim(),
+    description: String(data.get('description') ?? '').trim(),
+    planDay: toDay(data.get('planDay')),
+    dueDay: toDay(data.get('dueDay')),
+  };
+}
+
+/** Значение поля-числа месяца → целое или NaN (для ошибки валидации). */
+function toDay(raw) {
+  const value = String(raw ?? '').trim();
+  if (value === '') return NaN;
+  const day = Number(value);
+  return Number.isInteger(day) ? day : NaN;
+}
+
+/* =========================================================================
+   Монтирование экрана
+   ========================================================================= */
+
+/**
+ * Монтирует форму создания (S2) или правки (S3) в `root`.
+ *
+ * @param {HTMLElement} root — точка монтирования.
+ * @param {object} ctx — { mode: 'create'|'edit', params, period, monthView, account, navigate }.
+ * @returns {Promise<void>}
+ */
+export async function mountAccountForm(root, ctx) {
+  const isEdit = ctx.mode === 'edit';
+  const id = ctx.params && ctx.params.id;
+
+  let account = null;
+  if (isEdit) {
+    if (!id) {
+      ctx.navigate('home');
+      return;
+    }
+    // Предзаполнение из read-модели периода: шаблон счёта присутствует в каждом
+    // периоде (MonthViewService, contracts §5) — обращение только через сервис. [РШ-009]
+    try {
+      const occurrences = await ctx.monthView.build(ctx.period, { hideDone: false });
+      account = occurrences.find((occurrence) => occurrence.account.id === id)?.account ?? null;
+    } catch {
+      account = null;
+    }
+    if (!account) {
+      ctx.navigate('home');
+      return;
+    }
+  }
+
+  root.innerHTML = formMarkup(isEdit ? 'edit' : 'create', account);
+  const view = root.querySelector(isEdit ? '#view-edit' : '#view-create');
+  const form = view.querySelector('form');
+
+  // Назад → главный экран. [S2/S3 «Назад»]
+  for (const back of view.querySelectorAll('[data-back]')) {
+    back.addEventListener('click', () => ctx.navigate('home'));
+  }
+
+  // Числа месяца: только цифры, максимум 31. [UI §8, §11 r2]
+  for (const dayInput of form.querySelectorAll('[data-day-input]')) {
+    dayInput.addEventListener('input', () => {
+      const clean = sanitizeDay(dayInput.value);
+      if (clean !== dayInput.value) dayInput.value = clean;
+    });
+  }
+
+  // Удаление счёта: диалог D1 → каскадное удаление → возврат на S1. [КП-013, РШ-010, РШ-020]
+  if (isEdit) {
+    for (const deleteButton of view.querySelectorAll('[data-delete]')) {
+      deleteButton.addEventListener('click', () => {
+        openDeleteDialog({
+          title: account.title,
+          onConfirm: async () => {
+            await ctx.account.remove(account.id);
+            ctx.navigate('home');
+            toast('success', 'Счёт удалён', 'Счёт удалён с устройства.');
+          },
+        });
+      });
+    }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearErrors(form);
+
+    const submitButton = form.querySelector('[type="submit"]');
+    submitButton.classList.add('is-loading');
+    submitButton.disabled = true;
+
+    const input = collect(form);
+    let result;
+    try {
+      result = isEdit
+        ? await ctx.account.update(account.id, input)
+        : await ctx.account.create(input);
+    } catch {
+      submitButton.classList.remove('is-loading');
+      submitButton.disabled = false;
+      showFormError(form, 'Не удалось сохранить', 'Данные хранятся на устройстве. Проверьте свободное место и повторите попытку.');
+      return;
+    }
+
+    if (!result.ok) {
+      submitButton.classList.remove('is-loading');
+      submitButton.disabled = false;
+      showFieldErrors(form, result.errors);
+      showFormError(form);
+      return;
+    }
+
+    if (isEdit) {
+      ctx.navigate('home');
+      toast('success', 'Изменения сохранены', 'Карточка счёта обновлена.'); // [T-50, T-51]
+    } else {
+      ctx.navigate('success');
+      toast('success', 'Счёт сохранён', 'Счёт добавлен и будет повторяться каждый месяц в указанное число.'); // [T-43, T-44]
+    }
+  });
+}
