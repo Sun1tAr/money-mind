@@ -8,7 +8,7 @@
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "blocked",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {
     "G1": {
@@ -166,29 +166,31 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-007.md"
     },
     "ЗД-008": {
-      "status": "blocked",
+      "status": "review",
       "loops": 0,
       "interruption_recoveries": 0,
-      "commit": null,
+      "commit": "44d811e",
       "write_files": ["capacitor.config.ts", "package.json", "src/data/sqlite-device-driver.ts", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml", "tests/device/sqlite-driver.test.ts"],
       "parallel_group": null,
       "packet": "state/packets/ИН-001-implementation-ЗД-008.md",
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-008.md"
+    },
+    "ЗД-009": {
+      "status": "in_progress",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": null,
+      "write_files": [".github/workflows/ci.yml", "infra/compose.local.yaml", "docs/ci/pipeline.yaml", "customer/guides/deploy.md"],
+      "parallel_group": null,
+      "packet": "state/packets/ИН-001-implementation-ЗД-009.md",
+      "handoff": null
     }
   },
   "stability": { "open": 0, "closed": 0, "registry": null },
   "release": null,
   "risk": "normal",
   "break": null,
-  "blockers": [
-    {
-      "task": "ЗД-008",
-      "kind": "write_scope_mismatch",
-      "reason": "Артефакты ЗД-008 (package.json, capacitor.config.ts, android/**) вне зоны записи роли implementer (src/**, tests/**)",
-      "status": "escalated",
-      "at": "2026-11-30T20:37:13Z"
-    }
-  ],
+  "blockers": [],
   "started_at": "2026-11-30T19:05:40Z",
   "updated_at": "2026-11-30T20:37:13Z"
 }
