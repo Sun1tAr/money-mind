@@ -699,7 +699,7 @@ nodes:
   - id: ИК-007
     type: ИК
     parent: ЗД-007
-    commit: null
+    commit: 9d00397
     test_refs: ["tests/ui/account-form.e2e.spec.ts"]
     sbom_ref: null
 
