@@ -128,7 +128,14 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        # ДФ-004: android-actions/setup-android@v3 по умолчанию запрашивал пакет `tools`,
+        # который Google удалил из репозитория SDK, поэтому `sdkmanager tools` падал с
+        # «Failed to find package 'tools'» (exit code 1). В v4 пакет `tools` исключён из
+        # значений по умолчанию; явно просим только platform-tools. Команду `sdkmanager`
+        # действие добавляет в PATH само. Версия зафиксирована для воспроизводимости.
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android platform and build-tools
         run: |
