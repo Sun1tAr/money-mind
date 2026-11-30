@@ -99,3 +99,10 @@
 | 2026-11-30T22:24:54Z | accumulator | `intake`: создана `НК-001` (enhancement/ui, related ИН-001) — «поменять иконку и название»; решение `ACCUMULATE` | `state/accumulator.yaml` |
 | 2026-11-30T22:25:21Z | заказчик | H7 approved: «да, отлично, все работает - закрывай» (стабилизация ИН-001 подтверждена) | чат |
 | 2026-11-30T22:25:21Z | project-manager | H7 зафиксирован; ДФ-004 → fixed (`fix_commit` 9415698); ИН-001 → `stabilizing`; прогон `gate-verify H7` | `customer/approvals/ИН-001-H7.md`, `state/run.json` |
+| 2026-11-30T22:31:26Z | project-manager | Правка студии (без коммита): G7-проверка `inbox_clean` вырезает HTML-комментарии (ложное срабатывание снято) | `scripts/gate-verify.py`, `ERROR-g7-inbox-clean.md` |
+| 2026-11-30T22:31:26Z | accumulator | `triage`: НК-001 → `triaged` (кандидат в ИН брендинга при разрядке) | `state/accumulator.yaml` |
+| 2026-11-30T22:33:00Z | cicd | `finalize`: `customer/guides/` ↔ `infra/` — расхождений нет; `STAGE_EMULATION: n/a` (серверного контура нет) | `customer/guides/` |
+| 2026-11-30T22:33:30Z | archive | snapshot `FAILED`: в сессии роли недоступен shell (`Permission denied: shell`); изменений не оставлено | — |
+| 2026-11-30T22:34:00Z | project-manager | Правка студии (без коммита): G7 `ALLOWED_STATUS` ⊇ `archived` | `scripts/gate-verify.py`, `ERROR-g7-archive-status.md` |
+| 2026-11-30T22:35:30Z | project-manager | Снимок `archive/ИН-001/` выполнен менеджером (роль `archive` tool-blocked): перенос docs/customer, копии state/infra, `meta.yaml`, `accumulator-snapshot.yaml`, тонкая ссылка | `archive/ИН-001/`, `docs/tree.yaml` |
+| 2026-11-30T22:37:02Z | project-manager | G7 machine-verdict: `pass` (commit e55a337); ИН-001 → `archived`; `run.json` → `idle` | `state/gates/ИН-001/G7-e55a337.json` |

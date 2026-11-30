@@ -1,14 +1,14 @@
 {
   "schema": "b4e/run@4",
   "project": "money-mind",
-  "initiative": "ИН-001",
-  "flow": 3,
-  "stage": "stabilizing",
+  "initiative": null,
+  "flow": null,
+  "stage": null,
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "in_progress",
+  "status": "idle",
   "waiting_hitl": null,
   "gates": {
     "G1": {
@@ -74,6 +74,13 @@
       "evidence": ["customer/approvals/ИН-001-H7.md", "state/stability/ИН-001.yaml"],
       "loops": 0,
       "at": "2026-11-30T22:26:06Z"
+    },
+    "G7": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-001/G7-e55a337.json",
+      "evidence": ["archive/ИН-001/", "state/accumulator.yaml", "customer/inbox.md"],
+      "loops": 0,
+      "at": "2026-11-30T22:37:02Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -227,5 +234,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T18:54:47Z",
-  "updated_at": "2026-11-30T22:25:21Z"
+  "updated_at": "2026-11-30T22:37:02Z"
 }
