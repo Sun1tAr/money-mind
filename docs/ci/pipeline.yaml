@@ -1,0 +1,10 @@
+# Описание CI (реализация — .github/workflows/ci.yml). Заполняет агент cicd.
+stages:
+  - build
+  - lint
+  - test        # coverage >= 70%
+  - security    # SAST, SCA, secrets
+  - sbom
+  - artifact    # образ с тегом commit sha
+compose_local: infra/compose.local.yaml  # путь локальной compose от корня проекта
+deploy: manual  # stage/prod разворачивает заказчик: customer/guides/deploy.md

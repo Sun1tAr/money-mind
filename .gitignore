@@ -1,0 +1,6 @@
+.env
+infra/env/*.env
+!infra/env/*.env.example
+backups/
+node_modules/
+__pycache__/

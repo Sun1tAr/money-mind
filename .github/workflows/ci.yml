@@ -1,0 +1,23 @@
+# Заготовка CI. Дополняет агент cicd под стек проекта. Деплоя в CI нет.
+name: ci
+on:
+  push: { branches: ["feature/**", "main"] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint
+        run: echo "TODO — линтер стека"
+      - name: Test (coverage >= 70%)
+        run: echo "TODO — тесты"
+      - name: Secrets scan
+        uses: gitleaks/gitleaks-action@v2
+      - name: SCA + SBOM
+        uses: anchore/sbom-action@v0
+        with: { output-file: sbom.spdx.json }
+      - name: Compose config
+        run: docker compose -f infra/compose.local.yaml config -q
