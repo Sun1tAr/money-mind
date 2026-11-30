@@ -92,3 +92,8 @@
 | 2026-11-30T22:10:00Z | cicd | ДФ-004 fix: `android-actions/setup-android` `@v3` → `@v4.0.4` + `packages: platform-tools` (пакет `tools` удалён из SDK); коммит `9415698`; Handoff принят | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
 | 2026-11-30T22:10:00Z | project-manager | Узел `ИК-009` → commit `9415698`; состояние зафиксировано | `docs/tree.yaml`, `state/run.json`, `state/stability/ИН-001.yaml` |
 | 2026-11-30T22:10:00Z | project-manager | Замечание гигиены: `release.keystore` в рабочем дереве не игнорируется `git` (не закоммичен) — риск случайного коммита ключа подписи; передан владельцу | `state/log.md` |
+| 2026-11-30T22:20:57Z | project-manager | §11: обнаружено расхождение состояния репозитория — `HEAD` на `main` (`ca9776d «Базовая версия»`, без фикса ДФ-004), работа на `feature/…`; закрытие остановлено, вопрос владельцу | `state/log.md` |
+| 2026-11-30T22:24:54Z | заказчик | Поручения: (1) коммит; (2) README под портфолио; (3) в накопитель — «поменять иконку и название» | чат |
+| 2026-11-30T22:24:54Z | project-manager | `.gitignore` (`/release.keystore`) закоммичен в ветке ИН; рабочее дерево возвращено на `feature/…` | `.gitignore` (commit `d15be1a`) |
+| 2026-11-30T22:24:54Z | project-manager | README переписан в формате «портфолио» | `README.md` (commit `0afc5bd`) |
+| 2026-11-30T22:24:54Z | accumulator | `intake`: создана `НК-001` (enhancement/ui, related ИН-001) — «поменять иконку и название»; решение `ACCUMULATE` | `state/accumulator.yaml` |

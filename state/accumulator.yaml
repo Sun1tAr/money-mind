@@ -1,5 +1,24 @@
 # Накопитель НК-*. Схема — skill pipeline-artifacts, references/accumulator-schema.md.
 schema: b4e/accumulator@1
 project: "money-mind"
-items: []
+items:
+  - id: НК-001
+    date: 2026-11-30
+    source: заказчик, чат
+    text: "нужно поменять иконку и название"
+    kind: enhancement
+    affects: ui
+    related_initiative: ИН-001
+    status: new
+    group_id: null
+    supersedes: []
+    depends_on: []
+    evidence: чат заказчика, 2026-11-30
+    note: >-
+      Заказчик явно указал «добавь в накопитель» — активную ИН-001 не расширяем,
+      правка принята в накопитель (ACCUMULATE). Формально затрагивает принятый UI:
+      H4a approved (rev 4), ИН-001 в статусе stabilizing, поэтому это не INCLUDE
+      в текущий поток, а кандидат в отдельную ИН при триаже/разрядке.
+      Уточнить при триаже: иконка и название — приложения (брендинг) или элемента UI.
+    converted_to: null
 groups: []
