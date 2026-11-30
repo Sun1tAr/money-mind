@@ -639,6 +639,13 @@ nodes:
     write_files: ["src/services/account-service.ts", "tests/services/account-service.test.ts"]
     parallel_group: pg-services
 
+  - id: ИК-004
+    type: ИК
+    parent: ЗД-004
+    commit: 26d4fe9
+    test_refs: ["tests/services/account-service.test.ts"]
+    sbom_ref: null
+
   - id: ЗД-005
     type: ЗД
     parent: РШ-013
