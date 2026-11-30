@@ -1,0 +1,70 @@
+/* =========================================================================
+   ИН-001 — каркас web-UI (ЗД-006).
+   Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css).
+   Собственных HEX/шрифтов вне токенов нет.
+   ========================================================================= */
+
+/* Корень приложения: одна колонка, вертикальный скролл (телефон 390×800). */
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* Экраны S1..S4 (роутер показывает один). */
+.view {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+}
+.view[hidden] { display: none; }
+
+/* ---------- Верхняя панель приложения ---------- */
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 56px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--divider);
+  background: var(--surface);
+}
+.app-bar__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: var(--ls-snug);
+}
+.app-bar__title small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ---------- Контент экрана ---------- */
+.app-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+/* ---------- Кнопка создания (FAB) ---------- */
+.app-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--z-raised);
+}

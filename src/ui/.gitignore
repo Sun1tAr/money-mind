@@ -1,0 +1,2 @@
+# Генерируется `npm run build` (`src/build/build.mjs`), в репозиторий не коммитится.
+app.bundle.js

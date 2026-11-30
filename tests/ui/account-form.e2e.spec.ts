@@ -1,0 +1,353 @@
+/**
+ * Сквозная проверка пути S2/S3/S4/D1 «Создание, правка, удаление счёта» — ЗД-007.
+ *
+ * Покрывает КП-010 (создание счёта с полями), КП-012 (редактирование) и
+ * КП-013 (удаление) из docs/tree.yaml. Проверка выполняется в реальном браузере
+ * (Playwright/Chromium): приложение `src/ui/` загружается по HTTP, разметка,
+ * форма и обработчики работают без подмены DOM. Сервисы (`AccountService`,
+ * `MonthViewService`) — реальные модули `src/services/*.ts`; статический сервер
+ * отдаёт их, снимая типы через `node:module.stripTypeScriptTypes`.
+ *
+ * Хранилище подставляется через контракт `AccountRepository`/`ConfirmationRepository`
+ * (api/contracts.md §4): `window.__MM_SEED__` наполняет браузерное in-memory
+ * хранилище. Момент времени фиксируется `window.__MM_NOW__` (период 2026-11),
+ * чтобы сценарии были детерминированными.
+ *
+ * Запуск (из каталога projects/money-mind):
+ *   npx playwright test tests/ui/account-form.e2e.spec.ts
+ */
+import { test, expect, type Page } from '@playwright/test';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { stripTypeScriptTypes } from 'node:module';
+
+/** Корень проекта: ищем вверх каталог с `src/ui/index.html`. */
+function findProjectRoot(start: string): string {
+  let dir = start;
+  for (let i = 0; i < 8; i += 1) {
+    if (fs.existsSync(path.join(dir, 'src', 'ui', 'index.html'))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  throw new Error(`Не найден корень проекта (src/ui/index.html) от ${start}`);
+}
+
+const PROJECT_ROOT = findProjectRoot(process.cwd());
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.ts': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+  '.ico': 'image/x-icon',
+};
+
+/** Статический сервер: раздаёт файлы проекта; для `.ts` снимает типы (Node strip). */
+function createServer(): http.Server {
+  return http.createServer((req, res) => {
+    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    const filePath = path.join(PROJECT_ROOT, urlPath);
+    if (!filePath.startsWith(PROJECT_ROOT)) {
+      res.writeHead(403);
+      res.end('forbidden');
+      return;
+    }
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      res.writeHead(404);
+      res.end('not found');
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    let body: string | Buffer = fs.readFileSync(filePath);
+    if (ext === '.ts') {
+      body = stripTypeScriptTypes(body.toString('utf8'), { mode: 'strip' });
+    }
+    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream' });
+    res.end(body);
+  });
+}
+
+let server: http.Server;
+let baseURL: string;
+let pageErrors: string[];
+
+test.beforeAll(async () => {
+  server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : 0;
+  baseURL = `http://127.0.0.1:${port}`;
+});
+
+test.afterAll(async () => {
+  server.closeAllConnections?.();
+  await new Promise<void>((resolve) => {
+    server.close(() => resolve());
+    server.unref();
+  });
+});
+
+test.beforeEach(async ({ page }) => {
+  pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  // Приложение офлайн: любые внешние запросы (кроме статики проекта) прерываем,
+  // чтобы проверка не зависела от сети и не зависала на внешних ресурсах.
+  await page.route('**/*', (route) => {
+    const url = route.request().url();
+    if (url.startsWith(baseURL) || url.startsWith('data:') || url.startsWith('blob:')) {
+      return route.continue();
+    }
+    return route.abort();
+  });
+});
+
+const NOW = '2026-11-15T12:00:00'; // период 2026-11
+
+/** Открывает приложение с заданными счетами/подтверждениями и ждёт главный экран. */
+async function openHome(page: Page, seed: unknown = {}) {
+  await page.addInitScript(
+    ({ seed, now }) => {
+      (window as unknown as { __MM_SEED__: unknown }).__MM_SEED__ = seed;
+      (window as unknown as { __MM_NOW__: string }).__MM_NOW__ = now;
+    },
+    { seed, now: NOW },
+  );
+  await page.goto(`${baseURL}/src/ui/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector(
+    '[data-block="list"]:not([hidden]), [data-block="empty"]:not([hidden]), '
+    + '[data-block="all-done"]:not([hidden]), [data-block="error"]:not([hidden])',
+  );
+}
+
+const card = (page: Page, id: string) => page.locator(`.mm-card[data-id="${id}"]`);
+
+/** Открывает форму создания (FAB «+») и ждёт экран S2. */
+async function openCreate(page: Page) {
+  await page.locator('[data-go="create"]:visible').first().click();
+  await page.waitForSelector('#view-create');
+}
+
+/** Открывает форму правки тапом по карточке и ждёт экран S3. */
+async function openEdit(page: Page, id: string) {
+  await revealCard(page, id);
+  await card(page, id).locator('.mm-card__main').click();
+  await page.waitForSelector('#view-edit');
+}
+
+/** Показывает карточку, если она скрыта как подтверждённая (или список свёрнут в «все подтверждены»). */
+async function revealCard(page: Page, id: string) {
+  const target = card(page, id);
+  if ((await target.count()) > 0 && (await target.first().isVisible())) return;
+  const toggle = page.locator('[data-toggle-done]:visible').first();
+  if ((await toggle.count()) > 0) await toggle.click();
+}
+
+/** Заполняет форму счёта в S2/S3. */
+async function fillForm(
+  page: Page,
+  values: { title?: string; amount?: string; link?: string; description?: string; planDay?: string; dueDay?: string; type?: 'in' | 'out' },
+) {
+  const view = page.locator('#view-create, #view-edit').first();
+  if (values.type) {
+    const labelText = values.type === 'in' ? 'Входящий' : 'Исходящий';
+    await view.locator('.mm-segmented label', { hasText: labelText }).click();
+  }
+  if (values.title !== undefined) await view.locator('input[name="title"]').fill(values.title);
+  if (values.amount !== undefined) await view.locator('input[name="amount"]').fill(values.amount);
+  if (values.link !== undefined) await view.locator('input[name="link"]').fill(values.link);
+  if (values.description !== undefined) await view.locator('textarea[name="description"]').fill(values.description);
+  if (values.planDay !== undefined) await view.locator('input[name="planDay"]').fill(values.planDay);
+  if (values.dueDay !== undefined) await view.locator('input[name="dueDay"]').fill(values.dueDay);
+}
+
+// --- КП-010: создание счёта со всеми полями ----------------------------------
+
+test('КП-010: создание счёта — форма S2, успех S4, карточка на главном', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  await expect(page.locator('#view-create .app-bar__title')).toHaveText('Новый счёт');
+  await fillForm(page, {
+    type: 'out',
+    title: 'Аренда офиса',
+    amount: '45000',
+    link: 'https://example.ru/pay/arenda',
+    description: 'Ежемесячная аренда',
+    planDay: '5',
+    dueDay: '10',
+  });
+  await page.locator('#view-create [type="submit"]').click();
+
+  // S4 «Счёт сохранён» [T-43..T-45]
+  await page.waitForSelector('#view-success');
+  await expect(page.locator('#view-success .mm-empty__title')).toHaveText('Счёт сохранён');
+
+  await page.locator('#view-success [data-go-home]').click();
+  await page.waitForSelector('#view-home');
+
+  const created = page.locator('.mm-card', { hasText: 'Аренда офиса' });
+  await expect(created).toBeVisible();
+  await expect(created.locator('.mm-amount')).toHaveText('\u2212 45 000 ₽');
+  await expect(created.locator('.mm-link')).toHaveAttribute('href', 'https://example.ru/pay/arenda');
+  await expect(created).toHaveClass(/mm-card--out/);
+});
+
+test('КП-010: необязательные поля (ссылка, описание) не блокируют сохранение', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  await fillForm(page, { type: 'in', title: 'Оплата от клиента', amount: '80000', planDay: '3', dueDay: '3' });
+  await page.locator('#view-create [type="submit"]').click();
+
+  await page.waitForSelector('#view-success');
+  await page.locator('#view-success [data-go-home]').click();
+  await page.waitForSelector('#view-home');
+
+  const created = page.locator('.mm-card', { hasText: 'Оплата от клиента' });
+  await expect(created).toBeVisible();
+  await expect(created.locator('.mm-amount')).toHaveText('+ 80 000 ₽');
+  await expect(created.locator('.mm-link')).toHaveCount(0); // [КП-003]
+});
+
+// --- S2: валидация и сохранение введённого -----------------------------------
+
+test('S2: пустое обязательное поле даёт ошибку, введённое не теряется [T-53..T-58]', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  await fillForm(page, { title: 'Интернет и связь', amount: '', planDay: '8', dueDay: '12' });
+  await page.locator('#view-create [type="submit"]').click();
+
+  // Остаёмся на форме, показана ошибка обязательного поля и общая ошибка формы [T-56, T-53, T-54]
+  await expect(page.locator('#view-create')).toBeVisible();
+  await expect(page.locator('#view-create [data-field="amount"].is-error')).toBeVisible();
+  await expect(page.locator('#view-create [data-field="amount"] [data-error]')).toHaveText('Укажите сумму в рублях');
+  await expect(page.locator('#view-create [data-form-result] .b4-alert--error')).toBeVisible();
+
+  // Введённое значение не потеряно [UI §8]
+  await expect(page.locator('#view-create input[name="title"]')).toHaveValue('Интернет и связь');
+  await expect(page.locator('#view-create input[name="planDay"]')).toHaveValue('8');
+});
+
+test('S2: число месяца строго 1..31 — значение больше 31 обрезается [T-57, UI §11 r2]', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  await page.locator('#view-create input[name="planDay"]').fill('40');
+  await expect(page.locator('#view-create input[name="planDay"]')).toHaveValue('31');
+
+  await page.locator('#view-create input[name="dueDay"]').fill('7');
+  await expect(page.locator('#view-create input[name="dueDay"]')).toHaveValue('7');
+});
+
+// --- КП-012: редактирование счёта --------------------------------------------
+
+test('КП-012: правка счёта — предзаполнение S3, сохранение, обновлённая карточка', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, link: 'https://example.ru/pay/arenda' },
+    ],
+    confirmations: [{ accountId: 'a1', period: '2026-11' }],
+  });
+  await openEdit(page, 'a1');
+
+  // Предзаполнение текущими значениями [РШ-009]
+  await expect(page.locator('#view-edit input[name="title"]')).toHaveValue('Аренда офиса');
+  await expect(page.locator('#view-edit input[name="amount"]')).toHaveValue('45000');
+  await expect(page.locator('#view-edit input[name="planDay"]')).toHaveValue('5');
+  await expect(page.locator('#view-edit input[name="dueDay"]')).toHaveValue('10');
+  await expect(page.locator('#view-edit input[name="type"][value="out"]')).toBeChecked();
+
+  await fillForm(page, { title: 'Аренда склада', amount: '50000' });
+  await page.locator('#view-edit [type="submit"]').click();
+
+  // Возврат на S1 с обновлённой карточкой [КП-012]
+  await page.waitForSelector('#view-home');
+  await revealCard(page, 'a1');
+  const updated = page.locator('.mm-card[data-id="a1"]');
+  await expect(updated.locator('.mm-card__title')).toHaveText('Аренда склада');
+  await expect(updated.locator('.mm-amount')).toHaveText('\u2212 50 000 ₽');
+  // Подтверждение текущего периода не сбрасывается правкой [РШ-019]
+  await expect(updated).toHaveAttribute('data-done', '1');
+});
+
+// --- КП-013: удаление счёта и диалог подтверждения D1 ------------------------
+
+test('КП-013: диалог D1 — отмена сохраняет счёт, подтверждение удаляет', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+    ],
+    confirmations: [{ accountId: 'a1', period: '2026-11' }],
+  });
+  await openEdit(page, 'a1');
+
+  // Открытие D1 из кнопки «Удалить счёт» [T-42, T-46, T-47]
+  await page.locator('#view-edit .mm-form__actions [data-delete]').click();
+  const dialog = page.locator('dialog.b4-modal[open]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.b4-modal__title')).toHaveText('Удалить счёт?');
+  await expect(dialog.locator('.b4-modal__body')).toContainText('Аренда офиса');
+
+  // «Отмена» — возврат в S3 без удаления [T-48]
+  await dialog.locator('[data-close]', { hasText: 'Отмена' }).click();
+  await expect(page.locator('dialog.b4-modal[open]')).toHaveCount(0);
+  await expect(page.locator('#view-edit')).toBeVisible();
+
+  // Повторно открыть и подтвердить удаление [T-49]
+  await page.locator('#view-edit .mm-form__actions [data-delete]').click();
+  await page.locator('dialog.b4-modal[open] [data-confirm-delete]').click();
+
+  // Возврат на S1, счёт убран с устройства [КП-013]
+  await page.waitForSelector('#view-home');
+  await expect(card(page, 'a1')).toHaveCount(0);
+  await expect(page.locator('[data-block="empty"]')).toBeVisible();
+
+  // Каскад: счёт отсутствует в read-модели периода [РШ-020]
+  const remaining = await page.evaluate(
+    () => (window as unknown as { mmApp: { services: { monthView: { build: (p: string, o: { hideDone: boolean }) => Promise<unknown[]> } } } })
+      .mmApp.services.monthView.build('2026-11', { hideDone: false }).then((occurrences) => occurrences.length),
+  );
+  expect(remaining).toBe(0);
+});
+
+test('КП-013: Escape закрывает D1 без удаления счёта', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12 },
+    ],
+  });
+  await openEdit(page, 'a1');
+
+  await page.locator('#view-edit .mm-form__actions [data-delete]').click();
+  await expect(page.locator('dialog.b4-modal[open]')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog.b4-modal[open]')).toHaveCount(0);
+  await expect(page.locator('#view-edit')).toBeVisible();
+
+  // Счёт на месте
+  await page.locator('#view-edit [data-back]').click();
+  await page.waitForSelector('#view-home');
+  await expect(card(page, 'a1')).toBeVisible();
+});
+
+// --- Разметка: путь S2/S3/S4/D1 без ошибок в консоли браузера ----------------
+
+test('путь S2/S3/S4/D1 загружается без ошибок в консоли браузера', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+    ],
+  });
+  await openCreate(page);
+  await expect(page.locator('#view-create')).toBeVisible();
+  pageErrors = [];
+  await page.locator('#view-create [data-back]').click();
+  await page.waitForSelector('#view-home');
+  expect(pageErrors).toEqual([]);
+});

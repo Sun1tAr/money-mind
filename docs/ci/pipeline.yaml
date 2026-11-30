@@ -1,10 +1,71 @@
-# Описание CI (реализация — .github/workflows/ci.yml). Заполняет агент cicd.
-stages:
-  - build
-  - lint
-  - test        # coverage >= 70%
-  - security    # SAST, SCA, secrets
-  - sbom
-  - artifact    # образ с тегом commit sha
-compose_local: infra/compose.local.yaml  # путь локальной compose от корня проекта
-deploy: manual  # stage/prod разворачивает заказчик: customer/guides/deploy.md
+# Описание CI (реализация — .github/workflows/ci.yml). Автор — агент cicd (G5).
+# Проект: локальное Android-приложение (Capacitor/WebView + SQLite). Серверного рантайма нет.
+# Доставка APK конечному пользователю — GitHub Release (asset app-release.apk, постоянная ссылка);
+# self-hosted сервер (VPS/домен/TLS/Docker-хост) не используется.
+# Решение: customer/decisions/ИН-001-delivery-github-release.md.
+schema: b4e/ci@1
+project: money-mind
+
+stack:
+  node: "22 (LTS, >= 22.6)"                    # согласовано с ci.yml NODE_VERSION и package.json engines.node
+  jdk: "17 (Temurin LTS)"
+  android:
+    platform: 34
+    build_tools: "34.0.0"
+  gradle: "wrapper 8.2.1 (AGP 8.2.1)"
+  capacitor: "6.x"
+
+local:                                       # локальная среда (infra/compose.local.yaml)
+  compose: infra/compose.local.yaml
+  services:
+    web: "nginx-превью собранного web-UI (src/ui) — http://localhost:8081/ (по умолчанию)"
+    prototype: "UI-прототип docs/ui/<ИН>/prototype/ — http://localhost:8080/ (профиль `prototype`)"
+  build: "npm run build → src/ui (webDir Capacitor); APK — Gradle вне Docker"
+
+jobs:
+  quality:                                  # все push и pull_request
+    runner: ubuntu-24.04
+    permissions: "contents: read, pull-requests: read"  # pull-requests: read нужен gitleaks-action@v2 на pull_request (GET /pulls/{n}/commits); иначе 403
+    steps:
+      - lint                                # eslint
+      - typecheck                           # tsc --noEmit
+      - test:coverage                       # порог покрытия >= 70% (coverage-summary.json)
+      - secrets                             # gitleaks
+      - sca                                 # npm audit --audit-level=high
+      - sbom                                # anchore/sbom-action → sbom.spdx.json
+      - compose-config                      # docker compose -f <compose_local> config -q
+    artifacts: [sbom.spdx.json]
+
+  apk:                                      # только слияние в main
+    needs: [quality]
+    runner: ubuntu-24.04
+    steps:
+      - setup: [jdk17, android-sdk-34, gradle]
+      - build: [npm ci, "npm run build", "npx cap sync android"]
+      - sign: "keystore из GitHub Secrets → android/keystore.properties"
+      - release: ["chmod +x android/gradlew", "./gradlew assembleRelease"]
+    artifacts: [app-release.apk]
+
+  release:                                  # только слияние в main; needs: apk
+    runner: ubuntu-24.04
+    permissions: "contents: write"          # создание тега и GitHub Release
+    steps:
+      - download: "artifact app-release.apk → dist/ (actions/download-artifact)"
+      - checksum: "sha256sum dist/app-release.apk → dist/app-release.sha256"
+      - publish: "softprops/action-gh-release@v2: tag v0.0.<run_number>, asset app-release.apk + app-release.sha256"
+    result: "GitHub Release с APK; постоянная ссылка releases/download/<tag>/app-release.apk"
+    artifacts: [app-release.apk, app-release.sha256]
+
+artifacts:
+  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; публикуется как asset GitHub Release (tag v0.0.<run_number>), привязан к commit; постоянная ссылка releases/download/<tag>/app-release.apk; срок хранения artifact — 90 дней"
+  app-release.sha256: "контрольная сумма APK для проверки целостности при скачивании"
+  sbom.spdx.json: "SPDX SBOM сборки; срок хранения 30 дней"
+
+secrets: # только имена; значения — в GitHub Secrets репозитория
+  - ANDROID_KEYSTORE_BASE64
+  - ANDROID_KEYSTORE_PASSWORD
+  - ANDROID_KEY_ALIAS
+  - ANDROID_KEY_PASSWORD
+
+compose_local: infra/compose.local.yaml     # путь локальной compose от корня проекта
+deploy: github-release                       # доставка APK — GitHub Release; self-hosted сервера нет (customer/guides/deploy.md)

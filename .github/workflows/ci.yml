@@ -1,23 +1,226 @@
-# Заготовка CI. Дополняет агент cicd под стек проекта. Деплоя в CI нет.
+# CI для money-mind — локальное Android-приложение (Capacitor/WebView + SQLite).
+# Серверного рантайма нет; CI собирает и проверяет код, а при слиянии в main собирает APK-артефакт
+# и публикует его как asset GitHub Release с постоянной ссылкой:
+#   https://github.com/<owner>/<repo>/releases/download/<tag>/app-release.apk
+# Доставка конечному пользователю — скачивание APK из GitHub Releases (customer/guides/deploy.md).
+# Self-hosted сервер (VPS/домен/TLS/Docker-хост) не используется: приложение локальное.
+# Секреты — только имена; значения хранятся в GitHub Secrets репозитория.
 name: ci
+
 on:
-  push: { branches: ["feature/**", "main"] }
+  push:
+    branches:
+      - develop
+      - "feature/**"
+      - main
   pull_request:
-concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ci-${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+env:
+  # Node 22 LTS (>= 22.6): тестовые скрипты используют `node --test --experimental-strip-types`
+  # (package.json), флаг появился в 22.6. Версия согласована с package.json engines.node и runtime.md §2.
+  NODE_VERSION: "22"
+  JAVA_VERSION: "17"
+  ANDROID_PLATFORM: "34"
+  ANDROID_BUILD_TOOLS: "34.0.0"
+
 jobs:
-  build-test:
+  quality:
+    name: Lint · Test · Security · SBOM
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
+    # gitleaks-action@v2 на событии pull_request читает список коммитов PR через
+    # GET /repos/{owner}/{repo}/pulls/{n}/commits. Без pull-requests: read GitHub API
+    # отвечает 403 «Resource not accessible by integration». Права — минимальные:
+    # contents: read (checkout, git-история) + pull-requests: read (только чтение PR).
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Lint
-        run: echo "TODO — линтер стека"
-      - name: Test (coverage >= 70%)
-        run: echo "TODO — тесты"
-      - name: Secrets scan
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Tests with coverage
+        run: npm run test:coverage
+
+      - name: Enforce coverage >= 70%
+        run: |
+          set -euo pipefail
+          if [ ! -f coverage/coverage-summary.json ]; then
+            echo "Нет coverage/coverage-summary.json — отчёт покрытия не сформирован"; exit 1
+          fi
+          COV=$(jq -r '.total.lines.pct' coverage/coverage-summary.json)
+          echo "Покрытие строк: ${COV}%"
+          awk -v c="$COV" 'BEGIN { exit !(c + 0 >= 70) }' \
+            || { echo "Покрытие ${COV}% ниже порога 70%"; exit 1; }
+
+      - name: Secrets scan (gitleaks)
         uses: gitleaks/gitleaks-action@v2
-      - name: SCA + SBOM
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: SCA (npm audit)
+        run: npm audit --audit-level=high
+
+      - name: SBOM (SPDX)
         uses: anchore/sbom-action@v0
-        with: { output-file: sbom.spdx.json }
-      - name: Compose config
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Validate local compose
         run: docker compose -f infra/compose.local.yaml config -q
+
+      - name: Upload SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom.spdx.json
+          path: sbom.spdx.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  apk:
+    name: Build release APK
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build-tools
+        run: |
+          sdkmanager "platforms;android-${ANDROID_PLATFORM}" \
+                     "build-tools;${ANDROID_BUILD_TOOLS}"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Capacitor sync (android)
+        run: npx cap sync android
+
+      - name: Decode signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Write keystore.properties
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cat > android/keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/release.keystore
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+
+      - name: Make Gradle wrapper executable
+        # В репозитории (коммит с Windows) бит исполнения не сохраняется — включаем явно.
+        run: chmod +x android/gradlew
+
+      - name: Assemble release APK
+        working-directory: android
+        run: ./gradlew assembleRelease
+
+      - name: Record source commit
+        # Артефакт привязан к коммиту ветки main: SHA запуска фиксируется в сводке.
+        run: echo "APK собран из коммита ${{ github.sha }} (ветка ${{ github.ref_name }})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 90
+
+  release:
+    name: Publish GitHub Release (APK)
+    needs: apk
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Публикация Release требует права на запись в содержимое репозитория (создание тега и релиза).
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-release.apk
+          path: dist
+
+      - name: Compute checksum and tag
+        id: meta
+        run: |
+          set -euo pipefail
+          TAG="v0.0.${{ github.run_number }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          (cd dist && sha256sum app-release.apk > app-release.sha256)
+          echo "--- sha256 ---"; cat dist/app-release.sha256
+
+      - name: Create GitHub Release
+        # Постоянная ссылка на asset: releases/download/<tag>/app-release.apk
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: money-mind ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            dist/app-release.apk
+            dist/app-release.sha256

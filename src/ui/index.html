@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Счета</title>
+  <!-- Офлайн-приложение: внешних запросов нет (БЦ-003, ТЗ §5). Шрифт — токен ДС
+       --font-sans (Manrope, если установлен, иначе system-ui); Google Fonts не подключаем. -->
+  <link rel="stylesheet" href="./ds/tokens.css">
+  <link rel="stylesheet" href="./ds/components.css">
+  <link rel="stylesheet" href="./styles/app.css">
+  <link rel="stylesheet" href="./styles/home.css">
+  <link rel="stylesheet" href="./styles/form.css">
+</head>
+<body>
+  <!-- Точка монтирования экранов S1..S4. Роутер и композиция — src/ui/app.js. -->
+  <div id="app" class="app-shell"></div>
+
+  <script src="./ds/ds.js"></script>
+  <!-- Точка входа собирается `npm run build` (src/build/build.mjs) из ./app.js:
+       WebView (Capacitor) исполняет только JavaScript, поэтому загружается бандл. -->
+  <script type="module" src="./app.bundle.js"></script>
+</body>
+</html>

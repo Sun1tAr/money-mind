@@ -1,0 +1,15 @@
+# Evidence-бандл G6 (ИН-001), повторный (после fix ДФ-001/002).
+commit: 233327c
+tests: pass
+lint: pass
+build: pass
+coverage: 99.24
+security:
+  high_critical: 0
+notes:
+  - "tests: npm test 87/87 + e2e 22/22 (Playwright/Chromium)"
+  - "lint: eslint exit 0; typecheck exit 0"
+  - "build: npm run build ok"
+  - "coverage: 99.24% lines (порог 70%)"
+  - "security: npm audit high/critical = 0; --omit=dev = 0"
+  - "reviews: все отчёты docs/reviews/ИН-001/*.md — approve (ЗД-006 обновлён после fix)"

@@ -8,3 +8,81 @@
 | 2026-11-30T18:54:47Z | project-manager | `/b4e-start` (вход B): сырьё сохранено, `run.json` → flow 0 `split`; запуск `understanding` | `state/input/B-2026-11-30.md` |
 | 2026-11-30T18:57:11Z | understanding | `split`: разбиение на ИН-001, ИН-002; Handoff принят | `docs/tree.yaml`, `docs/initiatives/index.md` |
 | 2026-11-30T18:57:11Z | project-manager | H2a поставлен заказчику/PO: согласование разбиения | `customer/approvals/ИН-00{1,2}-H2a.md` |
+| 2026-11-30T19:02:34Z | заказчик | Ответы на 5 вопросов разбиения; новое требование к CI (develop, сборка APK при merge в main) | чат |
+| 2026-11-30T19:02:34Z | project-manager | Ответы и требование CI зафиксированы в `customer/decisions/`; `inbox.md` очищен; H2a ожидает явного подтверждения | `customer/decisions/` |
+| 2026-11-30T19:03:34Z | заказчик | H2a approved: «разбиение принимаю» | чат |
+| 2026-11-30T19:03:34Z | project-manager | Поток 0 завершён (H2a): ИН-001, ИН-002 → `planned`; `run.json` → idle | `customer/approvals/ИН-00{1,2}-H2a.md` |
+| 2026-11-30T19:05:40Z | заказчик | Старт ИН-001 подтверждён: `/b4e-start money-mind ИН-001` | чат |
+| 2026-11-30T19:05:40Z | project-manager | `/b4e-start` (ИН из planned): вход сохранён; ИН-001 → `active`; ветка `feature/in-001-scheta-i-glavnyy-ekran` от `develop`; поток 1 `understanding` | `state/input/ИН-001.md`, `state/run.json`, `docs/tree.yaml` |
+| 2026-11-30T19:05:40Z | understanding | `understanding`: ТЗ ИН-001 доведено до полного; Handoff принят | `docs/initiatives/ИН-001/ТЗ.md`, `state/handoffs/ИН-001-understanding.md` |
+| 2026-11-30T19:06:23Z | project-manager | G1 machine-verdict: `pass` (commit 2036932) | `state/gates/ИН-001/G1-2036932.json` |
+| 2026-11-30T19:06:23Z | project-manager | H2 поставлен заказчику: согласование ТЗ ИН-001 | `customer/approvals/ИН-001-H2.md` |
+| 2026-11-30T19:09:33Z | заказчик | H2 approved: «Подтверждаю» (ТЗ ИН-001 согласовано) | чат |
+| 2026-11-30T19:09:33Z | project-manager | H2 зафиксирован; `waiting_hitl` очищен | `customer/approvals/ИН-001-H2.md` |
+| 2026-11-30T19:09:37Z | project-manager | G2 machine-verdict: `pass` (commit 6f42362); поток 1 → `back_translation` | `state/gates/ИН-001/G2-6f42362.json` |
+| 2026-11-30T19:10:51Z | back-translation | `back_translation`: `readers.md` создан (19 утверждений, 8 расхождений R1–R8); Handoff принят | `docs/initiatives/ИН-001/readers.md`, `state/handoffs/ИН-001-back_translation.md` |
+| 2026-11-30T19:10:51Z | project-manager | H3 поставлен заказчику: подтверждение обратного перевода (R1, R2, R6) | `customer/approvals/ИН-001-H3.md` |
+| 2026-11-30T19:11:36Z | заказчик | H3 approved: «подтверждаю» (обратный перевод принят) | чат |
+| 2026-11-30T19:11:36Z | project-manager | H3 зафиксирован; `waiting_hitl` очищен | `customer/approvals/ИН-001-H3.md` |
+| 2026-11-30T19:11:43Z | project-manager | G3 machine-verdict: `pass` (commit 31d8b10); поток 1 → `requirements` | `state/gates/ИН-001/G3-31d8b10.json` |
+| 2026-11-30T19:13:00Z | requirements | `requirements`: дерево ИН-001 — БЦ 4, СЦ 5, ТР 11, КП 14; Handoff принят | `docs/tree.yaml` |
+| 2026-11-30T19:13:00Z | project-manager | Views перегенерированы (`--check`=0); поток 1 → `solution_ui` | `docs/views/ИН-001/` |
+| 2026-11-30T19:17:05Z | solution-ui | `solution_ui`: UI-спецификация и прототип (5 экранов, 23 состояния), 10 узлов РШ `kind: ui`; Handoff принят | `docs/ui/ИН-001/`, `docs/tree.yaml` |
+| 2026-11-30T19:17:05Z | project-manager | Views перегенерированы (`--check`=0); H4a поставлен заказчику | `customer/approvals/ИН-001-H4a.md` |
+| 2026-11-30T19:25:44Z | заказчик | H4a rejected: 5 замечаний к прототипу (сортировка подтверждённых, ограничение 1–31, формат даты «10 ноя», вылет плашки, ложная ошибка валидации) | чат |
+| 2026-11-30T19:25:44Z | project-manager | H4a зафиксирован как rejected; возврат в `solution-ui` (цикл G4a) | `customer/approvals/ИН-001-H4a.md` |
+| 2026-11-30T19:28:36Z | solution-ui | `solution_ui` r2: 5 замечаний устранены (сортировка, 1–31, формат «10 ноя», плашка, валидация); Handoff принят | `docs/ui/ИН-001/`, `docs/tree.yaml` |
+| 2026-11-30T19:28:36Z | project-manager | Views перегенерированы (`--check`=0); H4a-r2 поставлен заказчику | `customer/approvals/ИН-001-H4a-r2.md` |
+| 2026-11-30T19:31:34Z | заказчик | H4a-r2 rejected: 2 правки по датам (на разных строках; крайняя < планируемой → следующий месяц); «в остальном отлично» | чат |
+| 2026-11-30T19:31:34Z | project-manager | H4a-r2 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, r3) | `customer/approvals/ИН-001-H4a-r2.md` |
+| 2026-11-30T19:32:59Z | solution-ui | `solution_ui` r3: 2 правки по датам (разные строки; крайняя < планируемой → след. месяц); Handoff принят; сигнал для `requirements` по ТР-007/ТР-008 | `docs/ui/ИН-001/`, `docs/tree.yaml` |
+| 2026-11-30T19:32:59Z | project-manager | Views перегенерированы (`--check`=0); H4a-r3 поставлен заказчику | `customer/approvals/ИН-001-H4a-r3.md` |
+| 2026-11-30T19:34:59Z | заказчик | H4a-r3 rejected: 1 правка — выравнивание вкладок «входящий/исходящий» по половинам | чат |
+| 2026-11-30T19:34:59Z | project-manager | H4a-r3 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, r4) | `customer/approvals/ИН-001-H4a-r3.md` |
+| 2026-11-30T19:35:41Z | solution-ui | `solution_ui` r4: выравнивание переключателя типа счёта (оверрайд ДС в app.css); Handoff принят | `docs/ui/ИН-001/` |
+| 2026-11-30T19:35:41Z | project-manager | H4a-r4 поставлен заказчику (последний цикл G4a, 3/3) | `customer/approvals/ИН-001-H4a-r4.md` |
+| 2026-11-30T19:36:47Z | заказчик | H4a approved: «все отлично, у меня вопросов нет» (прототип принят, ревизия 4) | чат |
+| 2026-11-30T19:36:47Z | project-manager | H4a зафиксирован как approved; `waiting_hitl` очищен | `customer/approvals/ИН-001-H4a-r4.md` |
+| 2026-11-30T19:36:54Z | project-manager | G4a machine-verdict: `pass` (commit 43e638d); поток 2 → `solution_architecture` | `state/gates/ИН-001/G4a-43e638d.json` |
+| 2026-11-30T19:38:30Z | requirements | `requirements` дельта: правило дат из H4a отражено — `ТР-007` уточнён, добавлен `КП-015`; Handoff принят | `docs/tree.yaml` |
+| 2026-11-30T19:38:30Z | project-manager | Views перегенерированы (`--check`=0, 47 узлов) | `docs/views/ИН-001/` |
+| 2026-11-30T19:41:03Z | solution-architecture | `solution_architecture`: компоненты, модель данных, ADR×4, STRIDE, runtime, РШ-011…РШ-021; Handoff принят; risk normal | `docs/arch/ИН-001/`, `docs/tree.yaml` |
+| 2026-11-30T19:41:03Z | project-manager | Views перегенерированы (`--check`=0, 58 узлов); H4b поставлен Delivery Lead | `customer/approvals/ИН-001-H4b.md` |
+| 2026-11-30T19:48:00Z | Delivery Lead | H4b approved: «вопросов нет - принимаем» (архитектура принята; risk normal) | чат |
+| 2026-11-30T19:48:13Z | project-manager | G4b machine-verdict: `pass` (commit 2194cc9); поток 3 | `state/gates/ИН-001/G4b-2194cc9.json` |
+| 2026-11-30T19:52:00Z | decomposition | `decomposition`: 9 ЗД (DAG ацикличен, КП 15/15), parallel_group `pg-services`={ЗД-003,004,005}; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-001/` |
+| 2026-11-30T19:56:04Z | cicd | `cicd` build: ci.yml, docs/ci/pipeline.yaml, compose.prod.yaml, env examples, scripts, customer/guides; Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
+| 2026-11-30T19:56:04Z | project-manager | G5 machine-verdict: `pass` (commit 12c8d95); поток 3 → `implementation` | `state/gates/ИН-001/G5-12c8d95.json` |
+| 2026-11-30T20:05:00Z | implementer | `ЗД-001` домен/валидация: 19 тестов зелёные, покрытие 100% строк; ИК-001; Handoff принят | `src/domain/`, `tests/domain/`, `docs/tree.yaml` |
+| 2026-11-30T20:10:00Z | implementer | `ЗД-002` хранилище SQLite: 39 тестов, покрытие 99.47%; ИК-002 | `src/data/`, `tests/data/`, `docs/tree.yaml` |
+| 2026-11-30T20:16:00Z | implementer | `ЗД-003` MonthViewService (12 тестов, 100%); `ЗД-004` AccountService (13 тестов, 98%) — группа pg-services | `src/services/`, `tests/services/`, `docs/tree.yaml` |
+| 2026-11-30T20:22:00Z | implementer | `ЗД-005` ConfirmationService (6 тестов, 99%); группа pg-services завершена | `src/services/`, `tests/services/`, `docs/tree.yaml` |
+| 2026-11-30T20:28:00Z | implementer | `ЗД-006` UI + главный экран S1 (13 e2e в браузере) | `src/ui/`, `tests/ui/`, `docs/tree.yaml` |
+| 2026-11-30T20:34:00Z | implementer | `ЗД-007` формы S2/S3, S4, D1 (8 e2e + 21 UI + 70 unit) | `src/ui/`, `tests/ui/`, `docs/tree.yaml` |
+| 2026-11-30T20:37:13Z | implementer | `ЗД-008` → BLOCKED: артефакты вне зоны записи роли (package.json, capacitor.config.ts, android/**); изменений не вносил | `state/handoffs/ИН-001-implementation-ЗД-008.md` |
+| 2026-11-30T20:37:13Z | project-manager | Заблокирован участок ЗД-008/ЗД-009; эскалация владельцу (несоответствие write_files и прав роли); `run.json.status=blocked` | `state/run.json` |
+| 2026-11-30T20:42:00Z | владелец | Решение по разблокировке: вариант A — расширить зону записи роли `implementer` | чат |
+| 2026-11-30T20:42:00Z | project-manager | Внесена правка `.opencode/agents/implementer.md` (allow: package.json, package-lock.json, tsconfig.json, capacitor.config.ts, android/*), без коммита | `.opencode/agents/implementer.md` |
+| 2026-12-01T00:10:00Z | reviewer | G6-ревью: ЗД-001…007, ЗД-009 — approve; ЗД-008 — request_changes (B-1 драйвер не подключён в app.js; B-2/B-3/B-4) | `docs/reviews/ИН-001/` |
+| 2026-12-01T00:20:00Z | cicd | ЗД-009 fix: Node в CI `20→22` (`NODE_VERSION`, pipeline.yaml) | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
+| 2026-12-01T00:25:00Z | implementer | ЗД-008 fix: B-1 драйвер подключён в `app.js` (`device-storage.ts`), B-2/B-3/B-4, F-5 (tar override+patch); 87 unit + 21 e2e, покрытие 99.24% | `src/ui/app.js`, `src/data/device-storage.ts`, `package.json`, `android/.gitignore`, `patches/` |
+| 2026-12-01T00:35:00Z | reviewer | Re-review ЗД-008: **approve** (B-1…B-4, F-5 закрыты; остаточное F-1 write_files — decomposition) | `docs/reviews/ИН-001/ЗД-008.md` |
+| 2026-12-01T00:40:00Z | project-manager | G6 machine-verdict: `pass` (commit 56cba50; 9/9 ревью approve); H6 поставлен заказчику (локальная приёмка) | `state/gates/ИН-001/G6-56cba50.json` |
+| 2026-11-30T21:19:44Z | заказчик | H6 rejected: 2 дефекта вёрстки S1 (кнопка «Отобразить подтверждённые» и заголовок месяца прилипли); «в остальном хорошо» | чат |
+| 2026-11-30T21:19:44Z | project-manager | Дефекты ДФ-001/ДФ-002 записаны; возврат в `active`, короткий цикл fix → G6 → H6-r2 | `state/stability/ИН-001.yaml` |
+| 2026-11-30T21:30:00Z | implementer | fix ДФ-001/ДФ-002: `[data-block="list"]` → `display:grid; gap:var(--space-3)`; e2e 22/22 | `src/ui/styles/home.css`, `tests/ui/home.e2e.spec.ts` |
+| 2026-11-30T21:35:00Z | reviewer | Re-review ЗД-006: **approve** (ДФ-001/002 закрыты, 12/12 px, регрессий нет) | `docs/reviews/ИН-001/ЗД-006.md` |
+| 2026-11-30T21:40:00Z | заказчик | H6-r2 approved: «локально ок» (приёмка ИН-001 принята) | чат |
+| 2026-11-30T21:40:00Z | project-manager | ИН-001 → acceptance; релиз зафиксирован; прогон гейта H6 | `state/releases/ИН-001-233327c.yaml` |
+| 2026-11-30T21:42:00Z | project-manager | H6 machine-verdict: `pass` (commit 233327c); ИН-001 → `stabilizing`; H7 поставлен заказчику | `state/gates/ИН-001/H6-233327c.json` |
+| 2026-11-30T22:00:00Z | заказчик | Решение: доставка APK — GitHub Release, без сервера; в рамках ИН-001 | `customer/decisions/ИН-001-delivery-github-release.md` |
+| 2026-11-30T22:05:00Z | solution-architecture | ADR-005 (доставка APK через GitHub Release); правки runtime.md §4 / architecture.md | `docs/arch/ИН-001/adr/005-apk-delivery-github-release.md` |
+| 2026-11-30T22:10:00Z | cicd | CI job `release` (GitHub Release + APK/sha256); удалён self-hosted серверный пакет; `deploy.md` переписан | `.github/workflows/ci.yml`, `infra/`, `customer/guides/deploy.md` |
+| 2026-11-30T22:12:00Z | project-manager | README обновлён под доставку через GitHub Release | `README.md` |
+| 2026-11-30T22:13:00Z | project-manager | Находка по процессу студии зафиксирована | `ERROR.md` (корень студии) |
+| 2026-11-30T21:57:23Z | заказчик | H7 не проходит: дефект CI (gitleaks 403 на pull_request) должен быть устранён | чат |
+| 2026-11-30T21:57:23Z | project-manager | Дефект ДФ-003 записан; H7 снят (`waiting_hitl` очищен); возврат в `active`, stage `implementation` | `state/stability/ИН-001.yaml`, `state/run.json`, `docs/tree.yaml` |
+| 2026-11-30T21:57:23Z | project-manager | Views перегенерированы (`--check`=0, 76 узлов); запуск `cicd` на фикс ДФ-003 | `docs/views/ИН-001/`, `state/packets/ИН-001-cicd-gitleaks-fix.md` |
+| 2026-11-30T21:58:03Z | cicd | ДФ-003 fix: джобу `quality` добавлено право `pull-requests: read` (gitleaks на PR); коммит `bb24443`; Handoff принят | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
+| 2026-11-30T21:58:03Z | project-manager | Узел `ИК-009` → commit `bb24443`; состояние дефекта и ИН зафиксировано; коммит `76a8096` | `docs/tree.yaml`, `state/run.json`, `state/stability/ИН-001.yaml` |
+| 2026-11-30T21:58:03Z | project-manager | Закрытие ДФ-003 ожидает факта: зелёный прогон CI на `pull_request` (push ветки — за человеком); H7 не поставлен | `state/log.md` |

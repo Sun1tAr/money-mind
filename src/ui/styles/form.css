@@ -1,0 +1,48 @@
+/* =========================================================================
+   ИН-001 — формы S2/S3 и диалог D1 (ЗД-007).
+   Компоненты префикса mm-* (обоснование — UI-спецификация §7).
+   Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css).
+   Собственных HEX/шрифтов вне токенов нет.
+   ========================================================================= */
+
+/* ---------- Форма счёта ---------- */
+.mm-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mm-form__actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.mm-required-note {
+  font-size: var(--fs-small);
+  line-height: 18px;
+  color: var(--text-muted);
+}
+
+/* Сегмент типа счёта — на всю ширину, варианты на равных половинах [UI §3 S2/S3] */
+.mm-segmented {
+  display: flex;
+  width: 100%;
+}
+.mm-segmented label {
+  flex: 1;
+}
+.mm-segmented span {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Сообщение под полем [T-55..T-58] — показывается только при ошибке */
+.mm-field-error {
+  display: none;
+  font-size: var(--fs-small);
+  line-height: 18px;
+  color: var(--error-text);
+}
+.mm-field-error:not([hidden]) {
+  display: block;
+}
