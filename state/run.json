@@ -96,7 +96,7 @@
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {
     "ЗД-001": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "023feb6",
@@ -106,7 +106,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-001.md"
     },
     "ЗД-002": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "b606ee7",
@@ -116,7 +116,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-002.md"
     },
     "ЗД-003": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "fa3ee9e",
@@ -126,7 +126,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-003.md"
     },
     "ЗД-004": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "26d4fe9",
@@ -136,7 +136,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-004.md"
     },
     "ЗД-005": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "6465770",
@@ -146,7 +146,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-005.md"
     },
     "ЗД-006": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "47c1cf5",
@@ -156,7 +156,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-006.md"
     },
     "ЗД-007": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "9d00397",
@@ -166,8 +166,8 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-007.md"
     },
     "ЗД-008": {
-      "status": "review",
-      "loops": 0,
+      "status": "changes",
+      "loops": 1,
       "interruption_recoveries": 0,
       "commit": "44d811e",
       "write_files": ["capacitor.config.ts", "package.json", "src/data/sqlite-device-driver.ts", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml", "tests/device/sqlite-driver.test.ts"],
@@ -176,7 +176,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-008.md"
     },
     "ЗД-009": {
-      "status": "review",
+      "status": "approved",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "bbe71ed",
