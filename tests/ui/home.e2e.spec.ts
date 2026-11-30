@@ -342,3 +342,32 @@ test('экран S1 загружается без ошибок в консоли
   await expect(page.locator('[data-block="list"]')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+// --- Регрессия вёрстки: вертикальные промежутки состояния «список» -----------
+// ДФ-001/ДФ-002 (H6): плашка месяца, карточки и кнопка показа подтверждённых
+// не должны слипаться — между ними шаг токена --space-3. [T-03..T-10]
+
+test('вёрстка S1: плашка месяца, карточки и кнопка показа разнесены по вертикали [ДФ-001, ДФ-002]', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+      { id: 'a2', type: 'in', title: 'Оплата от клиента', amountMinor: 8000000, planDay: 12, dueDay: 12 },
+    ],
+  });
+
+  const gaps = await page.evaluate(() => {
+    const rect = (selector: string) => {
+      const node = document.querySelector(selector);
+      if (!node) throw new Error(`элемент не найден: ${selector}`);
+      return node.getBoundingClientRect();
+    };
+    const month = rect('[data-block="list"] .mm-month');
+    const cards = rect('[data-block="list"] .mm-cards');
+    const toggle = rect('[data-block="list"] [data-toggle-done]');
+    return { monthToCards: cards.top - month.bottom, cardsToToggle: toggle.top - cards.bottom };
+  });
+
+  // --space-3 = 12px; порог 8px ловит регрессию «прилипло», не завися от точного значения токена.
+  expect(gaps.monthToCards).toBeGreaterThanOrEqual(8);
+  expect(gaps.cardsToToggle).toBeGreaterThanOrEqual(8);
+});

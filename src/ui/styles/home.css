@@ -14,6 +14,11 @@
 .mm-month__title { font-size: 15px; font-weight: 700; }
 .mm-month__count { font-size: 13px; color: var(--text-muted); }
 
+/* ---------- Состояние «список»: вертикальные промежутки [T-03..T-10] ----------
+   Плашка месяца, карточки и кнопка показа подтверждённых — отдельные строки
+   сетки с шагом --space-3 (та же раскладка, что в прототипе). */
+[data-block="list"] { display: grid; gap: var(--space-3); }
+
 /* ---------- Список карточек ---------- */
 .mm-cards { display: grid; gap: var(--space-3); }
 
