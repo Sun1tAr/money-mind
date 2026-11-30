@@ -3,13 +3,19 @@
   "project": "money-mind",
   "initiative": "ИН-001",
   "flow": 3,
-  "stage": "review",
+  "stage": "acceptance",
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": {
+    "id": "H6",
+    "who": "заказчик",
+    "record": "customer/approvals/ИН-001-H6.md",
+    "rev": 1,
+    "asked_at": "2026-12-01T00:40:00Z"
+  },
   "gates": {
     "G1": {
       "status": "passed",
@@ -53,6 +59,13 @@
       "evidence": ["docs/tree.yaml", "docs/views/ИН-001/Задачи.md", ".github/workflows/ci.yml", "docs/ci/pipeline.yaml", "infra/compose.prod.yaml", "customer/guides/deploy.md"],
       "loops": 0,
       "at": "2026-11-30T19:56:04Z"
+    },
+    "G6": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-001/G6-56cba50.json",
+      "evidence": ["state/evidence/ИН-001/56cba50/g6.yaml", "docs/reviews/ИН-001/"],
+      "loops": 0,
+      "at": "2026-11-30T21:12:14Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -192,5 +205,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T19:05:40Z",
-  "updated_at": "2026-11-30T20:50:00Z"
+  "updated_at": "2026-12-01T00:40:00Z"
 }

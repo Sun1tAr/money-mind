@@ -67,3 +67,4 @@
 | 2026-12-01T00:20:00Z | cicd | ЗД-009 fix: Node в CI `20→22` (`NODE_VERSION`, pipeline.yaml) | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
 | 2026-12-01T00:25:00Z | implementer | ЗД-008 fix: B-1 драйвер подключён в `app.js` (`device-storage.ts`), B-2/B-3/B-4, F-5 (tar override+patch); 87 unit + 21 e2e, покрытие 99.24% | `src/ui/app.js`, `src/data/device-storage.ts`, `package.json`, `android/.gitignore`, `patches/` |
 | 2026-12-01T00:35:00Z | reviewer | Re-review ЗД-008: **approve** (B-1…B-4, F-5 закрыты; остаточное F-1 write_files — decomposition) | `docs/reviews/ИН-001/ЗД-008.md` |
+| 2026-12-01T00:40:00Z | project-manager | G6 machine-verdict: `pass` (commit 56cba50; 9/9 ревью approve); H6 поставлен заказчику (локальная приёмка) | `state/gates/ИН-001/G6-56cba50.json` |
