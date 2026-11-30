@@ -136,13 +136,23 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-004.md"
     },
     "ЗД-005": {
+      "status": "review",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": "6465770",
+      "write_files": ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"],
+      "parallel_group": "pg-services",
+      "packet": "state/packets/ИН-001-implementation-ЗД-005.md",
+      "handoff": "state/handoffs/ИН-001-implementation-ЗД-005.md"
+    },
+    "ЗД-006": {
       "status": "in_progress",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": null,
-      "write_files": ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"],
-      "parallel_group": "pg-services",
-      "packet": "state/packets/ИН-001-implementation-ЗД-005.md",
+      "write_files": ["src/ui/index.html", "src/ui/app.js", "src/ui/styles/app.css", "src/ui/styles/home.css", "src/ui/screens/home.js", "tests/ui/home.e2e.spec.ts"],
+      "parallel_group": null,
+      "packet": "state/packets/ИН-001-implementation-ЗД-006.md",
       "handoff": null
     }
   },
