@@ -5,7 +5,7 @@ nodes:
   - id: ИН-001
     type: ИН
     title: Счета и главный экран
-    status: active
+    status: stabilizing
     depends_on: []
     supersedes: []
     source: ["вход B §1", "вход B §2", "вход B §5", "вход B §6", "вход B §7"]

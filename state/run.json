@@ -3,18 +3,18 @@
   "project": "money-mind",
   "initiative": "ИН-001",
   "flow": 3,
-  "stage": "acceptance",
+  "stage": "stabilizing",
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
   "status": "waiting_human",
   "waiting_hitl": {
-    "id": "H6",
+    "id": "H7",
     "who": "заказчик",
-    "record": "customer/approvals/ИН-001-H6-r2.md",
-    "rev": 2,
-    "asked_at": "2026-11-30T21:35:00Z"
+    "record": "customer/approvals/ИН-001-H7.md",
+    "rev": 1,
+    "asked_at": "2026-11-30T21:42:00Z"
   },
   "gates": {
     "G1": {
@@ -62,10 +62,17 @@
     },
     "G6": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G6-56cba50.json",
-      "evidence": ["state/evidence/ИН-001/56cba50/g6.yaml", "docs/reviews/ИН-001/"],
-      "loops": 0,
-      "at": "2026-11-30T21:12:14Z"
+      "verdict": "state/gates/ИН-001/G6-233327c.json",
+      "evidence": ["state/evidence/ИН-001/233327c/g6.yaml", "docs/reviews/ИН-001/"],
+      "loops": 1,
+      "at": "2026-11-30T21:25:35Z"
+    },
+    "H6": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-001/H6-233327c.json",
+      "evidence": ["customer/approvals/ИН-001-H6-r2.md", "state/releases/ИН-001-233327c.yaml", "state/gates/ИН-001/G6-233327c.json"],
+      "loops": 1,
+      "at": "2026-11-30T21:30:18Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -106,9 +113,9 @@
       "record": "customer/approvals/ИН-001-H4b.md"
     },
     "H6": {
-      "status": "waiting",
+      "status": "approved",
       "rev": 2,
-      "at": "2026-11-30T21:35:00Z",
+      "at": "2026-11-30T21:40:00Z",
       "by": "заказчик",
       "record": "customer/approvals/ИН-001-H6-r2.md"
     }
@@ -207,10 +214,10 @@
     }
   },
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-001.yaml" },
-  "release": null,
+  "release": { "commit": "233327c", "contours": ["stage"], "record": "state/releases/ИН-001-233327c.yaml" },
   "risk": "normal",
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T19:05:40Z",
-  "updated_at": "2026-11-30T21:35:00Z"
+  "updated_at": "2026-11-30T21:42:00Z"
 }
