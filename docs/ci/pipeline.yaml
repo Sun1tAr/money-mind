@@ -25,6 +25,7 @@ local:                                       # локальная среда (in
 jobs:
   quality:                                  # все push и pull_request
     runner: ubuntu-24.04
+    permissions: "contents: read, pull-requests: read"  # pull-requests: read нужен gitleaks-action@v2 на pull_request (GET /pulls/{n}/commits); иначе 403
     steps:
       - lint                                # eslint
       - typecheck                           # tsc --noEmit
