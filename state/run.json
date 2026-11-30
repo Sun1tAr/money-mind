@@ -8,14 +8,8 @@
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "waiting_human",
-  "waiting_hitl": {
-    "id": "H4a",
-    "who": "заказчик",
-    "record": "customer/approvals/ИН-001-H4a.md",
-    "rev": 1,
-    "asked_at": "2026-11-30T19:17:05Z"
-  },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "passed",
@@ -61,6 +55,13 @@
       "at": "2026-11-30T19:11:36Z",
       "by": "заказчик",
       "record": "customer/approvals/ИН-001-H3.md"
+    },
+    "H4a": {
+      "status": "rejected",
+      "rev": 1,
+      "at": "2026-11-30T19:25:44Z",
+      "by": "заказчик",
+      "record": "customer/approvals/ИН-001-H4a.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -71,5 +72,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T19:05:40Z",
-  "updated_at": "2026-11-30T19:17:05Z"
+  "updated_at": "2026-11-30T19:25:44Z"
 }

@@ -29,3 +29,5 @@
 | 2026-11-30T19:13:00Z | project-manager | Views перегенерированы (`--check`=0); поток 1 → `solution_ui` | `docs/views/ИН-001/` |
 | 2026-11-30T19:17:05Z | solution-ui | `solution_ui`: UI-спецификация и прототип (5 экранов, 23 состояния), 10 узлов РШ `kind: ui`; Handoff принят | `docs/ui/ИН-001/`, `docs/tree.yaml` |
 | 2026-11-30T19:17:05Z | project-manager | Views перегенерированы (`--check`=0); H4a поставлен заказчику | `customer/approvals/ИН-001-H4a.md` |
+| 2026-11-30T19:25:44Z | заказчик | H4a rejected: 5 замечаний к прототипу (сортировка подтверждённых, ограничение 1–31, формат даты «10 ноя», вылет плашки, ложная ошибка валидации) | чат |
+| 2026-11-30T19:25:44Z | project-manager | H4a зафиксирован как rejected; возврат в `solution-ui` (цикл G4a) | `customer/approvals/ИН-001-H4a.md` |
