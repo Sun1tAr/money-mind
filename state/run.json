@@ -156,13 +156,23 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-006.md"
     },
     "ЗД-007": {
+      "status": "review",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": "9d00397",
+      "write_files": ["src/ui/app.js", "src/ui/index.html", "src/ui/styles/form.css", "src/ui/screens/account-form.js", "src/ui/screens/success.js", "src/ui/screens/delete-dialog.js", "tests/ui/account-form.e2e.spec.ts"],
+      "parallel_group": null,
+      "packet": "state/packets/ИН-001-implementation-ЗД-007.md",
+      "handoff": "state/handoffs/ИН-001-implementation-ЗД-007.md"
+    },
+    "ЗД-008": {
       "status": "in_progress",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": null,
-      "write_files": ["src/ui/app.js", "src/ui/index.html", "src/ui/styles/form.css", "src/ui/screens/account-form.js", "src/ui/screens/success.js", "src/ui/screens/delete-dialog.js", "tests/ui/account-form.e2e.spec.ts"],
+      "write_files": ["capacitor.config.ts", "package.json", "src/data/sqlite-device-driver.ts", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml", "tests/device/sqlite-driver.test.ts"],
       "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-007.md",
+      "packet": "state/packets/ИН-001-implementation-ЗД-008.md",
       "handoff": null
     }
   },
