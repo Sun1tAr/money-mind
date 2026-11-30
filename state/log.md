@@ -61,3 +61,5 @@
 | 2026-11-30T20:34:00Z | implementer | `ЗД-007` формы S2/S3, S4, D1 (8 e2e + 21 UI + 70 unit) | `src/ui/`, `tests/ui/`, `docs/tree.yaml` |
 | 2026-11-30T20:37:13Z | implementer | `ЗД-008` → BLOCKED: артефакты вне зоны записи роли (package.json, capacitor.config.ts, android/**); изменений не вносил | `state/handoffs/ИН-001-implementation-ЗД-008.md` |
 | 2026-11-30T20:37:13Z | project-manager | Заблокирован участок ЗД-008/ЗД-009; эскалация владельцу (несоответствие write_files и прав роли); `run.json.status=blocked` | `state/run.json` |
+| 2026-11-30T20:42:00Z | владелец | Решение по разблокировке: вариант A — расширить зону записи роли `implementer` | чат |
+| 2026-11-30T20:42:00Z | project-manager | Внесена правка `.opencode/agents/implementer.md` (allow: package.json, package-lock.json, tsconfig.json, capacitor.config.ts, android/*), без коммита | `.opencode/agents/implementer.md` |
