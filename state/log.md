@@ -97,3 +97,5 @@
 | 2026-11-30T22:24:54Z | project-manager | `.gitignore` (`/release.keystore`) закоммичен в ветке ИН; рабочее дерево возвращено на `feature/…` | `.gitignore` (commit `d15be1a`) |
 | 2026-11-30T22:24:54Z | project-manager | README переписан в формате «портфолио» | `README.md` (commit `0afc5bd`) |
 | 2026-11-30T22:24:54Z | accumulator | `intake`: создана `НК-001` (enhancement/ui, related ИН-001) — «поменять иконку и название»; решение `ACCUMULATE` | `state/accumulator.yaml` |
+| 2026-11-30T22:25:21Z | заказчик | H7 approved: «да, отлично, все работает - закрывай» (стабилизация ИН-001 подтверждена) | чат |
+| 2026-11-30T22:25:21Z | project-manager | H7 зафиксирован; ДФ-004 → fixed (`fix_commit` 9415698); ИН-001 → `stabilizing`; прогон `gate-verify H7` | `customer/approvals/ИН-001-H7.md`, `state/run.json` |

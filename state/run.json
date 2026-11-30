@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-001",
   "flow": 3,
-  "stage": "implementation",
+  "stage": "stabilizing",
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
@@ -112,6 +112,13 @@
       "at": "2026-11-30T21:40:00Z",
       "by": "заказчик",
       "record": "customer/approvals/ИН-001-H6-r2.md"
+    },
+    "H7": {
+      "status": "approved",
+      "rev": 1,
+      "at": "2026-11-30T22:25:21Z",
+      "by": "заказчик",
+      "record": "customer/approvals/ИН-001-H7.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -207,11 +214,11 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-009.md"
     }
   },
-  "stability": { "open": 1, "closed": 3, "registry": "state/stability/ИН-001.yaml" },
+  "stability": { "open": 0, "closed": 4, "registry": "state/stability/ИН-001.yaml" },
   "release": { "commit": "233327c", "contours": ["stage"], "record": "state/releases/ИН-001-233327c.yaml", "delivery": "github-release" },
   "risk": "normal",
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T18:54:47Z",
-  "updated_at": "2026-11-30T18:57:11Z"
+  "updated_at": "2026-11-30T22:25:21Z"
 }
