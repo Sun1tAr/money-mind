@@ -1,6 +1,8 @@
 # Описание CI (реализация — .github/workflows/ci.yml). Автор — агент cicd (G5).
-# Проект: локальное Android-приложение (Capacitor/WebView + SQLite). Серверного рантайма нет;
-# stage/prod — публикация APK-релиза на статическом хосте для установки на устройство.
+# Проект: локальное Android-приложение (Capacitor/WebView + SQLite). Серверного рантайма нет.
+# Доставка APK конечному пользователю — GitHub Release (asset app-release.apk, постоянная ссылка);
+# self-hosted сервер (VPS/домен/TLS/Docker-хост) не используется.
+# Решение: customer/decisions/ИН-001-delivery-github-release.md.
 schema: b4e/ci@1
 project: money-mind
 
@@ -43,8 +45,19 @@ jobs:
       - release: ["chmod +x android/gradlew", "./gradlew assembleRelease"]
     artifacts: [app-release.apk]
 
+  release:                                  # только слияние в main; needs: apk
+    runner: ubuntu-24.04
+    permissions: "contents: write"          # создание тега и GitHub Release
+    steps:
+      - download: "artifact app-release.apk → dist/ (actions/download-artifact)"
+      - checksum: "sha256sum dist/app-release.apk → dist/app-release.sha256"
+      - publish: "softprops/action-gh-release@v2: tag v0.0.<run_number>, asset app-release.apk + app-release.sha256"
+    result: "GitHub Release с APK; постоянная ссылка releases/download/<tag>/app-release.apk"
+    artifacts: [app-release.apk, app-release.sha256]
+
 artifacts:
-  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; SHA коммита запуска — в сводке job, артефакт привязан к commit; срок хранения 90 дней"
+  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; публикуется как asset GitHub Release (tag v0.0.<run_number>), привязан к commit; постоянная ссылка releases/download/<tag>/app-release.apk; срок хранения artifact — 90 дней"
+  app-release.sha256: "контрольная сумма APK для проверки целостности при скачивании"
   sbom.spdx.json: "SPDX SBOM сборки; срок хранения 30 дней"
 
 secrets: # только имена; значения — в GitHub Secrets репозитория
@@ -54,4 +67,4 @@ secrets: # только имена; значения — в GitHub Secrets ре�
   - ANDROID_KEY_PASSWORD
 
 compose_local: infra/compose.local.yaml     # путь локальной compose от корня проекта
-deploy: manual                              # stage/prod — заказчик: customer/guides/deploy.md
+deploy: github-release                       # доставка APK — GitHub Release; self-hosted сервера нет (customer/guides/deploy.md)

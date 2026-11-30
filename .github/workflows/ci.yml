@@ -1,6 +1,9 @@
 # CI для money-mind — локальное Android-приложение (Capacitor/WebView + SQLite).
-# Серверного рантайма нет; CI собирает и проверяет код, а при слиянии в main собирает APK-артефакт.
-# Деплоя из CI нет: установка APK на устройство — за заказчиком (customer/guides/deploy.md).
+# Серверного рантайма нет; CI собирает и проверяет код, а при слиянии в main собирает APK-артефакт
+# и публикует его как asset GitHub Release с постоянной ссылкой:
+#   https://github.com/<owner>/<repo>/releases/download/<tag>/app-release.apk
+# Доставка конечному пользователю — скачивание APK из GitHub Releases (customer/guides/deploy.md).
+# Self-hosted сервер (VPS/домен/TLS/Docker-хост) не используется: приложение локальное.
 # Секреты — только имена; значения хранятся в GitHub Secrets репозитория.
 name: ci
 
@@ -177,3 +180,40 @@ jobs:
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 90
+
+  release:
+    name: Publish GitHub Release (APK)
+    needs: apk
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Публикация Release требует права на запись в содержимое репозитория (создание тега и релиза).
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: app-release.apk
+          path: dist
+
+      - name: Compute checksum and tag
+        id: meta
+        run: |
+          set -euo pipefail
+          TAG="v0.0.${{ github.run_number }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          (cd dist && sha256sum app-release.apk > app-release.sha256)
+          echo "--- sha256 ---"; cat dist/app-release.sha256
+
+      - name: Create GitHub Release
+        # Постоянная ссылка на asset: releases/download/<tag>/app-release.apk
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: money-mind ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            dist/app-release.apk
+            dist/app-release.sha256
