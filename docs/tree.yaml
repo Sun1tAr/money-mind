@@ -677,6 +677,13 @@ nodes:
     write_files: ["src/ui/index.html", "src/ui/app.js", "src/ui/styles/app.css", "src/ui/styles/home.css", "src/ui/screens/home.js", "tests/ui/home.e2e.spec.ts"]
     parallel_group: null
 
+  - id: ИК-006
+    type: ИК
+    parent: ЗД-006
+    commit: 47c1cf5
+    test_refs: ["tests/ui/home.e2e.spec.ts"]
+    sbom_ref: null
+
   - id: ЗД-007
     type: ЗД
     parent: РШ-007
