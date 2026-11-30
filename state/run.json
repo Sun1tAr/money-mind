@@ -2,23 +2,37 @@
   "schema": "b4e/run@4",
   "project": "money-mind",
   "initiative": null,
-  "flow": null,
-  "stage": null,
-  "entry": null,
-  "input": null,
+  "flow": 0,
+  "stage": "split",
+  "entry": "B",
+  "input": "state/input/B-2026-11-30.md",
   "branch": null,
   "base": "main",
-  "status": "idle",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": {
+    "id": "H2a",
+    "who": "заказчик/PO",
+    "record": ["customer/approvals/ИН-001-H2a.md", "customer/approvals/ИН-002-H2a.md"],
+    "rev": 1,
+    "asked_at": "2026-11-30T18:57:11Z"
+  },
   "gates": {},
   "budgets": "configs/gate-budgets.yaml",
-  "hitl": {},
+  "hitl": {
+    "H2a": {
+      "status": "waiting",
+      "rev": 1,
+      "at": "2026-11-30T18:57:11Z",
+      "records": ["customer/approvals/ИН-001-H2a.md", "customer/approvals/ИН-002-H2a.md"]
+    }
+  },
+  "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {},
   "stability": { "open": 0, "closed": 0, "registry": null },
   "release": null,
   "risk": "normal",
   "break": null,
   "blockers": [],
-  "started_at": null,
-  "updated_at": null
+  "started_at": "2026-11-30T18:54:47Z",
+  "updated_at": "2026-11-30T18:57:11Z"
 }
