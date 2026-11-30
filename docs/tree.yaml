@@ -718,7 +718,7 @@ nodes:
   - id: ИК-008
     type: ИК
     parent: ЗД-008
-    commit: 44d811e
+    commit: a0e4cd9
     test_refs: ["tests/device/sqlite-driver.test.ts"]
     sbom_ref: null
 
