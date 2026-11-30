@@ -53,7 +53,7 @@
     function syncToggleLabel() {
       var hidden = home.dataset.hideDone === '1';
       $$('[data-toggle-done]', home).forEach(function (b) {
-        b.querySelector('[data-toggle-text]').textContent = hidden ? 'Отобразить полученные' : 'Скрыть полученные';
+        b.querySelector('[data-toggle-text]').textContent = hidden ? 'Отобразить подтверждённые' : 'Скрыть подтверждённые';
         b.querySelector('use').setAttribute('href', hidden ? '#i-check-circle' : '#i-close');
       });
       var visible = $$('.mm-card[data-done="1"]', home).filter(function (c) { return !c.hidden; }).length;
@@ -136,24 +136,36 @@
       });
     }
 
-    /* ---------- Валидация форм (тексты из спецификации) ---------- */
+    /* ---------- Валидация форм (тексты из спецификации) ----------
+       Обязательность — по атрибуту required (замечание H4a №5: необязательные
+       поля «ссылка»/«описание» не блокируют сохранение). Диапазон — по min/max. */
     function validateForm(form) {
       var ok = true;
       $$('.b4-field', form).forEach(function (field) {
-        var input = $('input, textarea, select', field);
-        if (!input) return;
+        var input = $('input:not([type="radio"]), textarea, select', field);
+        if (!input) return; // группа радиокнопок «Тип счёта» — значение выбрано всегда
         var hint = $('.b4-hint', field);
-        var empty = input.type !== 'checkbox' && !input.value.trim();
-        var bad = empty || input.dataset.invalid === '1';
-        if (input.type === 'number') {
-          var n = parseInt(input.value, 10);
-          if (!isNaN(n) && (n < 1 || n > 31)) { bad = true; input.dataset.invalid = '1'; }
+        var value = input.value.trim();
+        var bad = false;
+        var msg = input.dataset.errMsg || 'Заполните поле';
+        if (input.required && !value) { bad = true; }
+        if (!bad && value && input.type === 'number') {
+          var n = parseFloat(value);
+          var min = input.min !== '' ? parseFloat(input.min) : -Infinity;
+          var max = input.max !== '' ? parseFloat(input.max) : Infinity;
+          if (isNaN(n) || n < min || n > max) bad = true;
         }
+        input.dataset.invalid = bad ? '1' : '0';
         field.classList.toggle('is-error', bad);
+        field.classList.toggle('is-success', !bad && !!value && input.type !== 'radio');
         if (bad) ok = false;
         if (hint) {
-          if (!hint.dataset.base) hint.dataset.base = hint.textContent;
-          hint.textContent = bad ? (input.dataset.errMsg || hint.dataset.base || 'Заполните поле') : hint.dataset.base;
+          if (bad) {
+            if (!hint.dataset.base) hint.dataset.base = hint.textContent;
+            hint.textContent = msg;
+          } else if (hint.dataset.base) {
+            hint.textContent = hint.dataset.base;
+          }
         }
         input.setAttribute('aria-invalid', String(bad));
       });
@@ -169,7 +181,26 @@
       }
       return ok;
     }
-    $$('.b4-field input, .b4-field textarea, .b4-field select').forEach(function (i) {
+
+    /* ---------- Числа месяца: строго 1..31 (замечание H4a №2) ---------- */
+    $$('[data-day-input]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var digits = inp.value.replace(/\D/g, '').slice(0, 2);
+        if (digits !== '' && parseInt(digits, 10) > 31) digits = '31';
+        if (digits === '0') digits = '';
+        inp.value = digits;
+      });
+    });
+
+    /* ---------- Даты на карточке: «день + сокращённый месяц» (замечание H4a №3) ---------- */
+    var MONTHS_ABBR = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    var DEMO_MONTH = 10; // ноябрь (0-based) — совпадает с месяцем прототипа
+    $$('[data-date]').forEach(function (el) {
+      el.textContent = el.dataset.date + ' ' + MONTHS_ABBR[DEMO_MONTH];
+    });
+
+    /* Перепроверка поля после исправления */
+    $$('.b4-field input:not([type="radio"]), .b4-field textarea, .b4-field select').forEach(function (i) {
       i.addEventListener('input', function () {
         var f = i.closest('.b4-field');
         if (f && f.classList.contains('is-error')) validateForm(i.closest('form'));

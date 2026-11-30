@@ -176,3 +176,24 @@ button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
 
 /* ---------- Таблица покрытия в прототипе ---------- */
 .proto-map { width: 100%; max-width: 900px; }
+
+/* ---------- Тултипы ДС внутри рамки телефона (замечание H4a №4) ----------
+   Плашка не должна выходить за экран: у верхних кнопок открываем её вниз
+   и прижимаем к правому краю; у FAB — вверх, но с выравниванием вправо. */
+.mm-tip-below::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: translate(0, -4px);
+}
+.mm-tip-below:hover::after,
+.mm-tip-below:focus-visible::after { transform: translate(0, 0); }
+
+.mm-tip-end::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.mm-tip-end:hover::after,
+.mm-tip-end:focus-visible::after { transform: translate(0, 0); }

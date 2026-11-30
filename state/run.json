@@ -8,8 +8,14 @@
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": {
+    "id": "H4a",
+    "who": "заказчик",
+    "record": "customer/approvals/ИН-001-H4a-r2.md",
+    "rev": 2,
+    "asked_at": "2026-11-30T19:28:36Z"
+  },
   "gates": {
     "G1": {
       "status": "passed",
@@ -72,5 +78,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T19:05:40Z",
-  "updated_at": "2026-11-30T19:25:44Z"
+  "updated_at": "2026-11-30T19:28:36Z"
 }

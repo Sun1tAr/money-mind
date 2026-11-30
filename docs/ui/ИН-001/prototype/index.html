@@ -49,7 +49,7 @@
       <span class="proto-nav__label">Цвета карточек</span>
       <span class="b4-small b4-secondary"><span class="b4-badge b4-badge--primary b4-badge--dot">Входящий</span></span>
       <span class="b4-small b4-secondary"><span class="b4-badge b4-badge--accent b4-badge--dot">Исходящий</span></span>
-      <span class="b4-small b4-secondary"><span class="b4-badge b4-badge--dot">Оплачен / получен</span></span>
+      <span class="b4-small b4-secondary"><span class="b4-badge b4-badge--dot">Подтверждён</span></span>
     </div>
   </aside>
 
@@ -77,7 +77,7 @@
         <section class="view" id="view-home" data-state="list" data-hide-done="1" aria-label="Главный экран">
           <header class="app-bar">
             <span class="app-bar__title">Счета<small data-month-label>Ноябрь 2026</small></span>
-            <button class="b4-btn b4-btn--ghost b4-btn--icon" data-tooltip="О приложении" aria-label="О приложении">
+            <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" data-tooltip="О приложении" aria-label="О приложении">
               <svg class="b4-icon"><use href="#i-info"/></svg>
             </button>
           </header>
@@ -139,23 +139,40 @@
                 <p class="mm-empty__text">За текущий месяц счета оплачены и получены. Подтверждённые можно посмотреть кнопкой ниже.</p>
               </div>
               <button class="b4-btn b4-btn--soft b4-btn--block" data-toggle-done>
-                <svg class="b4-icon"><use href="#i-check-circle"/></svg> <span data-toggle-text>Отобразить полученные</span>
+                <svg class="b4-icon"><use href="#i-check-circle"/></svg> <span data-toggle-text>Отобразить подтверждённые</span>
               </button>
             </div>
 
-            <!-- Состояние: список -->
+            <!-- Состояние: список. Единый список, отсортирован по планируемой дате (число месяца) от старой к новой; подтверждённые скрыты по умолчанию (ТР-006) и при показе встают в общий порядок. -->
             <div data-block="list" style="display:grid;gap:12px">
               <div class="mm-month">
                 <span class="mm-month__title">Счета за ноябрь</span>
-                <span class="mm-month__count" data-month-count>4 счёта</span>
+                <span class="mm-month__count" data-month-count>5 счетов</span>
               </div>
 
-              <!-- Исходящий, не подтверждён (оранжевая) -->
-              <article class="mm-card mm-card--out" data-type="out" data-done="0">
+              <!-- 3 ноя · входящий, не подтверждён (синяя) -->
+              <article class="mm-card mm-card--in" data-type="in" data-done="0" data-day="3">
+                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Оплата от клиента «Ромашка»»">
+                  <span class="mm-card__title">Оплата от клиента «Ромашка»</span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="3">3 ноя</span></span><span>·</span><span>Крайняя: <span data-date="3">3 ноя</span></span>
+                  </span>
+                </button>
+                <span class="mm-card__side">
+                  <span class="mm-amount">+ 80 000 ₽</span>
+                  <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить получение по счёту «Оплата от клиента «Ромашка»»">
+                    <svg class="b4-icon"><use href="#i-check"/></svg>
+                  </button>
+                  <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
+                </span>
+              </article>
+
+              <!-- 5 ноя · исходящий, не подтверждён (оранжевая), со ссылкой -->
+              <article class="mm-card mm-card--out" data-type="out" data-done="0" data-day="5">
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Аренда офиса»">
                   <span class="mm-card__title">Аренда офиса</span>
                   <span class="mm-card__meta">
-                    <span>Планируемая: 5</span><span>·</span><span>Крайняя: 10</span>
+                    <span>Планируемая: <span data-date="5">5 ноя</span></span><span>·</span><span>Крайняя: <span data-date="10">10 ноя</span></span>
                   </span>
                   <a class="mm-link" href="#" onclick="return false">
                     <svg class="b4-icon"><use href="#i-external"/></svg> Перейти к оплате
@@ -170,29 +187,12 @@
                 </span>
               </article>
 
-              <!-- Входящий, не подтверждён (синяя) -->
-              <article class="mm-card mm-card--in" data-type="in" data-done="0">
-                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Оплата от клиента «Ромашка»»">
-                  <span class="mm-card__title">Оплата от клиента «Ромашка»</span>
-                  <span class="mm-card__meta">
-                    <span>Планируемая: 3</span><span>·</span><span>Крайняя: 3</span>
-                  </span>
-                </button>
-                <span class="mm-card__side">
-                  <span class="mm-amount">+ 80 000 ₽</span>
-                  <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить получение по счёту «Оплата от клиента «Ромашка»»">
-                    <svg class="b4-icon"><use href="#i-check"/></svg>
-                  </button>
-                  <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
-                </span>
-              </article>
-
-              <!-- Исходящий, не подтверждён, без гиперссылки (краевой: нет ссылки) -->
-              <article class="mm-card mm-card--out" data-type="out" data-done="0">
+              <!-- 8 ноя · исходящий, не подтверждён, без ссылки (краевой) -->
+              <article class="mm-card mm-card--out" data-type="out" data-done="0" data-day="8">
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Интернет и связь»">
                   <span class="mm-card__title">Интернет и связь</span>
                   <span class="mm-card__meta">
-                    <span>Планируемая: 8</span><span>·</span><span>Крайняя: 12</span>
+                    <span>Планируемая: <span data-date="8">8 ноя</span></span><span>·</span><span>Крайняя: <span data-date="12">12 ноя</span></span>
                   </span>
                 </button>
                 <span class="mm-card__side">
@@ -204,11 +204,13 @@
                 </span>
               </article>
 
-              <!-- Подтверждённые (скрыты по умолчанию): серые -->
-              <article class="mm-card" data-type="in" data-done="1">
+              <!-- 15 ноя · входящий, подтверждён (серая; скрыт по умолчанию) -->
+              <article class="mm-card" data-type="in" data-done="1" data-day="15">
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Возврат от поставщика»">
                   <span class="mm-card__title">Возврат от поставщика</span>
-                  <span class="mm-card__meta"><span>Подтверждён</span></span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="15">15 ноя</span></span><span>·</span><span>Крайняя: <span data-date="20">20 ноя</span></span>
+                  </span>
                 </button>
                 <span class="mm-card__side">
                   <span class="mm-amount">+ 12 500 ₽</span>
@@ -216,10 +218,13 @@
                 </span>
               </article>
 
-              <article class="mm-card" data-type="out" data-done="1">
+              <!-- 21 ноя · исходящий, подтверждён (серая; скрыт по умолчанию) -->
+              <article class="mm-card" data-type="out" data-done="1" data-day="21">
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Подписка на сервис»">
                   <span class="mm-card__title">Подписка на сервис</span>
-                  <span class="mm-card__meta"><span>Подтверждён</span></span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="21">21 ноя</span></span><span>·</span><span>Крайняя: <span data-date="25">25 ноя</span></span>
+                  </span>
                 </button>
                 <span class="mm-card__side">
                   <span class="mm-amount">− 900 ₽</span>
@@ -228,14 +233,14 @@
               </article>
 
               <button class="b4-btn b4-btn--soft b4-btn--block" data-toggle-done>
-                <svg class="b4-icon"><use href="#i-check-circle"/></svg> <span data-toggle-text>Отобразить полученные</span>
+                <svg class="b4-icon"><use href="#i-check-circle"/></svg> <span data-toggle-text>Отобразить подтверждённые</span>
               </button>
               <p class="b4-small b4-muted" data-done-count aria-live="polite"></p>
             </div>
 
           </div>
 
-          <button class="b4-fab b4-fab--primary" style="position:absolute;right:20px;bottom:20px" data-go="view-create" data-tooltip="Создать счёт" aria-label="Создать счёт">
+          <button class="b4-fab b4-fab--primary mm-tip-end" style="position:absolute;right:20px;bottom:20px" data-go="view-create" data-tooltip="Создать счёт" aria-label="Создать счёт">
             <svg class="b4-icon b4-icon--24"><use href="#i-plus"/></svg>
           </button>
         </section>
@@ -262,13 +267,13 @@
 
               <div class="b4-field">
                 <label class="b4-label" for="c-title">Наименование <span class="req">*</span></label>
-                <input class="b4-input" id="c-title" name="title" type="text" maxlength="80" placeholder="Например, аренда офиса" data-err-msg="Укажите наименование счёта">
+                <input class="b4-input" id="c-title" name="title" type="text" maxlength="80" placeholder="Например, аренда офиса" required data-err-msg="Укажите наименование счёта">
                 <span class="b4-hint">Как счёт будет называться на карточке.</span>
               </div>
 
               <div class="b4-field">
                 <label class="b4-label" for="c-amount">Сумма, ₽ <span class="req">*</span></label>
-                <input class="b4-input" id="c-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" data-err-msg="Укажите сумму в рублях">
+                <input class="b4-input" id="c-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" required data-err-msg="Укажите сумму в рублях">
                 <span class="b4-hint">Знак на карточке ставится автоматически: «−» для исходящих, «+» для входящих.</span>
               </div>
 
@@ -285,13 +290,13 @@
 
               <div class="b4-field">
                 <label class="b4-label" for="c-plan">Планируемая дата оплаты (число месяца) <span class="req">*</span></label>
-                <input class="b4-input" id="c-plan" name="plan" type="number" min="1" max="31" inputmode="numeric" placeholder="5" data-err-msg="Укажите число от 1 до 31">
+                <input class="b4-input" id="c-plan" name="plan" type="number" min="1" max="31" inputmode="numeric" placeholder="5" required data-day-input data-err-msg="Укажите число от 1 до 31">
                 <span class="b4-hint">Счёт будет повторяться каждый месяц в это число.</span>
               </div>
 
               <div class="b4-field">
                 <label class="b4-label" for="c-due">Крайняя дата оплаты (число месяца) <span class="req">*</span></label>
-                <input class="b4-input" id="c-due" name="due" type="number" min="1" max="31" inputmode="numeric" placeholder="10" data-err-msg="Укажите число от 1 до 31">
+                <input class="b4-input" id="c-due" name="due" type="number" min="1" max="31" inputmode="numeric" placeholder="10" required data-day-input data-err-msg="Укажите число от 1 до 31">
               </div>
 
               <div data-form-result hidden></div>
@@ -313,7 +318,7 @@
               <svg class="b4-icon"><use href="#i-arrow-left"/></svg>
             </button>
             <span class="app-bar__title">Счёт<small>Аренда офиса</small></span>
-            <button class="b4-btn b4-btn--ghost b4-btn--icon" data-delete data-tooltip="Удалить счёт" aria-label="Удалить счёт">
+            <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" data-delete data-tooltip="Удалить счёт" aria-label="Удалить счёт">
               <svg class="b4-icon"><use href="#i-trash"/></svg>
             </button>
           </header>
@@ -330,12 +335,12 @@
 
               <div class="b4-field">
                 <label class="b4-label" for="e-title">Наименование <span class="req">*</span></label>
-                <input class="b4-input" id="e-title" name="title" type="text" maxlength="80" value="Аренда офиса" data-err-msg="Укажите наименование счёта">
+                <input class="b4-input" id="e-title" name="title" type="text" maxlength="80" value="Аренда офиса" required data-err-msg="Укажите наименование счёта">
               </div>
 
               <div class="b4-field">
                 <label class="b4-label" for="e-amount">Сумма, ₽ <span class="req">*</span></label>
-                <input class="b4-input" id="e-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="45000" data-err-msg="Укажите сумму в рублях">
+                <input class="b4-input" id="e-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="45000" required data-err-msg="Укажите сумму в рублях">
               </div>
 
               <div class="b4-field">
@@ -350,12 +355,12 @@
 
               <div class="b4-field">
                 <label class="b4-label" for="e-plan">Планируемая дата оплаты (число месяца) <span class="req">*</span></label>
-                <input class="b4-input" id="e-plan" name="plan" type="number" min="1" max="31" inputmode="numeric" value="5" data-err-msg="Укажите число от 1 до 31">
+                <input class="b4-input" id="e-plan" name="plan" type="number" min="1" max="31" inputmode="numeric" value="5" required data-day-input data-err-msg="Укажите число от 1 до 31">
               </div>
 
               <div class="b4-field">
                 <label class="b4-label" for="e-due">Крайняя дата оплаты (число месяца) <span class="req">*</span></label>
-                <input class="b4-input" id="e-due" name="due" type="number" min="1" max="31" inputmode="numeric" value="10" data-err-msg="Укажите число от 1 до 31">
+                <input class="b4-input" id="e-due" name="due" type="number" min="1" max="31" inputmode="numeric" value="10" required data-day-input data-err-msg="Укажите число от 1 до 31">
               </div>
 
               <div data-form-result hidden></div>
