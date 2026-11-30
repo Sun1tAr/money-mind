@@ -715,6 +715,13 @@ nodes:
     write_files: ["capacitor.config.ts", "package.json", "src/data/sqlite-device-driver.ts", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml", "tests/device/sqlite-driver.test.ts"]
     parallel_group: null
 
+  - id: ИК-008
+    type: ИК
+    parent: ЗД-008
+    commit: 44d811e
+    test_refs: ["tests/device/sqlite-driver.test.ts"]
+    sbom_ref: null
+
   - id: ЗД-009
     type: ЗД
     parent: РШ-021
