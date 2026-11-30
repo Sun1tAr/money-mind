@@ -64,3 +64,5 @@
 | 2026-11-30T20:42:00Z | владелец | Решение по разблокировке: вариант A — расширить зону записи роли `implementer` | чат |
 | 2026-11-30T20:42:00Z | project-manager | Внесена правка `.opencode/agents/implementer.md` (allow: package.json, package-lock.json, tsconfig.json, capacitor.config.ts, android/*), без коммита | `.opencode/agents/implementer.md` |
 | 2026-12-01T00:10:00Z | reviewer | G6-ревью: ЗД-001…007, ЗД-009 — approve; ЗД-008 — request_changes (B-1 драйвер не подключён в app.js; B-2/B-3/B-4) | `docs/reviews/ИН-001/` |
+| 2026-12-01T00:20:00Z | cicd | ЗД-009 fix: Node в CI `20→22` (`NODE_VERSION`, pipeline.yaml) | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
+| 2026-12-01T00:25:00Z | implementer | ЗД-008 fix: B-1 драйвер подключён в `app.js` (`device-storage.ts`), B-2/B-3/B-4, F-5 (tar override+patch); 87 unit + 21 e2e, покрытие 99.24% | `src/ui/app.js`, `src/data/device-storage.ts`, `package.json`, `android/.gitignore`, `patches/` |

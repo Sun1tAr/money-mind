@@ -166,10 +166,10 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-007.md"
     },
     "ЗД-008": {
-      "status": "changes",
+      "status": "review",
       "loops": 1,
       "interruption_recoveries": 0,
-      "commit": "44d811e",
+      "commit": "a0e4cd9",
       "write_files": ["capacitor.config.ts", "package.json", "src/data/sqlite-device-driver.ts", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml", "tests/device/sqlite-driver.test.ts"],
       "parallel_group": null,
       "packet": "state/packets/ИН-001-implementation-ЗД-008.md",
