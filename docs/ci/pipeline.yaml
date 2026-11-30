@@ -40,7 +40,7 @@ jobs:
     needs: [quality]
     runner: ubuntu-24.04
     steps:
-      - setup: [jdk17, android-sdk-34, gradle]
+      - setup: [jdk17, android-sdk-34, gradle]   # android-sdk-34: android-actions/setup-android@v4.0.4 (packages: platform-tools) + sdkmanager platforms;android-34 и build-tools;34.0.0. v3 запрашивал удалённый пакет `tools` → падение «Failed to find package 'tools'» (ДФ-004)
       - build: [npm ci, "npm run build", "npx cap sync android"]
       - sign: "keystore из GitHub Secrets → android/keystore.properties"
       - release: ["chmod +x android/gradlew", "./gradlew assembleRelease"]

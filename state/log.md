@@ -86,3 +86,9 @@
 | 2026-11-30T21:58:03Z | cicd | ДФ-003 fix: джобу `quality` добавлено право `pull-requests: read` (gitleaks на PR); коммит `bb24443`; Handoff принят | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
 | 2026-11-30T21:58:03Z | project-manager | Узел `ИК-009` → commit `bb24443`; состояние дефекта и ИН зафиксировано; коммит `76a8096` | `docs/tree.yaml`, `state/run.json`, `state/stability/ИН-001.yaml` |
 | 2026-11-30T21:58:03Z | project-manager | Закрытие ДФ-003 ожидает факта: зелёный прогон CI на `pull_request` (push ветки — за человеком); H7 не поставлен | `state/log.md` |
+| 2026-11-30T22:06:05Z | заказчик | Прогон CI: джоб `quality` зелёный (gitleaks-403 устранён); джоб `apk` падает на `Setup Android SDK` (`Failed to find package 'tools'`) | чат |
+| 2026-11-30T22:06:05Z | project-manager | ДФ-003 → fixed (`fix_commit` bb24443, факт: `apk` запустился ⇒ `quality` прошёл); записан ДФ-004 (apk/Setup Android SDK) | `state/stability/ИН-001.yaml` |
+| 2026-11-30T22:06:05Z | project-manager | Запуск `cicd` на фикс ДФ-004 | `state/packets/ИН-001-cicd-df004-apk-sdk.md` |
+| 2026-11-30T22:10:00Z | cicd | ДФ-004 fix: `android-actions/setup-android` `@v3` → `@v4.0.4` + `packages: platform-tools` (пакет `tools` удалён из SDK); коммит `9415698`; Handoff принят | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
+| 2026-11-30T22:10:00Z | project-manager | Узел `ИК-009` → commit `9415698`; состояние зафиксировано | `docs/tree.yaml`, `state/run.json`, `state/stability/ИН-001.yaml` |
+| 2026-11-30T22:10:00Z | project-manager | Замечание гигиены: `release.keystore` в рабочем дереве не игнорируется `git` (не закоммичен) — риск случайного коммита ключа подписи; передан владельцу | `state/log.md` |

@@ -207,11 +207,11 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-009.md"
     }
   },
-  "stability": { "open": 1, "closed": 2, "registry": "state/stability/ИН-001.yaml" },
+  "stability": { "open": 1, "closed": 3, "registry": "state/stability/ИН-001.yaml" },
   "release": { "commit": "233327c", "contours": ["stage"], "record": "state/releases/ИН-001-233327c.yaml", "delivery": "github-release" },
   "risk": "normal",
   "break": null,
   "blockers": [],
-  "started_at": "2026-11-30T19:05:40Z",
-  "updated_at": "2026-11-30T21:57:23Z"
+  "started_at": "2026-11-30T18:54:47Z",
+  "updated_at": "2026-11-30T18:57:11Z"
 }
