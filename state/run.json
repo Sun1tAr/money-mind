@@ -166,7 +166,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-007.md"
     },
     "ЗД-008": {
-      "status": "review",
+      "status": "approved",
       "loops": 1,
       "interruption_recoveries": 0,
       "commit": "a0e4cd9",
