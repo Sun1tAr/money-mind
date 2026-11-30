@@ -44,3 +44,5 @@
 | 2026-11-30T19:36:47Z | заказчик | H4a approved: «все отлично, у меня вопросов нет» (прототип принят, ревизия 4) | чат |
 | 2026-11-30T19:36:47Z | project-manager | H4a зафиксирован как approved; `waiting_hitl` очищен | `customer/approvals/ИН-001-H4a-r4.md` |
 | 2026-11-30T19:36:54Z | project-manager | G4a machine-verdict: `pass` (commit 43e638d); поток 2 → `solution_architecture` | `state/gates/ИН-001/G4a-43e638d.json` |
+| 2026-11-30T19:38:30Z | requirements | `requirements` дельта: правило дат из H4a отражено — `ТР-007` уточнён, добавлен `КП-015`; Handoff принят | `docs/tree.yaml` |
+| 2026-11-30T19:38:30Z | project-manager | Views перегенерированы (`--check`=0, 47 узлов) | `docs/views/ИН-001/` |
