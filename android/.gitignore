@@ -53,9 +53,11 @@ captures/
 .idea/navEditor.xml
 
 # Keystore files
-# Uncomment the following lines if you do not want to check your keystore files in.
-#*.jks
-#*.keystore
+# Подпись release: keystore.properties и хранилища ключей не попадают в git
+# (значения секретов — только в GitHub Secrets; runtime.md §5, gate-checks G5.6/G7).
+keystore.properties
+*.jks
+*.keystore
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild

@@ -145,7 +145,7 @@ export class SqliteDeviceDriver implements Db {
 }
 
 /** Форма модуля `@capacitor-community/sqlite`, используемая фабрикой. */
-interface CapacitorSqliteModule {
+export interface CapacitorSqliteModule {
   SQLiteConnection: new (sqlite: unknown) => {
     createConnection(
       database: string,
@@ -159,13 +159,28 @@ interface CapacitorSqliteModule {
 }
 
 /**
+ * Загрузчик модуля плагина. Точка подмены для тестов: фабрику можно проверить
+ * без нативного слоя, подставив модуль с `SQLiteConnection` поверх реального движка.
+ */
+export type SqliteModuleLoader = () => Promise<CapacitorSqliteModule>;
+
+/** Загрузчик по умолчанию: динамический импорт пакета плагина. */
+async function importSqliteModule(): Promise<CapacitorSqliteModule> {
+  return (await import('@capacitor-community/sqlite')) as unknown as CapacitorSqliteModule;
+}
+
+/**
  * Создаёт и открывает драйвер локальной БД устройства на плагине Capacitor SQLite.
  *
  * Динамический импорт: модуль плагина подтягивается только при вызове на устройстве,
- * поэтому сам файл драйвера остаётся загружаемым в среде без нативного слоя.
+ * поэтому сам файл драйвера остаётся загружаемым в среде без нативного слоя. Для
+ * проверки фабрики в тестах загрузчик можно подменить через `loadModule`.
  */
-export async function createDeviceDb(options: DeviceDbOptions): Promise<Db> {
-  const module = (await import('@capacitor-community/sqlite')) as unknown as CapacitorSqliteModule;
+export async function createDeviceDb(
+  options: DeviceDbOptions,
+  loadModule: SqliteModuleLoader = importSqliteModule,
+): Promise<Db> {
+  const module = await loadModule();
   const sqlite = new module.SQLiteConnection(module.CapacitorSQLite);
   const connection = await sqlite.createConnection(
     options.database,

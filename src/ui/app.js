@@ -14,9 +14,12 @@
  * B⁴e Старт (`./ds/`). Сетевых операций нет: данные локальны (БЦ-003).
  *
  * Хранилище: контракты `AccountRepository` / `ConfirmationRepository` (contracts §4).
- * Драйвер устройства (SQLite/Capacitor) подключается на ЗД-008; здесь — браузерное
- * in-memory хранилище, реализующее те же контракты через фабрику `createMemoryRepositories`.
+ * В нативной оболочке Capacitor (`bootstrap`) подключается локальное хранилище
+ * устройства — `createDeviceStorage()` (драйвер SQLite + репозитории + миграции).
+ * В браузере и тестах используется `window.__MM_REPOSITORIES__` или in-memory
+ * хранилище `createMemoryRepositories`, реализующее те же контракты.
  */
+import { Capacitor } from '@capacitor/core';
 import { LocalMonthViewService } from '../services/month-view-service.ts';
 import { LocalConfirmationService } from '../services/confirmation-service.ts';
 import { AccountServiceImpl } from '../services/account-service.ts';
@@ -126,6 +129,109 @@ export function createMemoryRepositories(seed = {}) {
   };
 
   return { accounts: accountRepository, confirmations: confirmationRepository };
+}
+
+/* =========================================================================
+   Локальное хранилище устройства (Capacitor + SQLite) — ЗД-008.
+   -------------------------------------------------------------------------
+   На устройстве данные должны сохраняться между запусками (ТР-008/КП-011, ТЗ §5),
+   поэтому композиция подключает реальный драйвер `createDeviceDb()` и репозитории
+   `Sqlite*Repository` (contracts §4). Инициализация асинхронна: приложение монтируется
+   сразу, а БД открывается при первом обращении к данным. Сбой открытия/миграции не
+   скрывается — экран S1 показывает состояние «Ошибка» с кнопкой «Повторить»
+   (T-15..T-17), а повторный запрос повторяет попытку инициализации (contracts §6).
+   ========================================================================= */
+
+/** Имя файла локальной БД в app-private storage. [runtime §6] */
+const DEVICE_DATABASE = 'moneymind';
+
+/** Запущено ли приложение в нативной оболочке (Android/iOS), а не в браузере. */
+function isNativePlatform() {
+  try {
+    return (
+      typeof Capacitor !== 'undefined' &&
+      typeof Capacitor.isNativePlatform === 'function' &&
+      Capacitor.isNativePlatform()
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Поднимает хранилище устройства через сборку `src/data/device-storage.ts`. */
+async function openDeviceStorage() {
+  const { createDeviceStorage } = await import('../data/device-storage.ts');
+  return createDeviceStorage({ database: DEVICE_DATABASE });
+}
+
+/**
+ * Оборачивает фабрику хранилища в ленивые репозитории контракта §4.
+ *
+ * Первый вызов метода инициализирует хранилище; при успехе результат кэшируется, при
+ * ошибке отклонённый промис сбрасывается — следующий вызов повторяет инициализацию
+ * (кнопка «Повторить» на S1). Такой прокси сохраняет синхронную композицию `createApp`,
+ * не блокируя монтирование экрана нативным открытием БД.
+ *
+ * @param {() => Promise<object>} create — фабрика `{accounts, confirmations, close}`.
+ */
+function createDeferredRepositories(create) {
+  let storage = null;
+  let pending = null;
+
+  function resolve() {
+    if (storage) return Promise.resolve(storage);
+    if (!pending) {
+      pending = Promise.resolve()
+        .then(create)
+        .then((created) => {
+          storage = created;
+          pending = null;
+          return created;
+        })
+        .catch((error) => {
+          pending = null;
+          throw error;
+        });
+    }
+    return pending;
+  }
+
+  function delegate(namespace, methods) {
+    const repository = {};
+    for (const method of methods) {
+      repository[method] = async (...args) => {
+        const resolved = await resolve();
+        return resolved[namespace][method](...args);
+      };
+    }
+    return repository;
+  }
+
+  return {
+    accounts: delegate('accounts', ['list', 'get', 'create', 'update', 'delete']),
+    confirmations: delegate('confirmations', [
+      'listByPeriod',
+      'isConfirmed',
+      'confirm',
+      'clearForAccount',
+    ]),
+    /** Закрывает соединение с локальной БД, если оно открыто. */
+    async dispose() {
+      if (!storage) return;
+      const current = storage;
+      storage = null;
+      pending = null;
+      await current.close();
+    },
+  };
+}
+
+/** Выбирает хранилище по среде запуска: нативное устройство, инъекция или память. */
+function selectRepositories() {
+  const injected = typeof window !== 'undefined' ? window.__MM_REPOSITORIES__ : null;
+  if (injected) return injected;
+  if (isNativePlatform()) return createDeferredRepositories(openDeviceStorage);
+  return createMemoryRepositories((typeof window !== 'undefined' && window.__MM_SEED__) || {});
 }
 
 /* =========================================================================
@@ -247,18 +353,17 @@ async function inlineIcons() {
 }
 
 /* =========================================================================
-   Bootstrap в браузере
+   Bootstrap приложения
    -------------------------------------------------------------------------
-   Хранилище: `window.__MM_REPOSITORIES__` (если задано) — иначе in-memory,
-   наполняемое `window.__MM_SEED__`. Момент: `window.__MM_NOW__` — иначе «сейчас».
-   Точки подстановки используются предпросмотром и сквозной проверкой в браузере.
+   Среда: нативное устройство Capacitor → локальное хранилище SQLite (ЗД-008);
+   браузер → `window.__MM_REPOSITORIES__` (если задано) или in-memory (`window.__MM_SEED__`).
+   Момент: `window.__MM_NOW__` — иначе «сейчас». Точки подстановки используются
+   предпросмотром и сквозной проверкой в браузере.
    ========================================================================= */
 function bootstrap() {
   inlineIcons();
 
-  const repositories =
-    (typeof window !== 'undefined' && window.__MM_REPOSITORIES__) ||
-    createMemoryRepositories((typeof window !== 'undefined' && window.__MM_SEED__) || {});
+  const repositories = selectRepositories();
   const now = (typeof window !== 'undefined' && window.__MM_NOW__) || new Date();
   const root = document.getElementById('app');
 
@@ -267,6 +372,11 @@ function bootstrap() {
 
   window.addEventListener('hashchange', () => app.mount());
   window.mmApp = app;
+
+  // Освобождаем соединение с локальной БД при выгрузке WebView (мобильный сценарий).
+  window.addEventListener('pagehide', () => {
+    if (typeof repositories.dispose === 'function') repositories.dispose();
+  });
 }
 
 if (typeof document !== 'undefined') {

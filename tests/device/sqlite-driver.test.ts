@@ -17,9 +17,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 
-import type { DeviceSqliteConnection } from '../../src/data/sqlite-device-driver.ts';
-import { SqliteDeviceDriver } from '../../src/data/sqlite-device-driver.ts';
-import type { SqlValue } from '../../src/data/db.ts';
+import type { CapacitorSqliteModule, DeviceSqliteConnection } from '../../src/data/sqlite-device-driver.ts';
+import { createDeviceDb, SqliteDeviceDriver } from '../../src/data/sqlite-device-driver.ts';
+import { createDeviceStorage } from '../../src/data/device-storage.ts';
+import type { Db, SqlValue } from '../../src/data/db.ts';
 import { migrate } from '../../src/data/migrations.ts';
 import { SqliteAccountRepository } from '../../src/data/account-repository.ts';
 import { SqliteConfirmationRepository } from '../../src/data/confirmation-repository.ts';
@@ -95,7 +96,7 @@ function plain<T>(rows: T[]): T[] {
 }
 
 /** Готовит таблицу для низкоуровневых проверок драйвера. */
-async function seedTable(db: SqliteDeviceDriver): Promise<void> {
+async function seedTable(db: Db): Promise<void> {
   await db.exec(
     `CREATE TABLE t (
        id     INTEGER PRIMARY KEY,
@@ -333,4 +334,109 @@ test('каскадное удаление подтверждений работ�
     [account.id],
   );
   assert.equal(remaining[0].n, 0);
+});
+
+// --- Композиция хранилища устройства: фабрика и сборка стека -----------------
+
+/** Тестовое соединение с реализацией `open()` плагина (для проверки фабрики). */
+function createOpenableConnection(
+  calls: unknown[][],
+): DeviceSqliteConnection & { open(): Promise<void> } {
+  return Object.assign(createTestConnection(), {
+    async open(): Promise<void> {
+      calls.push(['open']);
+    },
+  });
+}
+
+/** Подменяет модуль `@capacitor-community/sqlite`: реальный движок за фейковым плагином. */
+function fakeSqliteModule(
+  connection: DeviceSqliteConnection & { open(): Promise<void> },
+  calls: unknown[][],
+): CapacitorSqliteModule {
+  return {
+    CapacitorSQLite: { platform: 'test' },
+    SQLiteConnection: class {
+      constructor(sqlite: unknown) {
+        calls.push(['SQLiteConnection', sqlite]);
+      }
+
+      async createConnection(
+        database: string,
+        encrypted: boolean,
+        mode: string,
+        version: number,
+        readOnly: boolean,
+      ): Promise<DeviceSqliteConnection & { open(): Promise<void> }> {
+        calls.push(['createConnection', database, encrypted, mode, version, readOnly]);
+        return connection;
+      }
+    },
+  };
+}
+
+test('createDeviceDb: открывает соединение плагина и возвращает рабочий драйвер', async () => {
+  const calls: unknown[][] = [];
+  const connection = createOpenableConnection(calls);
+  const loadModule = async (): Promise<CapacitorSqliteModule> =>
+    fakeSqliteModule(connection, calls);
+
+  const db = await createDeviceDb({ database: 'moneymind', version: 1 }, loadModule);
+
+  // Фабрика вызывает плагин с ожидаемыми аргументами и открывает соединение.
+  assert.deepEqual(calls, [
+    ['SQLiteConnection', { platform: 'test' }],
+    ['createConnection', 'moneymind', false, 'no-encryption', 1, false],
+    ['open'],
+  ]);
+
+  // Возвращённый `Db` работает поверх реального движка (привязка параметров, результат).
+  await seedTable(db);
+  const inserted = await db.run('INSERT INTO t (name, amount) VALUES (?, ?)', ['A', 1]);
+  assert.equal(inserted.changes, 1);
+  assert.equal((await db.all<{ n: number }>('SELECT COUNT(*) AS n FROM t'))[0].n, 1);
+
+  await db.close();
+});
+
+test('createDeviceDb: без явной версии использует версию 1', async () => {
+  const calls: unknown[][] = [];
+  const connection = createOpenableConnection(calls);
+
+  await createDeviceDb({ database: 'mm' }, async () =>
+    fakeSqliteModule(connection, calls),
+  );
+
+  assert.deepEqual(calls[1], ['createConnection', 'mm', false, 'no-encryption', 1, false]);
+  await connection.close();
+});
+
+test('createDeviceStorage: данные сохраняются между запусками (тот же файл БД)', async (t) => {
+  const calls: unknown[][] = [];
+  // Одно соединение моделирует один и тот же файл БД: переоткрытие видит данные.
+  const connection = createOpenableConnection(calls);
+  const loadModule = async (): Promise<CapacitorSqliteModule> =>
+    fakeSqliteModule(connection, calls);
+  t.after(async () => {
+    try {
+      await connection.close();
+    } catch {
+      /* уже закрыто */
+    }
+  });
+
+  // Первый запуск: создаём счёт и подтверждаем период.
+  const first = await createDeviceStorage({ database: 'moneymind' }, loadModule);
+  const account = await first.accounts.create(validInput({ title: 'Аренда' }));
+  await first.confirmations.confirm(account.id, '2026-11');
+
+  // «Повторный запуск»: новая композиция поднимает миграции и видит сохранённое.
+  const second = await createDeviceStorage({ database: 'moneymind' }, loadModule);
+  const restored = await second.accounts.get(account.id);
+  assert.equal(restored?.title, 'Аренда');
+  assert.equal(await second.confirmations.isConfirmed(account.id, '2026-11'), true);
+
+  // Миграции идемпотентны: повторное открытие не дублирует записи.
+  const accountsAfterRestart = await second.accounts.list();
+  assert.equal(accountsAfterRestart.length, 1);
 });
