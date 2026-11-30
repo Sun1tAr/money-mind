@@ -1,0 +1,33 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G5",
+  "initiative": "ИН-001",
+  "commit": "988d7d0",
+  "machine": {
+    "verdict": "fail",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": false,
+        "detail": "ИН-001: status=stabilizing, ожидается ['active']"
+      },
+      {
+        "id": "tasks",
+        "ok": true,
+        "detail": "docs/views/ИН-001/Задачи.md"
+      },
+      {
+        "id": "gen_views",
+        "ok": true,
+        "detail": "OK: 76 узлов; ИН: ИН-001 [stabilizing], ИН-002 [planned]\nНК: new 0 (зависших 0), triaged 0"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "fail",
+  "blocked": [],
+  "at": "2026-11-30T21:39:44Z"
+}
