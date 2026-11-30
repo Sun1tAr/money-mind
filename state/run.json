@@ -146,13 +146,23 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-005.md"
     },
     "ЗД-006": {
+      "status": "review",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": "47c1cf5",
+      "write_files": ["src/ui/index.html", "src/ui/app.js", "src/ui/styles/app.css", "src/ui/styles/home.css", "src/ui/screens/home.js", "tests/ui/home.e2e.spec.ts"],
+      "parallel_group": null,
+      "packet": "state/packets/ИН-001-implementation-ЗД-006.md",
+      "handoff": "state/handoffs/ИН-001-implementation-ЗД-006.md"
+    },
+    "ЗД-007": {
       "status": "in_progress",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": null,
-      "write_files": ["src/ui/index.html", "src/ui/app.js", "src/ui/styles/app.css", "src/ui/styles/home.css", "src/ui/screens/home.js", "tests/ui/home.e2e.spec.ts"],
+      "write_files": ["src/ui/app.js", "src/ui/index.html", "src/ui/styles/form.css", "src/ui/screens/account-form.js", "src/ui/screens/success.js", "src/ui/screens/delete-dialog.js", "tests/ui/account-form.e2e.spec.ts"],
       "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-006.md",
+      "packet": "state/packets/ИН-001-implementation-ЗД-007.md",
       "handoff": null
     }
   },
