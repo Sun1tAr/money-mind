@@ -658,6 +658,13 @@ nodes:
     write_files: ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"]
     parallel_group: pg-services
 
+  - id: ИК-005
+    type: ИК
+    parent: ЗД-005
+    commit: 6465770
+    test_refs: ["tests/services/confirmation-service.test.ts"]
+    sbom_ref: null
+
   - id: ЗД-006
     type: ЗД
     parent: РШ-001
