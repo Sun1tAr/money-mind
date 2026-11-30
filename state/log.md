@@ -33,3 +33,5 @@
 | 2026-11-30T19:25:44Z | project-manager | H4a зафиксирован как rejected; возврат в `solution-ui` (цикл G4a) | `customer/approvals/ИН-001-H4a.md` |
 | 2026-11-30T19:28:36Z | solution-ui | `solution_ui` r2: 5 замечаний устранены (сортировка, 1–31, формат «10 ноя», плашка, валидация); Handoff принят | `docs/ui/ИН-001/`, `docs/tree.yaml` |
 | 2026-11-30T19:28:36Z | project-manager | Views перегенерированы (`--check`=0); H4a-r2 поставлен заказчику | `customer/approvals/ИН-001-H4a-r2.md` |
+| 2026-11-30T19:31:34Z | заказчик | H4a-r2 rejected: 2 правки по датам (на разных строках; крайняя < планируемой → следующий месяц); «в остальном отлично» | чат |
+| 2026-11-30T19:31:34Z | project-manager | H4a-r2 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, r3) | `customer/approvals/ИН-001-H4a-r2.md` |
