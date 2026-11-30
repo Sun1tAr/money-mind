@@ -563,3 +563,116 @@ nodes:
     rationale: "Проектное требование к конвейеру (project-cicd-requirement.md, ТР-011); воспроизводимая сборка APK."
     alternatives: ["локальная сборка без CI", "сборка на self-hosted раннере"]
     ui_refs: []
+
+  # ===== ИН-001: задачи (decomposition, G5) =====
+  # ЗД: parent — РШ. Контракты и пути записи — по architecture.md, api/contracts.md, data-model.md.
+  # Стек: локальное Android-приложение (web-UI в Capacitor + SQLite), без сервера.
+  # Группа pg-services — три сервиса с непересекающимися write_files и общими контрактами из ЗД-001/ЗД-002.
+
+  - id: ЗД-001
+    type: ЗД
+    parent: РШ-017
+    title: "Домен: типы и правила валидации"
+    input_contract: "Сырые значения формы (unknown) и AccountType; правила полей из api/contracts.md §3, модель из data-model.md §2"
+    output_contract: "Модуль src/domain: типы Account, AccountType, Confirmation, Occurrence, FieldError, AppError; validate(input) возвращает FieldError[] (title непустое ≤ 80; amountMinor целое ≥ 0; link пусто или http(s); planDay/dueDay 1..31)"
+    test_refs: [КП-010]
+    ui_refs: ["screen:create", "screen:edit", "component:form-account"]
+    depends_on: []
+    write_files: ["src/domain/types.ts", "src/domain/validation.ts", "tests/domain/validation.test.ts"]
+    parallel_group: null
+
+  - id: ЗД-002
+    type: ЗД
+    parent: РШ-013
+    title: "Хранилище: схема SQLite, миграции, репозитории"
+    input_contract: "Контракты AccountRepository и ConfirmationRepository (api/contracts.md §4); сущности ACCOUNT и CONFIRMATION (data-model.md §1..§4)"
+    output_contract: "SQLite-схема (PK id, UNIQUE(account_id, period), FK ON DELETE CASCADE, индекс account_id, таблица schema_version); миграции вперёд и идемпотентные; реализации репозиториев на драйвере Db; тесты на in-memory SQLite (реальный движок, не подмена)"
+    test_refs: [КП-004, КП-005, КП-013]
+    ui_refs: []
+    depends_on: [ЗД-001]
+    write_files: ["src/data/db.ts", "src/data/schema.ts", "src/data/migrations.ts", "src/data/account-repository.ts", "src/data/confirmation-repository.ts", "tests/data/repositories.test.ts"]
+    parallel_group: null
+
+  - id: ЗД-003
+    type: ЗД
+    parent: РШ-011
+    title: "MonthViewService: вхождения текущего месяца"
+    input_contract: "AccountRepository.list() и ConfirmationRepository.listByPeriod(period) (ЗД-002); build(period, opts) по api/contracts.md §5"
+    output_contract: "Occurrence[] отсортированы по возрастанию planDay; planDate нормализована к длине месяца; dueDate уходит в следующий месяц при dueDay < planDay; при hideDone подтверждённые исключены; done = наличие Confirmation(accountId, period)"
+    test_refs: [КП-001, КП-008, КП-011, КП-015]
+    ui_refs: ["screen:home"]
+    depends_on: [ЗД-001, ЗД-002]
+    write_files: ["src/services/month-view-service.ts", "tests/services/month-view-service.test.ts"]
+    parallel_group: pg-services
+
+  - id: ЗД-004
+    type: ЗД
+    parent: РШ-019
+    title: "AccountService: создание, правка, удаление шаблона"
+    input_contract: "Validation (ЗД-001) и репозитории (ЗД-002); методы create/update/remove по api/contracts.md §5"
+    output_contract: "create/update возвращают {ok:true,account} либо {ok:false,errors} без частичного сохранения; remove(id) в транзакции каскадно удаляет подтверждения и не падает при повторном вызове; правка шаблона не сбрасывает подтверждение текущего периода"
+    test_refs: [КП-010, КП-012, КП-013]
+    ui_refs: ["screen:create", "screen:edit"]
+    depends_on: [ЗД-001, ЗД-002]
+    write_files: ["src/services/account-service.ts", "tests/services/account-service.test.ts"]
+    parallel_group: pg-services
+
+  - id: ЗД-005
+    type: ЗД
+    parent: РШ-013
+    title: "ConfirmationService: идемпотентное подтверждение периода"
+    input_contract: "ConfirmationRepository.confirm/isConfirmed (ЗД-002); confirm(accountId, period) по api/contracts.md §5"
+    output_contract: "confirm идемпотентен: upsert по (accountId, period), повторный вызов обновляет confirmedAt, не создаёт дубль и не падает"
+    test_refs: [КП-004, КП-005]
+    ui_refs: ["screen:home", "component:confirm-button"]
+    depends_on: [ЗД-001, ЗД-002]
+    write_files: ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"]
+    parallel_group: pg-services
+
+  - id: ЗД-006
+    type: ЗД
+    parent: РШ-001
+    title: "Каркас web-UI и главный экран S1"
+    input_contract: "MonthViewService.build и ConfirmationService.confirm (api/contracts.md §5); токены и компоненты ДС B⁴e Старт; тексты T-01..T-22 и состояния S1 (UI-спецификация §4, §5)"
+    output_contract: "index.html и app.js: роутер S1..S4 и точки монтирования; экран S1: единый список карточек текущего месяца по возрастанию даты, карточка (название, сумма со знаком, гиперссылка при наличии, круглая кнопка подтверждения), цвет по типу и состоянию, метка Оплачено/Получено, кнопка Отобразить подтверждённые со счётчиком, состояния загрузка/пусто/ошибка/всё подтверждено, тост; проверка пути в реальном браузере (Playwright), без подмены DOM"
+    test_refs: [КП-001, КП-002, КП-003, КП-004, КП-005, КП-006, КП-007, КП-008, КП-009]
+    ui_refs: ["screen:home", "component:month-header", "component:account-card", "component:amount", "component:confirm-button", "component:toggle-done"]
+    depends_on: [ЗД-003, ЗД-004, ЗД-005]
+    write_files: ["src/ui/index.html", "src/ui/app.js", "src/ui/styles/app.css", "src/ui/styles/home.css", "src/ui/screens/home.js", "tests/ui/home.e2e.spec.ts"]
+    parallel_group: null
+
+  - id: ЗД-007
+    type: ЗД
+    parent: РШ-007
+    title: "Формы S2/S3, успех S4 и диалог удаления D1"
+    input_contract: "AccountService.create/update/remove и Validation (api/contracts.md §3, §5); поля, тексты T-23..T-52 и состояния S2/S3/S4/D1 (UI-спецификация §4, §5); роутер из ЗД-006"
+    output_contract: "S2 создание: сегмент типа (входящий/исходящий), поля title, сумма в ₽, link, description, planDay, dueDay (1..31), валидация с сохранением введённого, экран S4; S3 правка с предзаполнением и возвратом на S1; кнопка Удалить счёт открывает модальный диалог D1 и каскадно удаляет счёт; маршруты регистрируются в app.js; проверка пути в реальном браузере"
+    test_refs: [КП-010, КП-012, КП-013]
+    ui_refs: ["screen:create", "screen:edit", "dialog:delete-confirm", "component:form-account"]
+    depends_on: [ЗД-004, ЗД-006]
+    write_files: ["src/ui/app.js", "src/ui/index.html", "src/ui/styles/form.css", "src/ui/screens/account-form.js", "src/ui/screens/success.js", "src/ui/screens/delete-dialog.js", "tests/ui/account-form.e2e.spec.ts"]
+    parallel_group: null
+
+  - id: ЗД-008
+    type: ЗД
+    parent: РШ-011
+    title: "Android-оболочка Capacitor и SQLite-драйвер устройства"
+    input_contract: "Собранный web-UI (ЗД-006, ЗД-007) и контракт драйвера Db (ЗД-002); версии и ограничения из runtime.md §2, §5, §6"
+    output_contract: "capacitor.config с webDir на src/ui; Android-проект Gradle (assembleRelease, minSdk/targetSdk под Capacitor 6, JDK 17); плагин SQLite как драйвер устройства, реализующий контракт Db; android:allowBackup=false (runtime.md §6); APK собирается из чистого клона"
+    test_refs: [КП-001, КП-004, КП-011]
+    ui_refs: []
+    depends_on: [ЗД-006, ЗД-007]
+    write_files: ["capacitor.config.ts", "package.json", "src/data/sqlite-device-driver.ts", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml", "tests/device/sqlite-driver.test.ts"]
+    parallel_group: null
+
+  - id: ЗД-009
+    type: ЗД
+    parent: РШ-021
+    title: "CI: сборка APK при слиянии в main"
+    input_contract: "Android-проект (ЗД-008); требования CI из runtime.md §4, §5 и ТР-011; состав проверок G5 (skill gate-checks)"
+    output_contract: ".github/workflows/ci.yml: на push feature/** и PR — lint, test с покрытием ≥ 70 %, secrets scan, SCA+SBOM, docker compose config; на слияние в main — Gradle assembleRelease, артефакт app-release.apk, привязанный к commit, подпись только из GitHub Secrets; infra/compose.local.yaml приведён к стеку (nginx-превью web-UI); docs/ci/pipeline.yaml и customer/guides/deploy.md актуализированы (таблица переменных без пустых ячеек)"
+    test_refs: [КП-014]
+    ui_refs: []
+    depends_on: [ЗД-008]
+    write_files: [".github/workflows/ci.yml", "infra/compose.local.yaml", "docs/ci/pipeline.yaml", "customer/guides/deploy.md"]
+    parallel_group: null

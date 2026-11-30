@@ -48,3 +48,6 @@
 | 2026-11-30T19:38:30Z | project-manager | Views перегенерированы (`--check`=0, 47 узлов) | `docs/views/ИН-001/` |
 | 2026-11-30T19:41:03Z | solution-architecture | `solution_architecture`: компоненты, модель данных, ADR×4, STRIDE, runtime, РШ-011…РШ-021; Handoff принят; risk normal | `docs/arch/ИН-001/`, `docs/tree.yaml` |
 | 2026-11-30T19:41:03Z | project-manager | Views перегенерированы (`--check`=0, 58 узлов); H4b поставлен Delivery Lead | `customer/approvals/ИН-001-H4b.md` |
+| 2026-11-30T19:48:00Z | Delivery Lead | H4b approved: «вопросов нет - принимаем» (архитектура принята; risk normal) | чат |
+| 2026-11-30T19:48:13Z | project-manager | G4b machine-verdict: `pass` (commit 2194cc9); поток 3 | `state/gates/ИН-001/G4b-2194cc9.json` |
+| 2026-11-30T19:52:00Z | decomposition | `decomposition`: 9 ЗД (DAG ацикличен, КП 15/15), parallel_group `pg-services`={ЗД-003,004,005}; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-001/` |
