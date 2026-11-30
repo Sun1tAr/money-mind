@@ -2,27 +2,22 @@
   "schema": "b4e/run@4",
   "project": "money-mind",
   "initiative": null,
-  "flow": 0,
-  "stage": "split",
-  "entry": "B",
-  "input": "state/input/B-2026-11-30.md",
+  "flow": null,
+  "stage": null,
+  "entry": null,
+  "input": null,
   "branch": null,
   "base": "main",
-  "status": "waiting_human",
-  "waiting_hitl": {
-    "id": "H2a",
-    "who": "заказчик/PO",
-    "record": ["customer/approvals/ИН-001-H2a.md", "customer/approvals/ИН-002-H2a.md"],
-    "rev": 1,
-    "asked_at": "2026-11-30T18:57:11Z"
-  },
+  "status": "idle",
+  "waiting_hitl": null,
   "gates": {},
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
     "H2a": {
-      "status": "waiting",
+      "status": "approved",
       "rev": 1,
-      "at": "2026-11-30T18:57:11Z",
+      "at": "2026-11-30T19:03:34Z",
+      "by": "заказчик",
       "records": ["customer/approvals/ИН-001-H2a.md", "customer/approvals/ИН-002-H2a.md"]
     }
   },
@@ -34,5 +29,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T18:54:47Z",
-  "updated_at": "2026-11-30T19:02:34Z"
+  "updated_at": "2026-11-30T19:03:34Z"
 }
