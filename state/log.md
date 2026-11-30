@@ -54,3 +54,10 @@
 | 2026-11-30T19:56:04Z | cicd | `cicd` build: ci.yml, docs/ci/pipeline.yaml, compose.prod.yaml, env examples, scripts, customer/guides; Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
 | 2026-11-30T19:56:04Z | project-manager | G5 machine-verdict: `pass` (commit 12c8d95); поток 3 → `implementation` | `state/gates/ИН-001/G5-12c8d95.json` |
 | 2026-11-30T20:05:00Z | implementer | `ЗД-001` домен/валидация: 19 тестов зелёные, покрытие 100% строк; ИК-001; Handoff принят | `src/domain/`, `tests/domain/`, `docs/tree.yaml` |
+| 2026-11-30T20:10:00Z | implementer | `ЗД-002` хранилище SQLite: 39 тестов, покрытие 99.47%; ИК-002 | `src/data/`, `tests/data/`, `docs/tree.yaml` |
+| 2026-11-30T20:16:00Z | implementer | `ЗД-003` MonthViewService (12 тестов, 100%); `ЗД-004` AccountService (13 тестов, 98%) — группа pg-services | `src/services/`, `tests/services/`, `docs/tree.yaml` |
+| 2026-11-30T20:22:00Z | implementer | `ЗД-005` ConfirmationService (6 тестов, 99%); группа pg-services завершена | `src/services/`, `tests/services/`, `docs/tree.yaml` |
+| 2026-11-30T20:28:00Z | implementer | `ЗД-006` UI + главный экран S1 (13 e2e в браузере) | `src/ui/`, `tests/ui/`, `docs/tree.yaml` |
+| 2026-11-30T20:34:00Z | implementer | `ЗД-007` формы S2/S3, S4, D1 (8 e2e + 21 UI + 70 unit) | `src/ui/`, `tests/ui/`, `docs/tree.yaml` |
+| 2026-11-30T20:37:13Z | implementer | `ЗД-008` → BLOCKED: артефакты вне зоны записи роли (package.json, capacitor.config.ts, android/**); изменений не вносил | `state/handoffs/ИН-001-implementation-ЗД-008.md` |
+| 2026-11-30T20:37:13Z | project-manager | Заблокирован участок ЗД-008/ЗД-009; эскалация владельцу (несоответствие write_files и прав роли); `run.json.status=blocked` | `state/run.json` |
