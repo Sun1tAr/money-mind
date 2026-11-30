@@ -46,3 +46,5 @@
 | 2026-11-30T19:36:54Z | project-manager | G4a machine-verdict: `pass` (commit 43e638d); поток 2 → `solution_architecture` | `state/gates/ИН-001/G4a-43e638d.json` |
 | 2026-11-30T19:38:30Z | requirements | `requirements` дельта: правило дат из H4a отражено — `ТР-007` уточнён, добавлен `КП-015`; Handoff принят | `docs/tree.yaml` |
 | 2026-11-30T19:38:30Z | project-manager | Views перегенерированы (`--check`=0, 47 узлов) | `docs/views/ИН-001/` |
+| 2026-11-30T19:41:03Z | solution-architecture | `solution_architecture`: компоненты, модель данных, ADR×4, STRIDE, runtime, РШ-011…РШ-021; Handoff принят; risk normal | `docs/arch/ИН-001/`, `docs/tree.yaml` |
+| 2026-11-30T19:41:03Z | project-manager | Views перегенерированы (`--check`=0, 58 узлов); H4b поставлен Delivery Lead | `customer/approvals/ИН-001-H4b.md` |
