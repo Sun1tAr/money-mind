@@ -156,9 +156,17 @@ jobs:
           keyPassword=$ANDROID_KEY_PASSWORD
           EOF
 
+      - name: Make Gradle wrapper executable
+        # В репозитории (коммит с Windows) бит исполнения не сохраняется — включаем явно.
+        run: chmod +x android/gradlew
+
       - name: Assemble release APK
         working-directory: android
         run: ./gradlew assembleRelease
+
+      - name: Record source commit
+        # Артефакт привязан к коммиту ветки main: SHA запуска фиксируется в сводке.
+        run: echo "APK собран из коммита ${{ github.sha }} (ветка ${{ github.ref_name }})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

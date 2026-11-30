@@ -10,8 +10,15 @@ stack:
   android:
     platform: 34
     build_tools: "34.0.0"
-  gradle: "wrapper (AGP 8.x)"
+  gradle: "wrapper 8.2.1 (AGP 8.2.1)"
   capacitor: "6.x"
+
+local:                                       # локальная среда (infra/compose.local.yaml)
+  compose: infra/compose.local.yaml
+  services:
+    web: "nginx-превью собранного web-UI (src/ui) — http://localhost:8081/ (по умолчанию)"
+    prototype: "UI-прототип docs/ui/<ИН>/prototype/ — http://localhost:8080/ (профиль `prototype`)"
+  build: "npm run build → src/ui (webDir Capacitor); APK — Gradle вне Docker"
 
 jobs:
   quality:                                  # все push и pull_request
@@ -33,12 +40,12 @@ jobs:
       - setup: [jdk17, android-sdk-34, gradle]
       - build: [npm ci, "npm run build", "npx cap sync android"]
       - sign: "keystore из GitHub Secrets → android/keystore.properties"
-      - release: "./gradlew assembleRelease"
+      - release: ["chmod +x android/gradlew", "./gradlew assembleRelease"]
     artifacts: [app-release.apk]
 
 artifacts:
-  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; привязана к commit"
-  sbom.spdx.json: "SPDX SBOM сборки"
+  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; SHA коммита запуска — в сводке job, артефакт привязан к commit; срок хранения 90 дней"
+  sbom.spdx.json: "SPDX SBOM сборки; срок хранения 30 дней"
 
 secrets: # только имена; значения — в GitHub Secrets репозитория
   - ANDROID_KEYSTORE_BASE64
