@@ -25,3 +25,5 @@
 | 2026-11-30T19:11:36Z | заказчик | H3 approved: «подтверждаю» (обратный перевод принят) | чат |
 | 2026-11-30T19:11:36Z | project-manager | H3 зафиксирован; `waiting_hitl` очищен | `customer/approvals/ИН-001-H3.md` |
 | 2026-11-30T19:11:43Z | project-manager | G3 machine-verdict: `pass` (commit 31d8b10); поток 1 → `requirements` | `state/gates/ИН-001/G3-31d8b10.json` |
+| 2026-11-30T19:13:00Z | requirements | `requirements`: дерево ИН-001 — БЦ 4, СЦ 5, ТР 11, КП 14; Handoff принят | `docs/tree.yaml` |
+| 2026-11-30T19:13:00Z | project-manager | Views перегенерированы (`--check`=0); поток 1 → `solution_ui` | `docs/views/ИН-001/` |

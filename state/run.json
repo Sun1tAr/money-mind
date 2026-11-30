@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-001",
   "flow": 1,
-  "stage": "requirements",
+  "stage": "solution_ui",
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
