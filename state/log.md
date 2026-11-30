@@ -83,3 +83,6 @@
 | 2026-11-30T21:57:23Z | заказчик | H7 не проходит: дефект CI (gitleaks 403 на pull_request) должен быть устранён | чат |
 | 2026-11-30T21:57:23Z | project-manager | Дефект ДФ-003 записан; H7 снят (`waiting_hitl` очищен); возврат в `active`, stage `implementation` | `state/stability/ИН-001.yaml`, `state/run.json`, `docs/tree.yaml` |
 | 2026-11-30T21:57:23Z | project-manager | Views перегенерированы (`--check`=0, 76 узлов); запуск `cicd` на фикс ДФ-003 | `docs/views/ИН-001/`, `state/packets/ИН-001-cicd-gitleaks-fix.md` |
+| 2026-11-30T21:58:03Z | cicd | ДФ-003 fix: джобу `quality` добавлено право `pull-requests: read` (gitleaks на PR); коммит `bb24443`; Handoff принят | `.github/workflows/ci.yml`, `docs/ci/pipeline.yaml` |
+| 2026-11-30T21:58:03Z | project-manager | Узел `ИК-009` → commit `bb24443`; состояние дефекта и ИН зафиксировано; коммит `76a8096` | `docs/tree.yaml`, `state/run.json`, `state/stability/ИН-001.yaml` |
+| 2026-11-30T21:58:03Z | project-manager | Закрытие ДФ-003 ожидает факта: зелёный прогон CI на `pull_request` (push ветки — за человеком); H7 не поставлен | `state/log.md` |
