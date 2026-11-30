@@ -12,3 +12,8 @@
 | 2026-11-30T19:02:34Z | project-manager | Ответы и требование CI зафиксированы в `customer/decisions/`; `inbox.md` очищен; H2a ожидает явного подтверждения | `customer/decisions/` |
 | 2026-11-30T19:03:34Z | заказчик | H2a approved: «разбиение принимаю» | чат |
 | 2026-11-30T19:03:34Z | project-manager | Поток 0 завершён (H2a): ИН-001, ИН-002 → `planned`; `run.json` → idle | `customer/approvals/ИН-00{1,2}-H2a.md` |
+| 2026-11-30T19:05:40Z | заказчик | Старт ИН-001 подтверждён: `/b4e-start money-mind ИН-001` | чат |
+| 2026-11-30T19:05:40Z | project-manager | `/b4e-start` (ИН из planned): вход сохранён; ИН-001 → `active`; ветка `feature/in-001-scheta-i-glavnyy-ekran` от `develop`; поток 1 `understanding` | `state/input/ИН-001.md`, `state/run.json`, `docs/tree.yaml` |
+| 2026-11-30T19:05:40Z | understanding | `understanding`: ТЗ ИН-001 доведено до полного; Handoff принят | `docs/initiatives/ИН-001/ТЗ.md`, `state/handoffs/ИН-001-understanding.md` |
+| 2026-11-30T19:06:23Z | project-manager | G1 machine-verdict: `pass` (commit 2036932) | `state/gates/ИН-001/G1-2036932.json` |
+| 2026-11-30T19:06:23Z | project-manager | H2 поставлен заказчику: согласование ТЗ ИН-001 | `customer/approvals/ИН-001-H2.md` |
