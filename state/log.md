@@ -41,3 +41,6 @@
 | 2026-11-30T19:34:59Z | project-manager | H4a-r3 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, r4) | `customer/approvals/ИН-001-H4a-r3.md` |
 | 2026-11-30T19:35:41Z | solution-ui | `solution_ui` r4: выравнивание переключателя типа счёта (оверрайд ДС в app.css); Handoff принят | `docs/ui/ИН-001/` |
 | 2026-11-30T19:35:41Z | project-manager | H4a-r4 поставлен заказчику (последний цикл G4a, 3/3) | `customer/approvals/ИН-001-H4a-r4.md` |
+| 2026-11-30T19:36:47Z | заказчик | H4a approved: «все отлично, у меня вопросов нет» (прототип принят, ревизия 4) | чат |
+| 2026-11-30T19:36:47Z | project-manager | H4a зафиксирован как approved; `waiting_hitl` очищен | `customer/approvals/ИН-001-H4a-r4.md` |
+| 2026-11-30T19:36:54Z | project-manager | G4a machine-verdict: `pass` (commit 43e638d); поток 2 → `solution_architecture` | `state/gates/ИН-001/G4a-43e638d.json` |

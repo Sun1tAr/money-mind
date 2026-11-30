@@ -2,20 +2,14 @@
   "schema": "b4e/run@4",
   "project": "money-mind",
   "initiative": "ИН-001",
-  "flow": 1,
-  "stage": "solution_ui",
+  "flow": 2,
+  "stage": "solution_architecture",
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "waiting_human",
-  "waiting_hitl": {
-    "id": "H4a",
-    "who": "заказчик",
-    "record": "customer/approvals/ИН-001-H4a-r4.md",
-    "rev": 4,
-    "asked_at": "2026-11-30T19:35:41Z"
-  },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "passed",
@@ -37,6 +31,14 @@
       "evidence": ["docs/initiatives/ИН-001/readers.md", "customer/approvals/ИН-001-H3.md"],
       "loops": 0,
       "at": "2026-11-30T19:11:43Z"
+    },
+    "G4a": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-001/G4a-43e638d.json",
+      "evidence": ["docs/ui/ИН-001/UI-спецификация.md", "docs/ui/ИН-001/prototype/", "customer/approvals/ИН-001-H4a-r4.md"],
+      "loops": 0,
+      "hitl_revisions": 3,
+      "at": "2026-11-30T19:36:54Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -63,11 +65,11 @@
       "record": "customer/approvals/ИН-001-H3.md"
     },
     "H4a": {
-      "status": "rejected",
-      "rev": 3,
-      "at": "2026-11-30T19:34:59Z",
+      "status": "approved",
+      "rev": 4,
+      "at": "2026-11-30T19:36:47Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-001-H4a-r3.md"
+      "record": "customer/approvals/ИН-001-H4a-r4.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -78,5 +80,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T19:05:40Z",
-  "updated_at": "2026-11-30T19:35:41Z"
+  "updated_at": "2026-11-30T19:36:54Z"
 }
