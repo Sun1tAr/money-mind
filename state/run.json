@@ -3,19 +3,13 @@
   "project": "money-mind",
   "initiative": "ИН-001",
   "flow": 3,
-  "stage": "acceptance",
+  "stage": "implementation",
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "waiting_human",
-  "waiting_hitl": {
-    "id": "H6",
-    "who": "заказчик",
-    "record": "customer/approvals/ИН-001-H6.md",
-    "rev": 1,
-    "asked_at": "2026-12-01T00:40:00Z"
-  },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "passed",
@@ -104,6 +98,13 @@
       "at": "2026-11-30T19:48:00Z",
       "by": "Delivery Lead (владелец студии)",
       "record": "customer/approvals/ИН-001-H4b.md"
+    },
+    "H6": {
+      "status": "rejected",
+      "rev": 1,
+      "at": "2026-11-30T21:19:44Z",
+      "by": "заказчик",
+      "record": "customer/approvals/ИН-001-H6.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -159,7 +160,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-005.md"
     },
     "ЗД-006": {
-      "status": "approved",
+      "status": "changes",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "47c1cf5",
@@ -199,11 +200,11 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-009.md"
     }
   },
-  "stability": { "open": 0, "closed": 0, "registry": null },
+  "stability": { "open": 2, "closed": 0, "registry": "state/stability/ИН-001.yaml" },
   "release": null,
   "risk": "normal",
   "break": null,
   "blockers": [],
   "started_at": "2026-11-30T19:05:40Z",
-  "updated_at": "2026-12-01T00:40:00Z"
+  "updated_at": "2026-11-30T21:19:44Z"
 }

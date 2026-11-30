@@ -68,3 +68,5 @@
 | 2026-12-01T00:25:00Z | implementer | ЗД-008 fix: B-1 драйвер подключён в `app.js` (`device-storage.ts`), B-2/B-3/B-4, F-5 (tar override+patch); 87 unit + 21 e2e, покрытие 99.24% | `src/ui/app.js`, `src/data/device-storage.ts`, `package.json`, `android/.gitignore`, `patches/` |
 | 2026-12-01T00:35:00Z | reviewer | Re-review ЗД-008: **approve** (B-1…B-4, F-5 закрыты; остаточное F-1 write_files — decomposition) | `docs/reviews/ИН-001/ЗД-008.md` |
 | 2026-12-01T00:40:00Z | project-manager | G6 machine-verdict: `pass` (commit 56cba50; 9/9 ревью approve); H6 поставлен заказчику (локальная приёмка) | `state/gates/ИН-001/G6-56cba50.json` |
+| 2026-11-30T21:19:44Z | заказчик | H6 rejected: 2 дефекта вёрстки S1 (кнопка «Отобразить подтверждённые» и заголовок месяца прилипли); «в остальном хорошо» | чат |
+| 2026-11-30T21:19:44Z | project-manager | Дефекты ДФ-001/ДФ-002 записаны; возврат в `active`, короткий цикл fix → G6 → H6-r2 | `state/stability/ИН-001.yaml` |
