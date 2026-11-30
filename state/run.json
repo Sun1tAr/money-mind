@@ -104,6 +104,36 @@
       "parallel_group": null,
       "packet": "state/packets/ИН-001-implementation-ЗД-001.md",
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-001.md"
+    },
+    "ЗД-002": {
+      "status": "review",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": "b606ee7",
+      "write_files": ["src/data/db.ts", "src/data/schema.ts", "src/data/migrations.ts", "src/data/account-repository.ts", "src/data/confirmation-repository.ts", "tests/data/repositories.test.ts"],
+      "parallel_group": null,
+      "packet": "state/packets/ИН-001-implementation-ЗД-002.md",
+      "handoff": "state/handoffs/ИН-001-implementation-ЗД-002.md"
+    },
+    "ЗД-003": {
+      "status": "in_progress",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": null,
+      "write_files": ["src/services/month-view-service.ts", "tests/services/month-view-service.test.ts"],
+      "parallel_group": "pg-services",
+      "packet": "state/packets/ИН-001-implementation-ЗД-003.md",
+      "handoff": null
+    },
+    "ЗД-004": {
+      "status": "in_progress",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": null,
+      "write_files": ["src/services/account-service.ts", "tests/services/account-service.test.ts"],
+      "parallel_group": "pg-services",
+      "packet": "state/packets/ИН-001-implementation-ЗД-004.md",
+      "handoff": null
     }
   },
   "stability": { "open": 0, "closed": 0, "registry": null },
