@@ -620,6 +620,13 @@ nodes:
     write_files: ["src/services/month-view-service.ts", "tests/services/month-view-service.test.ts"]
     parallel_group: pg-services
 
+  - id: ИК-003
+    type: ИК
+    parent: ЗД-003
+    commit: fa3ee9e
+    test_refs: ["tests/services/month-view-service.test.ts"]
+    sbom_ref: null
+
   - id: ЗД-004
     type: ЗД
     parent: РШ-019
