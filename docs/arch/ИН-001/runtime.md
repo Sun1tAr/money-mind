@@ -70,12 +70,15 @@ flowchart LR
   CI1 --> M{"слияние в main?"}
   M -->|да| APK["Gradle assembleRelease → app-release.apk"]
   M -->|нет| STOP["только проверки"]
-  APK --> ART["Артефакт APK привязан к commit"]
+  APK --> ART["Публикация в GitHub Release<br/>asset app-release.apk"]
 ```
 
 - Артефакты: `app-release.apk`, `sbom.spdx.json`; срок хранения — по настройке репозитория.
 - Подпись release-APK — ключ из GitHub Secrets (имена ниже), в файлах репозитория не хранится.
-- Деплоя из CI нет: установка APK на устройство — за заказчиком.
+- **Доставка APK — через GitHub Release** (слияние в `main`/тег → asset `app-release.apk`,
+  постоянная ссылка, версии); self-hosted хост stage/prod не разворачивается, серверного рантайма
+  нет [`adr/005-apk-delivery-github-release.md`].
+- Деплоя из CI нет: установка APK на устройство — за заказчиком (sideload с релиза).
 
 ## 5. Переменные окружения (только имена)
 

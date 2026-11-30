@@ -3,19 +3,13 @@
   "project": "money-mind",
   "initiative": "ИН-001",
   "flow": 3,
-  "stage": "stabilizing",
+  "stage": "cicd",
   "entry": "ИН",
   "input": "state/input/ИН-001.md",
   "branch": "feature/in-001-scheta-i-glavnyy-ekran",
   "base": "develop",
-  "status": "waiting_human",
-  "waiting_hitl": {
-    "id": "H7",
-    "who": "заказчик",
-    "record": "customer/approvals/ИН-001-H7.md",
-    "rev": 1,
-    "asked_at": "2026-11-30T21:42:00Z"
-  },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "passed",
@@ -203,7 +197,7 @@
       "handoff": "state/handoffs/ИН-001-implementation-ЗД-008.md"
     },
     "ЗД-009": {
-      "status": "approved",
+      "status": "changes",
       "loops": 0,
       "interruption_recoveries": 0,
       "commit": "bbe71ed",

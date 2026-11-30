@@ -75,3 +75,8 @@
 | 2026-11-30T21:40:00Z | заказчик | H6-r2 approved: «локально ок» (приёмка ИН-001 принята) | чат |
 | 2026-11-30T21:40:00Z | project-manager | ИН-001 → acceptance; релиз зафиксирован; прогон гейта H6 | `state/releases/ИН-001-233327c.yaml` |
 | 2026-11-30T21:42:00Z | project-manager | H6 machine-verdict: `pass` (commit 233327c); ИН-001 → `stabilizing`; H7 поставлен заказчику | `state/gates/ИН-001/H6-233327c.json` |
+| 2026-11-30T22:00:00Z | заказчик | Решение: доставка APK — GitHub Release, без сервера; в рамках ИН-001 | `customer/decisions/ИН-001-delivery-github-release.md` |
+| 2026-11-30T22:05:00Z | solution-architecture | ADR-005 (доставка APK через GitHub Release); правки runtime.md §4 / architecture.md | `docs/arch/ИН-001/adr/005-apk-delivery-github-release.md` |
+| 2026-11-30T22:10:00Z | cicd | CI job `release` (GitHub Release + APK/sha256); удалён self-hosted серверный пакет; `deploy.md` переписан | `.github/workflows/ci.yml`, `infra/`, `customer/guides/deploy.md` |
+| 2026-11-30T22:12:00Z | project-manager | README обновлён под доставку через GitHub Release | `README.md` |
+| 2026-11-30T22:13:00Z | project-manager | Находка по процессу студии зафиксирована | `ERROR.md` (корень студии) |

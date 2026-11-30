@@ -29,7 +29,7 @@ flowchart LR
   P --> T["tests/ — unit (domain/data/services/device) и e2e (ui)"]
   P --> D["docs/ — tree.yaml, initiatives/, ui/, arch/, views/, reviews/, ci/"]
   P --> C["customer/ — канал заказчика (approvals/, decisions/, guides/)"]
-  P --> I["infra/ — compose.local/prod, скрипты сервера, release/"]
+  P --> I["infra/ — локальная dev-compose (nginx-превью)"]
   P --> ST["state/ — run.json, log.md, accumulator.yaml, gates/, evidence/, releases/"]
   P --> A["archive/ — index.md + снимки закрытых ИН"]
 ```
@@ -70,30 +70,35 @@ flowchart LR
   Q --> M{"слияние в main?"}
   M -->|да| A["apk: npm ci → build → cap sync android → Gradle assembleRelease"]
   M -->|нет| STOP["только проверки"]
-  A --> ART["Артефакт app-release.apk (привязан к commit, подпись из GitHub Secrets)"]
+  A --> R["release: GitHub Release (тег v0.0.<run>) с assets app-release.apk + app-release.sha256"]
 ```
 
 | Job | Когда | Что делает | Артефакт |
 |---|---|---|---|
 | `quality` | push `develop`/`feature/**`/`main`, PR | lint, typecheck, тесты с покрытием ≥ 70 %, secrets-scan (gitleaks), SCA (`npm audit --audit-level=high`), SBOM (SPDX), проверка `compose config` | `sbom.spdx.json` |
 | `apk` | только push в `main` | `npm ci` → `npm run build` → `npx cap sync android` → подпись из GitHub Secrets → `./gradlew assembleRelease` | `app-release.apk` |
+| `release` | только push в `main` (needs `apk`) | скачивает `app-release.apk`, считает `sha256`, создаёт **GitHub Release** (тег `v0.0.<run_number>`) с assets | `app-release.apk`, `app-release.sha256` |
 
 Секреты подписи (только **имена**; значения — в GitHub Secrets репозитория):
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 
-Деплоя из CI нет: сборка APK — артефакт; установка на устройство и хостинг релиза — за заказчиком.
+Деплоя из CI нет и отдельного сервера нет: APK доставляется **через GitHub Release** (постоянная
+ссылка `…/releases/download/<tag>/app-release.apk`); установка на устройство — за заказчиком.
 
-## Развёртывание (stage/prod)
+## Доставка релиза (APK)
 
-Проект локальный, серверного рантайма нет; stage/prod — статический хост, раздающий **APK-релиз**.
-Пакет — `infra/` (`compose.prod.yaml`, `env/*.env.example`, `scripts/`); пошаговая инструкция для
-заказчика — `customer/guides/deploy.md` (+ `server-setup.md`, `backup.md`). Подробнее — `infra/README.md`.
+Способ доставки зафиксирован в `docs/arch/ИН-001/adr/005-apk-delivery-github-release.md`.
+Self-hosted сервер (VPS/домен/Docker/TLS) не используется — приложению он не нужен.
 
-```powershell
-# Скопировать infra на сервер и выполнить по customer/guides/deploy.md:
-bash scripts/deploy.sh prod ./app-release.apk     # бэкап → раскладка → up → healthcheck → откат при сбое
-bash scripts/backup.sh prod
-bash scripts/restore.sh prod /srv/backups/moneymind-prod-<дата>.tar.gz
+- Соберите APK в CI (слияние `develop → main`) — создаётся GitHub Release с `app-release.apk`.
+- Скачайте APK со страницы **Releases** репозитория и установите на телефон.
+- Пошагово для пользователя без ИТ-подготовки — `customer/guides/deploy.md`.
+
+```mermaid
+flowchart LR
+  M["Слияние develop → main"] --> CI["CI: Gradle assembleRelease"]
+  CI --> REL["GitHub Release (тег v0.0.N)"]
+  REL -->|скачивание ассета| PHONE["Android-телефон"]
 ```
 
 ## Документация инициатив
