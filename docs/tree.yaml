@@ -733,3 +733,10 @@ nodes:
     depends_on: [ЗД-008]
     write_files: [".github/workflows/ci.yml", "infra/compose.local.yaml", "docs/ci/pipeline.yaml", "customer/guides/deploy.md"]
     parallel_group: null
+
+  - id: ИК-009
+    type: ИК
+    parent: ЗД-009
+    commit: bbe71ed
+    test_refs: [КП-014]
+    sbom_ref: null
