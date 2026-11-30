@@ -680,7 +680,7 @@ nodes:
   - id: ИК-006
     type: ИК
     parent: ЗД-006
-    commit: 47c1cf5
+    commit: 3c0b11e
     test_refs: ["tests/ui/home.e2e.spec.ts"]
     sbom_ref: null
 
