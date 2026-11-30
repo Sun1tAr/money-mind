@@ -18,3 +18,12 @@ defects:
     status: fixed
     fix_commit: 3c0b11e
     closed_by: null
+  - id: ДФ-003
+    ref: ЗД-009 (CI, конвейер доставки)
+    text: "CI: шаг Secrets scan (gitleaks/gitleaks-action@v2) падает на события pull_request с HTTP 403 «Resource not accessible by integration» (GET /repos/Sun1tAr/money-mind/pulls/1/commits). Джоб quality красный, поэтому зависимые job apk/release не запускаются."
+    severity: high
+    commit_found: null
+    found_at: 2026-11-30T21:53:26Z
+    status: open
+    fix_commit: null
+    closed_by: null
