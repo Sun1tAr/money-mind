@@ -601,6 +601,13 @@ nodes:
     write_files: ["src/data/db.ts", "src/data/schema.ts", "src/data/migrations.ts", "src/data/account-repository.ts", "src/data/confirmation-repository.ts", "tests/data/repositories.test.ts"]
     parallel_group: null
 
+  - id: ИК-002
+    type: ИК
+    parent: ЗД-002
+    commit: b606ee7
+    test_refs: ["tests/data/repositories.test.ts"]
+    sbom_ref: null
+
   - id: ЗД-003
     type: ЗД
     parent: РШ-011
