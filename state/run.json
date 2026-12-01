@@ -8,8 +8,8 @@
   "input": "state/input/ИН-003.md",
   "branch": "feature/in-003-kosmetika-branding-nav",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": "H4a",
   "gates": {
     "G1": {
       "status": "passed",

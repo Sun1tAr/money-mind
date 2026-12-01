@@ -62,6 +62,7 @@
       var visible = $$('.mm-card[data-done="1"]', home).filter(function (c) { return !c.hidden; }).length;
       var counter = $('[data-done-count]', home);
       if (counter) counter.textContent = visible ? ('Показано подтверждённых: ' + visible) : '';
+      syncDayHeadings();
     }
     home.dataset.hideDone = '1';
     $$('[data-toggle-done]', home).forEach(function (b) {
@@ -304,6 +305,23 @@
     } catch (e) { /* history недоступна — необязательно */ }
     window.mmShow = show;
     updateBackLog();
+
+    /* ---------- НК-004. Заголовки дней (r4) ----------
+       Над каждой группой карточек одного дня — заголовок с датой дня
+       (месяц целым словом: «5 ноября»). Заголовок скрыт, если все карточки
+       этого дня скрыты (подтверждённые при выключенном показе). */
+    function syncDayHeadings() {
+      var hideDone = home.dataset.hideDone === '1';
+      var allCards = $$('.mm-card', home);
+      $$('[data-day-heading]', home).forEach(function (h) {
+        var day = h.dataset.dayHeading;
+        var anyVisible = allCards.some(function (c) {
+          return c.dataset.day === day && !(c.dataset.done === '1' && hideDone);
+        });
+        h.hidden = !anyVisible;
+      });
+    }
+    window.mmSyncDayHeadings = syncDayHeadings;
 
     /* ---------- НК-004. Порядок в дне: доход выше расхода ----------
        Стабильная проверка: в пределах одного дня (data-day) карточки типа

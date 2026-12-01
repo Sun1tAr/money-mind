@@ -226,14 +226,17 @@ button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
 .launcher__list code { font-size: 12px; color: var(--text); }
 @media (max-width: 560px) { .launcher { grid-template-columns: 1fr; } }
 
-/* ---------- Метка «один день» на главном экране (НК-004) ---------- */
-.mm-day-mark {
-  display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2);
-  margin: var(--space-1) 0 calc(-1 * var(--space-1));
+/* ---------- Заголовок дня над группой карточек (НК-004, r4) ----------
+   Над каждой группой карточек одного дня — дата этого дня, месяц целым словом
+   («5 ноября»). Заголовок скрывается, если все карточки дня скрыты (JS). */
+.mm-day-heading {
+  margin: var(--space-2) 0 calc(-1 * var(--space-2));
   padding: 0 var(--space-1);
+  font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  color: var(--text-secondary);
 }
-.mm-day-mark__label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--interactive-text); }
-.mm-day-mark__rule { font-size: 12px; color: var(--text-muted); }
+.mm-day-heading:first-of-type { margin-top: 0; }
+.mm-day-heading[hidden] { display: none; }
 
 /* ---------- Системная панель устройства (НК-005) ---------- */
 .sys-bar {

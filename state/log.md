@@ -152,5 +152,7 @@
 | 2026-12-02T02:30:00Z | заказчик | H4a-r3 rejected: даты-заголовки над каждой дневной группой; месяц целым словом «5 ноября» | чат |
 | 2026-12-02T02:30:00Z | project-manager | H4a-r3 зафиксирован как rejected; возврат в `solution-ui` (rev 3) | `customer/approvals/ИН-003-H4a-r3.md` |
 | 2026-12-02T02:30:00Z | project-manager | §11: расхождение `run.json` (H4a помечен `approved` при фактическом rejected) исправлено на `rejected` | `state/run.json` |
+| 2026-12-02T02:40:00Z | solution-ui | `solution_ui` r4: дневные заголовки над каждой группой («3 ноября»…«28 ноября»), месяц словом; сигнал `requirements` по ТР-003/КП-003; Handoff принят | `docs/ui/ИН-003/` |
+| 2026-12-02T02:40:00Z | project-manager | H4a-r4 поставлен заказчику (повторная проверка) | `docs/ui/ИН-003/prototype/` |
 | 2026-12-02T02:20:00Z | заказчик | H4a-r3 approved: «да» (прототип принят, ревизия 3) | чат |
 | 2026-12-02T02:20:00Z | project-manager | H4a зафиксирован как approved; прогон gate-verify G4a | `customer/approvals/ИН-003-H4a-r3.md` |
