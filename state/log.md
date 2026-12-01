@@ -141,3 +141,5 @@
 | 2026-12-02T01:30:00Z | requirements | `requirements`: БЦ 5, СЦ 5, ТР 9, КП 9 (НК-005 разнесён по экранам S1–S4/D1); Handoff принят | `docs/tree.yaml`, `docs/views/ИН-003/` |
 | 2026-12-02T01:35:00Z | solution-ui | `solution_ui`: UI-спецификация + прототип (5 экранов, 22 состояния), 8 РШ `kind: ui`; Handoff принят | `docs/ui/ИН-003/`, `docs/tree.yaml` |
 | 2026-12-02T01:35:00Z | project-manager | H4a поставлен заказчику: проверка прототипа | `docs/ui/ИН-003/prototype/` |
+| 2026-12-02T01:45:00Z | заказчик | H4a rejected: (1) тосты сверху, а не снизу; (2) убрать «Доход выше расхода», метку дня оставить; (3) заголовок S1 → «Money Mind» | чат |
+| 2026-12-02T01:45:00Z | project-manager | H4a зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, rev 1) | `customer/approvals/ИН-003-H4a.md` |
