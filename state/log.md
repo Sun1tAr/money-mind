@@ -120,3 +120,5 @@
 | 2026-12-02T00:30:00Z | project-manager | H5 зафиксирован; решения записаны | `customer/decisions/ИН-003-H5.md`, `ИН-004-H5.md`, `ИН-005-H5.md` |
 | 2026-12-02T00:30:00Z | accumulator | `convert`: ГР-001→ИН-003, ГР-002→ИН-004, ГР-003→ИН-005; НК-001…009 → `converted`; Handoff принят | `docs/tree.yaml`, `docs/initiatives/index.md`, `state/accumulator.yaml` |
 | 2026-12-02T00:35:00Z | project-manager | Поток 5 завершён (H5): созданы ИН-003/004/005 `planned`; `run.json` → idle | `state/run.json`, `docs/views/` |
+| 2026-12-02T00:45:00Z | PO | Подтверждён старт ИН-003 | чат |
+| 2026-12-02T00:45:00Z | project-manager | `/b4e-start` ИН-003: вход сохранён; ИН-003 → `active`; ветка `feature/in-003-kosmetika-branding-nav` от `main`; поток 1 `understanding` | `state/input/ИН-003.md`, `state/run.json`, `docs/tree.yaml` |
