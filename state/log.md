@@ -79,7 +79,8 @@
 | 2026-11-30T22:05:00Z | solution-architecture | ADR-005 (доставка APK через GitHub Release); правки runtime.md §4 / architecture.md | `docs/arch/ИН-001/adr/005-apk-delivery-github-release.md` |
 | 2026-11-30T22:10:00Z | cicd | CI job `release` (GitHub Release + APK/sha256); удалён self-hosted серверный пакет; `deploy.md` переписан | `.github/workflows/ci.yml`, `infra/`, `customer/guides/deploy.md` |
 | 2026-11-30T22:12:00Z | project-manager | README обновлён под доставку через GitHub Release | `README.md` |
-| 2026-11-30T22:13:00Z | project-manager | Находка по процессу студии зафиксирована | `ERROR.md` (корень студии) |
+| 2026-11-30T22:13:00Z | project-manager | Находка по процессу студии (шаблон навязывает stage/prod-сервер локальному приложению) | `ERROR.md` (корень студии) |
+| 2026-12-02T09:00:00Z | accumulator | `intake`: НК-002…НК-009 (8 идей заказчика), 3 группы proposed (ГР-002…ГР-004); накопитель triaged=9 | `state/accumulator.yaml` |
 | 2026-11-30T21:57:23Z | заказчик | H7 не проходит: дефект CI (gitleaks 403 на pull_request) должен быть устранён | чат |
 | 2026-11-30T21:57:23Z | project-manager | Дефект ДФ-003 записан; H7 снят (`waiting_hitl` очищен); возврат в `active`, stage `implementation` | `state/stability/ИН-001.yaml`, `state/run.json`, `docs/tree.yaml` |
 | 2026-11-30T21:57:23Z | project-manager | Views перегенерированы (`--check`=0, 76 узлов); запуск `cicd` на фикс ДФ-003 | `docs/views/ИН-001/`, `state/packets/ИН-001-cicd-gitleaks-fix.md` |
