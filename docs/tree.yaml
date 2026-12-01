@@ -776,3 +776,10 @@ nodes:
   test_refs:
   - tests/ui/home.e2e.spec.ts
   sbom_ref: null
+- id: ИК-015
+  type: ИК
+  parent: ЗД-015
+  commit: '9c1ae3b'
+  test_refs:
+  - tests/ui/account-form.e2e.spec.ts
+  sbom_ref: null
