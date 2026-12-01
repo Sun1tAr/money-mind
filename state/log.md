@@ -116,3 +116,7 @@
 | 2026-12-02T00:20:00Z | PO | H5-r2 правки: перенумеровать группы в 1/2/3; НК-005 → косметика; НК-003 → модификация | чат |
 | 2026-12-02T00:20:00Z | accumulator | `group` r3 (финал): 9 НК → ГР-001/002/003 (косметика/модификация/значительное), черновые ГР отменены; Handoff принят | `state/accumulator.yaml`, `state/handoffs/money-mind-discharge.md` |
 | 2026-12-02T00:20:00Z | project-manager | H5-r3 поставлен PO: 3 финальные ИН | чат |
+| 2026-12-02T00:30:00Z | PO | H5-r3 approved: «Утвердить 3 ИН» | чат |
+| 2026-12-02T00:30:00Z | project-manager | H5 зафиксирован; решения записаны | `customer/decisions/ИН-003-H5.md`, `ИН-004-H5.md`, `ИН-005-H5.md` |
+| 2026-12-02T00:30:00Z | accumulator | `convert`: ГР-001→ИН-003, ГР-002→ИН-004, ГР-003→ИН-005; НК-001…009 → `converted`; Handoff принят | `docs/tree.yaml`, `docs/initiatives/index.md`, `state/accumulator.yaml` |
+| 2026-12-02T00:35:00Z | project-manager | Поток 5 завершён (H5): созданы ИН-003/004/005 `planned`; `run.json` → idle | `state/run.json`, `docs/views/` |

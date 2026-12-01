@@ -2,15 +2,15 @@
   "schema": "b4e/run@4",
   "project": "money-mind",
   "initiative": null,
-  "flow": 5,
-  "stage": "discharge",
+  "flow": null,
+  "stage": null,
   "entry": "ИН",
   "input": null,
   "branch": null,
   "base": "develop",
-  "status": "waiting_human",
-  "discharge": { "trigger": "triaged>=5", "groups": ["ГР-001", "ГР-002", "ГР-003"], "packet": "state/packets/money-mind-discharge.md", "handoff": "state/handoffs/money-mind-discharge.md", "revision": 3 },
-  "waiting_hitl": "H5",
+  "status": "idle",
+  "discharge": { "trigger": "triaged>=5", "groups": ["ГР-001→ИН-003", "ГР-002→ИН-004", "ГР-003→ИН-005"], "revision": 3, "status": "done", "at": "2026-12-02T00:35:00Z" },
+  "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "passed",
@@ -134,6 +134,14 @@
       "at": "2026-11-30T22:25:21Z",
       "by": "заказчик",
       "record": "customer/approvals/ИН-001-H7.md"
+    },
+    "H5": {
+      "status": "approved",
+      "rev": 3,
+      "at": "2026-12-02T00:30:00Z",
+      "by": "PO (владелец студии)",
+      "records": ["customer/decisions/ИН-003-H5.md", "customer/decisions/ИН-004-H5.md", "customer/decisions/ИН-005-H5.md"],
+      "created_initiatives": ["ИН-003", "ИН-004", "ИН-005"]
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
