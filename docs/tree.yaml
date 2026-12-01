@@ -602,11 +602,11 @@ nodes:
   type: РШ
   parent: ТР-011
   kind: arch
-  choice: 'Позиция тостов — правка `.b4-toast-region` (`bottom` → `top`) в общем источнике дизайн-системы `Brand/Design/start/components.css`; прочие свойства и анимация не меняются'
-  rationale: 'Принятый UI (H4a-r4) требует тосты сверху; прототип использует локальную правку копии ДС, реализация собирается из источника. Правка в периметре ИН-003 (ТР-011/КП-011); владелец задачи — G5 (decomposition/cicd/implementer), согласование с владельцем ДС (adr/002, H4b F1/R3)'
-  alternatives: [оставить тосты снизу (расхождение с UI), локальный оверрайд в CSS приложения поверх ДС, форк/копия компонента в проекте]
+  choice: 'Позиция тостов — правка `.b4-toast-region` (`bottom` → `top`) только в рантайм-копии приложения `projects/money-mind/src/ui/ds/components.css`; прочие свойства и анимация `b4-toast-in` не меняются. Общий источник дизайн-системы `Brand/Design/start/components.css` не изменяется (решение владельца «только копия приложения»)'
+  rationale: 'Принятый UI (H4a-r4) требует тосты сверху. Решение владельца (customer/decisions/ИН-003-zd017-ds-scope.md): правка вносится только в рантайм-копию приложения; общий источник ДС намеренно не меняется. Расхождения прототип/поставка нет — источник не трогается; замечание H4b F1 закрыто решением, риск R3 снят. Владелец задачи — G5 (decomposition/cicd/implementer); КП-011 проверяется по рантайм-копии'
+  alternatives: [оставить тосты снизу (расхождение с UI), править общий источник ДС (отклонено решением владельца), локальный оверрайд в CSS приложения поверх ДС]
   ui_refs: [screen:view-home, screen:dlg-delete, element:b4-toast-region, text:U-11, text:U-12]
-  evidence: UI-спецификация §10, §11; ИН-003-H4a-r4.md; docs/arch/ИН-003/adr/002-toast-position-design-system.md; docs/arch/ИН-003/architecture.md §2, §9; docs/arch/ИН-003/H4b.md (F1)
+  evidence: customer/decisions/ИН-003-zd017-ds-scope.md; UI-спецификация §10, §11; ИН-003-H4a-r4.md; docs/arch/ИН-003/adr/002-toast-position-design-system.md; docs/arch/ИН-003/architecture.md §2, §9; docs/arch/ИН-003/H4b.md (F1/R3)
 
 # --- ИН-003: задачи (ЗД) — автор decomposition ---
 - id: ЗД-010
@@ -727,14 +727,13 @@ nodes:
 - id: ЗД-017
   type: ЗД
   parent: РШ-019
-  title: 'Позиция тостов сверху в источнике дизайн-системы'
-  input_contract: 'ТР-011/КП-011; РШ-019; adr/002; правило .b4-toast-region в общем источнике ДС и в копии приложения'
-  output_contract: 'правило .b4-toast-region в Brand/Design/start/components.css и в src/ui/ds/components.css позиционирует тосты сверху (top), а не снизу (bottom); прочие свойства и анимация b4-toast-in не меняются. Закрывает F1: владелец переноса правки в общий источник ДС в периметре ИН-003'
+  title: 'Позиция тостов сверху в рантайм-копии дизайн-системы приложения'
+  input_contract: 'ТР-011/КП-011; РШ-019; adr/002; правило .b4-toast-region в рантайм-копии приложения src/ui/ds/components.css'
+  output_contract: 'правило .b4-toast-region в рантайм-копии приложения src/ui/ds/components.css позиционирует тосты сверху (top), а не снизу (bottom); прочие свойства и анимация b4-toast-in не меняются. Общий источник дизайн-системы Brand/Design/start/components.css не изменяется (решение владельца «только копия приложения», customer/decisions/ИН-003-zd017-ds-scope.md). Проверка КП-011 охватывает позицию тостов в приложении и неизменность общего источника'
   test_refs: [КП-011]
   ui_refs: [screen:view-home, screen:dlg-delete, element:b4-toast-region, text:U-11, text:U-12]
   depends_on: []
   write_files:
-  - Brand/Design/start/components.css
   - src/ui/ds/components.css
   - tests/ui/toast.e2e.spec.ts
   parallel_group: pg-ui
