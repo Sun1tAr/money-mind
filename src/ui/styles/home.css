@@ -22,6 +22,20 @@
 /* ---------- Список карточек ---------- */
 .mm-cards { display: grid; gap: var(--space-3); }
 
+/* ---------- Группа дня и заголовок дня [ТР-010, КП-010, U-09] ----------
+   Над каждой группой карточек одного дня — заголовок с датой дня месяцем
+   целым словом («5 ноября»). Группа — строки сетки: заголовок и карточки. */
+.mm-day { display: grid; gap: var(--space-2); }
+.mm-day-heading {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Заголовок дня скрывается, если все карточки дня скрыты (подтверждены). [КП-010, РШ-018] */
+[data-block="list"][data-hide-done="1"] .mm-day[data-all-done="1"] { display: none; }
+
 /* ---------- Карточка счёта (UI §3 S1, РШ-002) ---------- */
 .mm-card {
   display: flex;

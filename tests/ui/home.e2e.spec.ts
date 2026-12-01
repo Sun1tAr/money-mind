@@ -281,6 +281,72 @@ test('КП-009: кнопка показывает скрытые подтвер�
   await expect(card(page, 'a-done')).toBeHidden();
 });
 
+// --- КП-010: заголовок дня над группой карточек одного дня -------------------
+
+test('КП-010: над каждой группой карточек одного дня — заголовок с датой дня месяцем целым словом', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'd3-out', type: 'out', title: 'Расход 3', amountMinor: 100000, planDay: 3, dueDay: 5 },
+      { id: 'd3-in', type: 'in', title: 'Доход 3', amountMinor: 100000, planDay: 3, dueDay: 3 },
+      { id: 'd5-out', type: 'out', title: 'Расход 5', amountMinor: 100000, planDay: 5, dueDay: 8 },
+      { id: 'd28-out', type: 'out', title: 'Расход 28', amountMinor: 100000, planDay: 28, dueDay: 28 },
+    ],
+  });
+
+  const headings = page.locator('[data-block="list"] .mm-day-heading');
+  await expect(headings).toHaveCount(3);
+  await expect(headings).toHaveText(['3 ноября', '5 ноября', '28 ноября']);
+
+  // Заголовок стоит над карточками своей группы; день 3 содержит обе свои карточки.
+  await expect(page.locator('.mm-day[data-day="2026-11-03"] .mm-card')).toHaveCount(2);
+  const geometry = await page.evaluate(() => {
+    const day = document.querySelector('.mm-day[data-day="2026-11-03"]');
+    if (!day) throw new Error('группа дня 3 ноября не найдена');
+    const heading = day.querySelector('.mm-day-heading')!.getBoundingClientRect();
+    const firstCard = day.querySelector('.mm-card')!.getBoundingClientRect();
+    return { headingBottom: heading.bottom, firstCardTop: firstCard.top };
+  });
+  expect(geometry.headingBottom).toBeLessThanOrEqual(geometry.firstCardTop);
+});
+
+test('КП-010: заголовок дня скрыт, когда все его карточки скрыты, и появляется при показе подтверждённых', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'd3-done', type: 'out', title: 'Оплачено 3', amountMinor: 100000, planDay: 3, dueDay: 5 },
+      { id: 'd5-open', type: 'out', title: 'Не оплачено 5', amountMinor: 100000, planDay: 8, dueDay: 12 },
+    ],
+    confirmations: [{ accountId: 'd3-done', period: '2026-11' }],
+  });
+
+  // День 3 подтверждён целиком и скрыт по умолчанию — заголовка дня нет.
+  await expect(page.locator('.mm-day[data-day="2026-11-03"]')).toBeHidden();
+  await expect(page.locator('.mm-day[data-day="2026-11-08"] .mm-day-heading')).toBeVisible();
+
+  await page.locator('[data-block="list"] [data-toggle-done]').click();
+  await expect(page.locator('.mm-day[data-day="2026-11-03"]')).toBeVisible();
+  await expect(page.locator('.mm-day[data-day="2026-11-03"] .mm-day-heading')).toHaveText('3 ноября');
+});
+
+// --- КП-003: доход выше расхода в одном дне (в связке с заголовком дня) -------
+
+test('КП-003: в одном дне доход показан выше расхода, заголовок дня — один на группу', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      // Расход создан первым — при сортировке только по дате он оказался бы выше.
+      { id: 'pay-out', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+      { id: 'pay-in', type: 'in', title: 'Оплата за консультацию', amountMinor: 8000000, planDay: 5, dueDay: 5 },
+    ],
+  });
+
+  await expect(page.locator('[data-block="list"] .mm-day')).toHaveCount(1);
+  await expect(page.locator('[data-block="list"] .mm-day-heading')).toHaveText('5 ноября');
+
+  const ids = await page.locator('.mm-day .mm-card').evaluateAll(
+    (els) => els.map((el) => (el as HTMLElement).dataset.id),
+  );
+  expect(ids).toEqual(['pay-in', 'pay-out']);
+});
+
 // --- Состояния экрана S1 (UI-спецификация §4): пусто / все подтверждены / ошибка
 
 test('состояние «пусто»: счетов нет — показано пустое состояние [T-11, T-12]', async ({ page }) => {

@@ -3,6 +3,8 @@
  *
  * Источник: docs/ui/ИН-001/UI-спецификация.md §3 (S1, компоненты), §4 (состояния),
  * §5 (тексты T-01..T-22); РШ-001..РШ-006; api/contracts.md §5.
+ * ИН-003 (ЗД-013): заголовок дня над группой карточек — docs/ui/ИН-003/UI-спецификация.md
+ * §3/§4/§5 (U-09), §13; ТР-010/КП-010; РШ-018; architecture §6.
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации §7). Цвета/шрифты — только токены ДС.
@@ -16,6 +18,12 @@ const MONTHS_ABBR = ['янв', 'фев', 'мар', 'апр', 'май', 'июн',
 const MONTHS_NOM = [
   'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
   'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
+];
+
+/** Названия месяцев в родительном падеже для заголовка дня («5 ноября»). [U-09, ТР-010] */
+const MONTHS_GEN = [
+  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
 ];
 
 /** Русское склонение существительного по числу. */
@@ -44,6 +52,42 @@ function monthLabels(period) {
 function formatDay(isoDate) {
   const [, month, day] = isoDate.split('-').map(Number);
   return `${day} ${MONTHS_ABBR[month - 1]}`;
+}
+
+/** Дата вхождения `YYYY-MM-DD` → «день + месяц целым словом» (напр. «5 ноября»). [U-09, ТР-010] */
+function formatDayFull(isoDate) {
+  const [, month, day] = isoDate.split('-').map(Number);
+  return `${day} ${MONTHS_GEN[month - 1]}`;
+}
+
+/**
+ * Группирует вхождения по дню планируемой даты, сохраняя порядок выдачи сервиса.
+ * Вхождения отсортированы по дню, поэтому одинаковые даты идут подряд. [ТР-010, РШ-018]
+ */
+function groupByDay(occurrences) {
+  const groups = [];
+  for (const occurrence of occurrences) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === occurrence.planDate) last.items.push(occurrence);
+    else groups.push({ date: occurrence.planDate, items: [occurrence] });
+  }
+  return groups;
+}
+
+/**
+ * Разметка группы дня: заголовок с датой дня над карточками одного дня. [ТР-010, КП-010, U-09]
+ * `data-all-done` позволяет скрыть заголовок (вместе с группой), когда все карточки дня
+ * подтверждены и скрыты режимом `hideDone`. [UI §4, РШ-018]
+ */
+function dayGroupMarkup(group) {
+  const allDone = group.items.every((occurrence) => occurrence.done);
+  const cards = group.items.map(cardMarkup).join('');
+  return `
+    <div class="mm-day" data-day="${escapeHtml(group.date)}"
+         data-all-done="${allDone ? '1' : '0'}">
+      <div class="mm-day-heading" data-day-heading>${escapeHtml(formatDayFull(group.date))}</div>
+      ${cards}
+    </div>`;
 }
 
 /**
@@ -243,7 +287,7 @@ export async function mountHome(root, ctx) {
 
     if (state === 'list' || state === 'all-done') {
       if (state === 'list') {
-        cardsHost.innerHTML = occurrences.map(cardMarkup).join('');
+        cardsHost.innerHTML = groupByDay(occurrences).map(dayGroupMarkup).join('');
         monthCount.textContent = `${occurrences.length} `
           + plural(occurrences.length, 'счёт', 'счёта', 'счетов');
       }
