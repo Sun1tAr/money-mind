@@ -134,3 +134,7 @@
 | 2026-12-02T01:10:00Z | project-manager | H2 зафиксирован; G2 machine-verdict `pass` (commit 44542a3); поток 1 → `back_translation` | `customer/approvals/ИН-003-H2.md`, `state/gates/ИН-003/G2-44542a3.json` |
 | 2026-12-02T01:15:00Z | back-translation | `back_translation`: `readers.md` (11 утверждений, 1 добавлено ТЗ, расхождения R1–R3); Handoff принят | `docs/initiatives/ИН-003/readers.md` |
 | 2026-12-02T01:15:00Z | project-manager | H3 поставлен заказчику: подтверждение обратного перевода + R1/R2 | `docs/initiatives/ИН-003/readers.md` |
+| 2026-12-02T01:20:00Z | заказчик | H3 approved: подтверждение; R1 «да»; R2 «назад» на всех экранах | чат |
+| 2026-12-02T01:20:00Z | project-manager | H3 зафиксирован | `customer/approvals/ИН-003-H3.md` |
+| 2026-12-02T01:22:00Z | understanding | `understanding` r4: ТЗ rev3 — НК-005 на всех экранах (S1–S4, D1), `status: approved`; Handoff принят | `docs/initiatives/ИН-003/ТЗ.md` |
+| 2026-12-02T01:22:00Z | project-manager | G3 machine-verdict: `pass` (commit 155af3f); поток 1 → `requirements` | `state/gates/ИН-003/G3-155af3f.json` |
