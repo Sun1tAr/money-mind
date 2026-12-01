@@ -7,7 +7,9 @@
  * `AccountService.create/update` (api/contracts.md §5); ошибки валидации
  * (`Validation`, §3) показываются под полями, введённые значения сохраняются.
  *
- * Соответствие: КП-010 (создание), КП-012 (правка). Тексты — UI-спецификация §5
+ * Соответствие: КП-010 (создание), КП-012 (правка), КП-008 (подписи дат от
+ * типа счёта — «…поступления» для дохода, «…оплаты» для расхода). Тексты —
+ * UI-спецификация §5
  * (T-23..T-42, T-50..T-60); состояния — §4. Разметка — классы дизайн-системы
  * B⁴e Старт и компоненты префикса `mm-*`; цвета/шрифты — только токены ДС.
  */
@@ -59,6 +61,27 @@ const FIELD_ALIAS = {
   dueDay: 'dueDay',
 };
 
+/**
+ * Подписи полей даты в зависимости от типа счёта. [РШ-008, РШ-016; UI §3 U-05..U-08]
+ * Для дохода — «…поступления», для расхода — «…оплаты»; поля `planDay`/`dueDay`
+ * и их `id`/`for` не переименовываются — меняется только текст подписи.
+ */
+const DATE_LABELS = {
+  in: {
+    plan: 'Планируемая дата поступления (число месяца)',
+    due: 'Крайняя дата поступления (число месяца)',
+  },
+  out: {
+    plan: 'Планируемая дата оплаты (число месяца)',
+    due: 'Крайняя дата оплаты (число месяца)',
+  },
+};
+
+/** Подписи дат для типа счёта; неизвестный тип трактуется как расход. */
+function dateLabels(type) {
+  return type === 'in' ? DATE_LABELS.in : DATE_LABELS.out;
+}
+
 /** Тост через ДС, если он подключён (ds.js определяет `window.b4Toast`). */
 function toast(type, title, text) {
   if (typeof window !== 'undefined' && typeof window.b4Toast === 'function') {
@@ -76,7 +99,7 @@ function toast(type, title, text) {
  */
 function textField({
   name, label, value = '', type = 'text', placeholder = '',
-  maxlength, min, max, step, inputmode, dayInput = false, hint = '', req = false,
+  maxlength, min, max, step, inputmode, dayInput = false, hint = '', req = false, dateLabel = '',
 }) {
   const attrs = [`class="b4-input"`, `id="f-${name}"`, `name="${name}"`, `type="${type}"`];
   if (value !== '' && value != null) attrs.push(`value="${escapeHtml(String(value))}"`);
@@ -91,7 +114,7 @@ function textField({
 
   return `
         <div class="b4-field" data-field="${name}">
-          <label class="b4-label" for="f-${name}">${label}${req ? ' <span class="req">*</span>' : ''}</label>
+          <label class="b4-label" for="f-${name}">${dateLabel ? `<span data-date-label="${dateLabel}">${label}</span>` : label}${req ? ' <span class="req">*</span>' : ''}</label>
           <input ${attrs.join(' ')}>
           ${hint ? `<span class="b4-hint">${hint}</span>` : ''}
           <span class="mm-field-error" data-error hidden role="alert"></span>
@@ -127,6 +150,8 @@ function formMarkup(mode, account) {
   const isEdit = mode === 'edit';
   const inChecked = !account || account.type === 'in' ? ' checked' : '';
   const outChecked = account && account.type === 'out' ? ' checked' : '';
+  // Начальные подписи дат — от типа счёта (по умолчанию «входящий»). [РШ-016]
+  const labels = dateLabels(account && account.type === 'out' ? 'out' : 'in');
   const typeHint = isEdit
     ? ''
     : '<span class="b4-hint"><svg class="b4-icon"><use href="#i-info"/></svg> Входящий — вы получаете; исходящий — вы оплачиваете.</span>';
@@ -190,14 +215,14 @@ function formMarkup(mode, account) {
           </div>
 
           ${textField({
-            name: 'planDay', label: 'Планируемая дата оплаты (число месяца)',
+            name: 'planDay', label: labels.plan, dateLabel: 'plan',
             value: account ? account.planDay : '', type: 'number', min: 1, max: 31,
             inputmode: 'numeric', dayInput: true, req: true, placeholder: isEdit ? '' : '5',
             hint: isEdit ? '' : 'Счёт будет повторяться каждый месяц в это число.',
           })}
 
           ${textField({
-            name: 'dueDay', label: 'Крайняя дата оплаты (число месяца)',
+            name: 'dueDay', label: labels.due, dateLabel: 'due',
             value: account ? account.dueDay : '', type: 'number', min: 1, max: 31,
             inputmode: 'numeric', dayInput: true, req: true, placeholder: isEdit ? '' : '10',
           })}
@@ -207,6 +232,19 @@ function formMarkup(mode, account) {
         </form>
       </div>
     </section>`;
+}
+
+/**
+ * Обновляет подписи полей даты по выбранному типу счёта. [РШ-008, РШ-016]
+ * Меняется только текст подписи; `id`/`for` и поля сохраняются (доступность).
+ */
+function syncDateLabels(form) {
+  const checked = form.querySelector('input[name="type"]:checked');
+  const labels = dateLabels(checked ? checked.value : 'in');
+  const plan = form.querySelector('[data-date-label="plan"]');
+  const due = form.querySelector('[data-date-label="due"]');
+  if (plan) plan.textContent = labels.plan;
+  if (due) due.textContent = labels.due;
 }
 
 /* =========================================================================
@@ -327,6 +365,12 @@ export async function mountAccountForm(root, ctx) {
   root.innerHTML = formMarkup(isEdit ? 'edit' : 'create', account);
   const view = root.querySelector(isEdit ? '#view-edit' : '#view-create');
   const form = view.querySelector('form');
+
+  // Подписи дат зависят от типа счёта и меняются при переключении сегмента. [НК-008, КП-008]
+  for (const typeRadio of form.querySelectorAll('input[name="type"]')) {
+    typeRadio.addEventListener('change', () => syncDateLabels(form));
+  }
+  syncDateLabels(form);
 
   // Назад → главный экран. [S2/S3 «Назад»]
   for (const back of view.querySelectorAll('[data-back]')) {

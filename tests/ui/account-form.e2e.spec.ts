@@ -244,6 +244,55 @@ test('S2: число месяца строго 1..31 — значение бол
   await expect(page.locator('#view-create input[name="dueDay"]')).toHaveValue('7');
 });
 
+// --- КП-008: подписи дат зависят от типа счёта ------------------------------
+
+test('КП-008: в S2 подписи дат «…поступления» по умолчанию, смена типа даёт «…оплаты»', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  const planLabel = page.locator('#view-create [data-date-label="plan"]');
+  const dueLabel = page.locator('#view-create [data-date-label="due"]');
+
+  // Тип по умолчанию — доход: подписи «…поступления» [UI §4 S2, U-05/U-06]
+  await expect(planLabel).toHaveText('Планируемая дата поступления (число месяца)');
+  await expect(dueLabel).toHaveText('Крайняя дата поступления (число месяца)');
+
+  // Расход: подписи «…оплаты» [U-07/U-08]
+  await page.locator('#view-create .mm-segmented label:has(input[value="out"])').click();
+  await expect(planLabel).toHaveText('Планируемая дата оплаты (число месяца)');
+  await expect(dueLabel).toHaveText('Крайняя дата оплаты (число месяца)');
+
+  // Возврат к доходу: подписи снова «…поступления»
+  await page.locator('#view-create .mm-segmented label:has(input[value="in"])').click();
+  await expect(planLabel).toHaveText('Планируемая дата поступления (число месяца)');
+  await expect(dueLabel).toHaveText('Крайняя дата поступления (число месяца)');
+});
+
+test('КП-008: в S3 подписи от типа счёта; id/for полей даты сохранены', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+    ],
+    confirmations: [{ accountId: 'a1', period: '2026-11' }],
+  });
+  await openEdit(page, 'a1');
+
+  // Расход: подписи «…оплаты» [U-07/U-08]
+  await expect(page.locator('#view-edit [data-date-label="plan"]')).toHaveText('Планируемая дата оплаты (число месяца)');
+  await expect(page.locator('#view-edit [data-date-label="due"]')).toHaveText('Крайняя дата оплаты (число месяца)');
+
+  // Смена типа на доход меняет подписи на «…поступления» [UI §4 S3]
+  await page.locator('#view-edit .mm-segmented label:has(input[value="in"])').click();
+  await expect(page.locator('#view-edit [data-date-label="plan"]')).toHaveText('Планируемая дата поступления (число месяца)');
+  await expect(page.locator('#view-edit [data-date-label="due"]')).toHaveText('Крайняя дата поступления (число месяца)');
+
+  // Поля не переименованы, id/for сохранены — доступность не потеряна [ТР-008]
+  await expect(page.locator('#view-edit input[name="planDay"]')).toHaveAttribute('id', 'f-planDay');
+  await expect(page.locator('#view-edit input[name="dueDay"]')).toHaveAttribute('id', 'f-dueDay');
+  await expect(page.locator('#view-edit label[for="f-planDay"]')).toHaveCount(1);
+  await expect(page.locator('#view-edit label[for="f-dueDay"]')).toHaveCount(1);
+});
+
 // --- КП-012: редактирование счёта --------------------------------------------
 
 test('КП-012: правка счёта — предзаполнение S3, сохранение, обновлённая карточка', async ({ page }) => {
