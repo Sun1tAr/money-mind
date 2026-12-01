@@ -762,3 +762,10 @@ nodes:
   test_refs:
   - tests/services/month-view-service.test.ts
   sbom_ref: null
+- id: ИК-013
+  type: ИК
+  parent: ЗД-013
+  commit: 'fc6b7b6'
+  test_refs:
+  - tests/ui/home.e2e.spec.ts
+  sbom_ref: null
