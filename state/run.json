@@ -3,13 +3,13 @@
   "project": "money-mind",
   "initiative": "ИН-003",
   "flow": 1,
-  "stage": "understanding",
+  "stage": "back_translation",
   "entry": "ИН",
   "input": "state/input/ИН-003.md",
   "branch": "feature/in-003-kosmetika-branding-nav",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": "H3",
   "gates": {
     "G1": {
       "status": "passed",
@@ -17,6 +17,13 @@
       "evidence": ["docs/initiatives/ИН-003/ТЗ.md"],
       "loops": 1,
       "at": "2026-12-01T22:57:04Z"
+    },
+    "G2": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-003/G2-44542a3.json",
+      "evidence": ["customer/approvals/ИН-003-H2.md", "docs/initiatives/ИН-003/ТЗ.md"],
+      "loops": 0,
+      "at": "2026-12-01T23:01:08Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",

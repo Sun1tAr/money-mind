@@ -130,3 +130,7 @@
 | 2026-12-02T01:05:00Z | project-manager | G1 machine-verdict: `fail` (чек `tz`, нет слова «проблема»); возврат автору, loops 1 | `state/gates/ИН-003/G1-d1e1b94.json` |
 | 2026-12-02T01:06:00Z | understanding | `understanding` r3: раздел 1 → «Проблема и потребность»; Handoff принят | `docs/initiatives/ИН-003/ТЗ.md` |
 | 2026-12-02T01:06:00Z | project-manager | G1 machine-verdict: `pass` (commit 5eb014c); H2 поставлен заказчику (согласование ТЗ) | `state/gates/ИН-003/G1-5eb014c.json` |
+| 2026-12-02T01:10:00Z | заказчик | H2 approved: «да» (ТЗ ИН-003 согласовано) | чат |
+| 2026-12-02T01:10:00Z | project-manager | H2 зафиксирован; G2 machine-verdict `pass` (commit 44542a3); поток 1 → `back_translation` | `customer/approvals/ИН-003-H2.md`, `state/gates/ИН-003/G2-44542a3.json` |
+| 2026-12-02T01:15:00Z | back-translation | `back_translation`: `readers.md` (11 утверждений, 1 добавлено ТЗ, расхождения R1–R3); Handoff принят | `docs/initiatives/ИН-003/readers.md` |
+| 2026-12-02T01:15:00Z | project-manager | H3 поставлен заказчику: подтверждение обратного перевода + R1/R2 | `docs/initiatives/ИН-003/readers.md` |
