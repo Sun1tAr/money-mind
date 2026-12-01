@@ -572,3 +572,12 @@ nodes:
   alternatives: [хранить заголовок в данных, прежняя одиночная метка дня]
   ui_refs: [screen:view-home, element:mm-day-heading, text:U-09]
   evidence: ТЗ §3 НК-004; §4 НК-004; UI-спецификация §13; ИН-003-H4a-r4.md; docs/arch/ИН-003/architecture.md §6
+- id: РШ-019
+  type: РШ
+  parent: ТР-011
+  kind: arch
+  choice: 'Позиция тостов — правка `.b4-toast-region` (`bottom` → `top`) в общем источнике дизайн-системы `Brand/Design/start/components.css`; прочие свойства и анимация не меняются'
+  rationale: 'Принятый UI (H4a-r4) требует тосты сверху; прототип использует локальную правку копии ДС, реализация собирается из источника. Правка в периметре ИН-003 (ТР-011/КП-011); владелец задачи — G5 (decomposition/cicd/implementer), согласование с владельцем ДС (adr/002, H4b F1/R3)'
+  alternatives: [оставить тосты снизу (расхождение с UI), локальный оверрайд в CSS приложения поверх ДС, форк/копия компонента в проекте]
+  ui_refs: [screen:view-home, screen:dlg-delete, element:b4-toast-region, text:U-11, text:U-12]
+  evidence: UI-спецификация §10, §11; ИН-003-H4a-r4.md; docs/arch/ИН-003/adr/002-toast-position-design-system.md; docs/arch/ИН-003/architecture.md §2, §9; docs/arch/ИН-003/H4b.md (F1)
