@@ -10,7 +10,16 @@
   "base": "main",
   "status": "in_progress",
   "waiting_hitl": null,
-  "gates": {},
+  "gates": {
+    "G1": {
+      "status": "failed",
+      "verdict": "state/gates/ИН-003/G1-d1e1b94.json",
+      "evidence": ["docs/initiatives/ИН-003/ТЗ.md"],
+      "loops": 1,
+      "at": "2026-12-01T22:56:34Z",
+      "failed_checks": ["tz"]
+    }
+  },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
     "H1": {
