@@ -70,6 +70,16 @@
       "by": "заказчик",
       "record": "customer/approvals/ИН-003-H4a-r4.md",
       "revisions": 3
+    },
+    "H4b": {
+      "status": "approved",
+      "rev": 1,
+      "at": "2026-12-02T03:15:00Z",
+      "by": "delivery-lead (агент)",
+      "record": "customer/approvals/ИН-003-H4b.md",
+      "risk": "normal",
+      "security_champion": "not_required",
+      "conditions": ["F1: тост-позиция/ДС — требование+владелец до G6"]
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
