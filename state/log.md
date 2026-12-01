@@ -145,3 +145,5 @@
 | 2026-12-02T01:45:00Z | project-manager | H4a зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, rev 1) | `customer/approvals/ИН-003-H4a.md` |
 | 2026-12-02T01:55:00Z | solution-ui | `solution_ui` r2: тосты сверху, убрана подпись «Доход выше расхода», заголовок S1 «Money Mind»; Handoff принят | `docs/ui/ИН-003/` |
 | 2026-12-02T01:55:00Z | project-manager | H4a-r2 поставлен заказчику (повторная проверка прототипа) | `docs/ui/ИН-003/prototype/` |
+| 2026-12-02T02:05:00Z | заказчик | H4a-r2: «в остальном ок»; 1 правка — метка дня должна быть «5 ноя» | чат |
+| 2026-12-02T02:05:00Z | project-manager | H4a-r2 зафиксирован как rejected; возврат в `solution-ui` (rev 2) | `customer/approvals/ИН-003-H4a-r2.md` |
