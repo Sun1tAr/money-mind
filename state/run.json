@@ -8,11 +8,18 @@
   "input": "state/input/ИН-003.md",
   "branch": "feature/in-003-kosmetika-branding-nav",
   "base": "main",
-  "status": "waiting_human",
-  "waiting_hitl": "H1",
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {},
   "budgets": "configs/gate-budgets.yaml",
-  "hitl": {},
+  "hitl": {
+    "H1": {
+      "status": "recorded",
+      "at": "2026-12-02T01:00:00Z",
+      "by": "заказчик",
+      "record": "customer/decisions/ИН-003-H1-answers.md"
+    }
+  },
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {},
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-003.yaml" },

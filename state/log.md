@@ -124,3 +124,5 @@
 | 2026-12-02T00:45:00Z | project-manager | `/b4e-start` ИН-003: вход сохранён; ИН-003 → `active`; ветка `feature/in-003-kosmetika-branding-nav` от `main`; поток 1 `understanding` | `state/input/ИН-003.md`, `state/run.json`, `docs/tree.yaml` |
 | 2026-12-02T00:55:00Z | understanding | `understanding`: ТЗ ИН-003 (черновик) — 4 НК, границы, подтверждение неизменности модели; 3 вопроса (Q001/Q002/Q003); Handoff принят | `docs/initiatives/ИН-003/ТЗ.md`, `customer/inbox.md` |
 | 2026-12-02T00:55:00Z | project-manager | H1 поставлен заказчику: 3 вопроса (2 high, 1 medium); `run.json` → waiting_human | `customer/inbox.md`, `customer/README.md` |
+| 2026-12-02T01:00:00Z | заказчик | Ответы H1 по Q001/Q002/Q003 (в `customer/inbox.md`) | `customer/inbox.md` |
+| 2026-12-02T01:00:00Z | project-manager | H1 зафиксирован; ответы записаны; `inbox.md` очищен; `waiting_hitl` снят | `customer/decisions/ИН-003-H1-answers.md` |
