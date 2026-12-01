@@ -107,3 +107,6 @@
 | 2026-11-30T22:34:00Z | project-manager | Правка студии (без коммита): G7 `ALLOWED_STATUS` ⊇ `archived` | `scripts/gate-verify.py`, `ERROR-g7-archive-status.md` |
 | 2026-11-30T22:35:30Z | project-manager | Снимок `archive/ИН-001/` выполнен менеджером (роль `archive` tool-blocked): перенос docs/customer, копии state/infra, `meta.yaml`, `accumulator-snapshot.yaml`, тонкая ссылка | `archive/ИН-001/`, `docs/tree.yaml` |
 | 2026-11-30T22:37:02Z | project-manager | G7 machine-verdict: `pass` (commit e55a337); ИН-001 → `archived`; `run.json` → `idle` | `state/gates/ИН-001/G7-e55a337.json` |
+| 2026-12-02T00:00:00Z | project-manager | `/b4e-continue` money-mind: активной ИН нет, накопитель `triaged=9` → выбор PO — разрядка; поток 5 `discharge` | `state/run.json` |
+| 2026-12-02T00:00:00Z | accumulator | `group`: 9 НК → 7 групп (ГР-002..008), каждая → предлагаемая будущая ИН; `tree.yaml`/`index.md` не тронуты; Handoff принят | `state/accumulator.yaml`, `state/handoffs/money-mind-discharge.md` |
+| 2026-12-02T00:00:00Z | project-manager | H5 поставлен PO: утверждение перечня новых ИН (7 групп → ИН-003..) | чат |
