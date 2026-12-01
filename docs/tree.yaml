@@ -359,3 +359,77 @@ nodes:
       Когда пользователь подтверждает счёт
       Тогда сумма и статус подтверждения сохраняются в прежнем виде
   executable: true
+
+# --- ИН-003: решения UI (kind: ui) — автор solution-ui ---
+- id: РШ-001
+  type: РШ
+  parent: ТР-001
+  kind: ui
+  choice: Название приложения «Money Mind» в подписи ярлыка и в заголовке прототипа (`appName`); витрина брендинга в прототипе
+  rationale: Заказчик утвердил название в ИН-003-H1-answers.md (Q001); отображается на устройстве в ярлыке и списке приложений
+  alternatives: [оставить прежнее название, другое пользовательское название]
+  ui_refs: [screen:branding, element:launcher__label, text:U-01]
+  evidence: ТЗ §3 НК-001; §4 НК-001; ИН-003-H1-answers.md (Q001)
+- id: РШ-002
+  type: РШ
+  parent: ТР-002
+  kind: ui
+  choice: "Иконка launcher — копия `Brand/Icons/B⁴e Money Mind Icon.svg`; скругление в витрине (border-radius 22%)"
+  rationale: Утверждённый заказчиком файл иконки (ИН-003-H1-answers.md Q001); прежняя иконка не отображается
+  alternatives: [прежняя иконка, иная иконка ДС]
+  ui_refs: [screen:branding, element:launcher__icon, asset:assets/money-mind-icon.svg]
+  evidence: ТЗ §3 НК-001; §6; ИН-003-H1-answers.md (Q001)
+- id: РШ-003
+  type: РШ
+  parent: ТР-003
+  kind: ui
+  choice: Внутри одного дня (совпадение `data-day`) карточка дохода `mm-card--in` (`data-order=1`) выше карточки расхода `mm-card--out` (`data-order=2`); метка `mm-day-mark`
+  rationale: Правило вторичной сортировки поверх порядка по дате; модель данных и порядок дней не меняются
+  alternatives: [перемешивание доходов и расходов в дне, сортировка по сумме]
+  ui_refs: [screen:view-home, element:mm-card--in, element:mm-card--out, element:mm-day-mark, text:U-09, text:U-10]
+  evidence: ТЗ §3 НК-004; §4 НК-004; §7
+- id: РШ-004
+  type: РШ
+  parent: ТР-004
+  kind: ui
+  choice: Системная «назад» на S2/S3 обрабатывается `mmBack()` и переводит на S1, не закрывая приложение
+  rationale: "Воспроизведённый дефект — на экране создания «назад» закрывал приложение; правка подтверждена и для S3 (H3 R1)"
+  alternatives: [закрывать приложение, оставить прежнее поведение]
+  ui_refs: [screen:view-create, screen:view-edit, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); ИН-003-H3.md (R1)
+- id: РШ-005
+  type: РШ
+  parent: ТР-005
+  kind: ui
+  choice: Системная «назад» на S4 обрабатывается `mmBack()` — переход на предыдущий экран (S1), приложение не закрывается
+  rationale: H3 R2 расширяет НК-005 на все экраны приложения
+  alternatives: [закрывать приложение]
+  ui_refs: [screen:view-success-create, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2)
+- id: РШ-006
+  type: РШ
+  parent: ТР-006
+  kind: ui
+  choice: Системная «назад» при открытом D1 закрывает диалог, оставляя пользователя на S3
+  rationale: H3 R2 — охват диалога удаления; приложение не закрывается
+  alternatives: [закрывать приложение, игнорировать нажатие]
+  ui_refs: [screen:dlg-delete, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2)
+- id: РШ-007
+  type: РШ
+  parent: ТР-007
+  kind: ui
+  choice: Системная «назад» на S1 не выходит из приложения (тост-подсказка «Вы в приложении»)
+  rationale: "Ответ заказчика H1 Q002 — на главном экране «назад» остаётся в приложении"
+  alternatives: [закрывать приложение]
+  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002)
+- id: РШ-008
+  type: РШ
+  parent: ТР-008
+  kind: ui
+  choice: Подписи полей даты зависят от типа счёта — при «Доход» «Планируемая/Крайняя дата поступления», при «Расход» «…оплаты» (`syncDateLabels` для S2/S3)
+  rationale: "НК-008/H1 Q003 — у дохода меняются оба поля; поля plan_day/due_day не переименовываются"
+  alternatives: [единая подпись «дата оплаты» для всех, отдельные поля для дохода]
+  ui_refs: [screen:view-create, screen:view-edit, element:data-date-label, text:U-05, text:U-06, text:U-07, text:U-08]
+  evidence: ТЗ §3 НК-008; §4 НК-008; §7; ИН-003-H1-answers.md (Q003)
