@@ -10,7 +10,7 @@
  */
 import type { AccountRepository } from '../data/account-repository.ts';
 import type { ConfirmationRepository } from '../data/confirmation-repository.ts';
-import type { Occurrence } from '../domain/types.ts';
+import type { AccountType, Occurrence } from '../domain/types.ts';
 
 /** Опции отображения месяца. `hideDone` — режим экрана, не поле данных (ТР-006). */
 export interface MonthViewOptions {
@@ -82,6 +82,14 @@ function computeDueDate(period: YearMonth, planDay: number, dueDay: number): str
   return formatDate(year, month, day);
 }
 
+/**
+ * Ранг типа для вторичной сортировки внутри дня: доход (`in`) идёт выше расхода
+ * (`out`). [ТР-003, КП-003; architecture §6]
+ */
+function typeRank(type: AccountType): number {
+  return type === 'in' ? 0 : 1;
+}
+
 /** Сервис главного экрана: вхождения месяца из шаблонов и подтверждений. */
 export class LocalMonthViewService implements MonthViewService {
   private readonly accounts: AccountRepository;
@@ -113,9 +121,14 @@ export class LocalMonthViewService implements MonthViewService {
       // `hideDone` — режим экрана: подтверждённые исключаются из выдачи. [ТР-006, КП-008]
       .filter((occurrence) => !(opts.hideDone && occurrence.done));
 
-    // Сортировка от старой к новой по дню планируемой даты; при равенстве порядок
-    // репозитория (created_at, id) сохраняется — sort в V8 стабилен. [ТР-001, КП-001]
-    occurrences.sort((a, b) => a.account.planDay - b.account.planDay);
+    // Сортировка от старой к новой по дню планируемой даты (`planDate` растёт
+    // вместе с `planDay`, поэтому порядок дней прежний); внутри одного дня (совпадение
+    // `planDate`) доход выше расхода. При полном равенстве порядок репозитория
+    // (created_at, id) сохраняется — sort в V8 стабилен. [ТР-001/КП-001; ТР-003/КП-003]
+    occurrences.sort((a, b) => {
+      if (a.planDate !== b.planDate) return a.planDate < b.planDate ? -1 : 1;
+      return typeRank(a.account.type) - typeRank(b.account.type);
+    });
     return occurrences;
   }
 }
