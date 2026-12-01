@@ -162,4 +162,14 @@
 | 2026-12-02T03:15:00Z | delivery-lead | H4b: `approve`, risk normal, Security Champion не требуется; замечания F1–F4 (F1 — обязательное условие до G6) | `docs/arch/ИН-003/H4b.md` |
 | 2026-12-02T03:15:00Z | project-manager | H4b зафиксирован (запись в customer создана менеджером: роль не имела доступа к `customer/**`); G4b machine-verdict `pass` (commit ac53cd6) | `customer/approvals/ИН-003-H4b.md`, `state/gates/ИН-003/G4b-ac53cd6.json` |
 | 2026-12-02T03:20:00Z | project-manager | Запуск дельты `requirements` по F1 (требование/КП на позицию тостов) | `state/packets/ИН-003-requirements-toast-f1.md` |
+| 2026-12-02T03:30:00Z | requirements | F1: добавлены ТР-011/КП-011 (тосты сверху); Handoff принят | `docs/tree.yaml`, `docs/views/ИН-003/` |
+| 2026-12-02T03:30:00Z | solution-architecture | ADR-002 синхронизирован; добавлен РШ-019 (тосты/ДС); Handoff принят | `docs/arch/ИН-003/` |
+| 2026-12-02T03:35:00Z | project-manager | G5 machine-verdict: `pass` (commit 34f3716) | `state/gates/ИН-003/G5-34f3716.json` |
+| 2026-12-02T03:35:00Z | decomposition | `decomposition`: 8 ЗД (ЗД-010…017), DAG ацикличен, КП 11/11; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-003/` |
+| 2026-12-02T03:35:00Z | cicd | `cicd`: launcher-скрипт, `@capacitor/app`, deploy.md дельта; Handoff принят | `.github/`, `infra/`, `customer/guides/` |
+| 2026-12-02T03:45:00Z | implementer | ЗД-010 (имя «Money Mind»): тесты 90/90; ИК-010; commit 1994231 | `tests/device/app-name.test.ts`, `capacitor.config.ts` |
+| 2026-12-02T03:45:00Z | implementer | ЗД-011 (launcher-иконка из SVG): тесты 95/95; ИК-011; commit 6830867 | `android/app/src/main/res/**`, `tests/device/launcher-icon.test.ts` |
+| 2026-12-02T03:50:00Z | requirements | дельта: ТР-012/КП-012 (заголовок S1 «Money Mind»); Handoff принят | `docs/tree.yaml` |
+| 2026-12-02T03:52:00Z | decomposition | дельта: ЗД-018 (заголовок S1), depends_on ЗД-013; КП 12/12; Handoff принят | `docs/tree.yaml` |
+| 2026-12-02T03:52:00Z | project-manager | G5 повторно: `pass` (commit 2778ef3); запуск батча 2 (ЗД-012 ‖ ЗД-013) | `state/gates/ИН-003/G5-2778ef3.json` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |

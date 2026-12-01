@@ -49,10 +49,10 @@
     },
     "G5": {
       "status": "passed",
-      "verdict": "state/gates/ИН-003/G5-34f3716.json",
+      "verdict": "state/gates/ИН-003/G5-2778ef3.json",
       "evidence": ["docs/views/ИН-003/Задачи.md", "docs/tree.yaml"],
       "loops": 0,
-      "at": "2026-12-01T23:35:37Z"
+      "at": "2026-12-01T23:41:19Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -97,7 +97,26 @@
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
-  "tasks": {},
+  "tasks": {
+    "ЗД-010": {
+      "status": "implemented",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": "1994231",
+      "write_files": ["capacitor.config.ts", "android/app/src/main/res/values/strings.xml", "tests/device/app-name.test.ts"],
+      "parallel_group": "pg-shell",
+      "packet": "state/packets/ИН-003-implementation-ЗД-010.md"
+    },
+    "ЗД-011": {
+      "status": "implemented",
+      "loops": 0,
+      "interruption_recoveries": 0,
+      "commit": "6830867",
+      "write_files": ["android/app/src/main/res/**", "tests/device/launcher-icon.test.ts"],
+      "parallel_group": "pg-shell",
+      "packet": "state/packets/ИН-003-implementation-ЗД-011.md"
+    }
+  },
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-003.yaml" },
   "release": null,
   "risk": "normal",
