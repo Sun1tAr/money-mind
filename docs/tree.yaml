@@ -733,6 +733,19 @@ nodes:
   - src/ui/ds/components.css
   - tests/ui/toast.e2e.spec.ts
   parallel_group: pg-ui
+- id: ЗД-018
+  type: ЗД
+  parent: РШ-001
+  title: 'Заголовок верхней панели S1 — «Money Mind»'
+  input_contract: 'ТР-012/КП-012; РШ-001 (решение UI о названии «Money Mind», U-01); UI-спецификация §5 (U-01), §11 (r2 п.3); текущий заголовок верхней панели S1 «Счета <Месяц> <Год>» в src/ui/screens/home.js'
+  output_contract: 'верхняя панель главного экрана S1 выводит заголовок «Money Mind»; прежний заголовок «Счета <Месяц> <Год>» не отображается ни в каком месяце и ни в каком состоянии списка; разметка и классы верхней панели ИН-001 не меняются'
+  test_refs: [КП-012]
+  ui_refs: [screen:view-home, text:U-01]
+  depends_on: [ЗД-013]
+  write_files:
+  - src/ui/screens/home.js
+  - tests/ui/home.e2e.spec.ts
+  parallel_group: pg-home-header
 
 # --- ИН-003: изменения кода (ИК) — автор implementer ---
 - id: ИК-011
