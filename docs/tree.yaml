@@ -712,3 +712,12 @@ nodes:
   - src/ui/ds/components.css
   - tests/ui/toast.e2e.spec.ts
   parallel_group: pg-ui
+
+# --- ИН-003: изменения кода (ИК) — автор implementer ---
+- id: ИК-011
+  type: ИК
+  parent: ЗД-011
+  commit: '6830867'
+  test_refs:
+  - tests/device/launcher-icon.test.ts
+  sbom_ref: null
