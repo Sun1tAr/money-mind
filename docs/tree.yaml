@@ -596,6 +596,13 @@ nodes:
   - capacitor.config.ts
   - android/app/src/main/res/values/strings.xml
   parallel_group: pg-shell
+- id: ИК-010
+  type: ИК
+  parent: ЗД-010
+  commit: 1994231
+  test_refs:
+  - tests/device/app-name.test.ts
+  sbom_ref: null
 - id: ЗД-011
   type: ЗД
   parent: РШ-010
