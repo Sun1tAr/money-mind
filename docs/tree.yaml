@@ -459,3 +459,95 @@ nodes:
   alternatives: [единая подпись «дата оплаты» для всех, отдельные поля для дохода]
   ui_refs: [screen:view-create, screen:view-edit, element:data-date-label, text:U-05, text:U-06, text:U-07, text:U-08]
   evidence: ТЗ §3 НК-008; §4 НК-008; §7; ИН-003-H1-answers.md (Q003)
+
+# --- ИН-003: решения архитектуры (kind: arch) — автор solution-architecture ---
+- id: РШ-009
+  type: РШ
+  parent: ТР-001
+  kind: arch
+  choice: 'Название приложения «Money Mind» задаётся конфигурацией оболочки/манифеста (`appName`, `android:label`), а не UI-кодом'
+  rationale: Брендинг — свойство оболочки Android/Capacitor, видимое в ярлыке и списке приложений; UI-спецификация показывает витрину конечного вида
+  alternatives: [менять текст в UI-коде, оставить прежнее имя]
+  ui_refs: [screen:branding, element:launcher__label, text:U-01]
+  evidence: ТЗ §3 НК-001; §4 НК-001; docs/arch/ИН-003/architecture.md §8; ИН-003-H1-answers.md (Q001)
+- id: РШ-010
+  type: РШ
+  parent: ТР-002
+  kind: arch
+  choice: 'Иконка launcher — launcher-ресурсы сборки, генерируемые из утверждённого исходника `Brand/Icons/B⁴e Money Mind Icon.svg`'
+  rationale: Один утверждённый исходник конвертируется в ресурсы Android при сборке, не дублируется вручную в UI
+  alternatives: [хранить растровые ресурсы вручную, прежняя иконка]
+  ui_refs: [screen:branding, element:launcher__icon, asset:Brand/Icons/B⁴e Money Mind Icon.svg]
+  evidence: ТЗ §3 НК-001; §6; docs/arch/ИН-003/architecture.md §8; ИН-003-H1-answers.md (Q001)
+- id: РШ-011
+  type: РШ
+  parent: ТР-003
+  kind: arch
+  choice: Вторичная сортировка «доход выше расхода» при совпадении дня — компаратор слоя представления (`MonthViewService`), данных не вводит
+  rationale: Правило порядка — производное отображения поверх существующего порядка по дате; модель данных и порядок дней не меняются
+  alternatives: [хранить поле порядка в БД, сортировать по сумме]
+  ui_refs: [screen:view-home, element:mm-card--in, element:mm-card--out]
+  evidence: ТЗ §3 НК-004; §4 НК-004; §7; docs/arch/ИН-003/architecture.md §6
+- id: РШ-012
+  type: РШ
+  parent: ТР-004
+  kind: arch
+  choice: 'Системная «назад» на S2/S3 — перехват `backButton` (плагин `@capacitor/app`) и переход на S1 через единый маршрутизатор; `exitApp` не вызывается'
+  rationale: Дефект закрытия приложения на S2 устраняется перехватом до обработки ОС; единый роутер исключает дублирование (docs/arch/ИН-003/adr/001-back-button-capacitor.md)
+  alternatives: [поведение по умолчанию, обработчик в каждом экране]
+  ui_refs: [screen:view-create, screen:view-edit, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); ИН-003-H3.md (R1); docs/arch/ИН-003/architecture.md §5
+- id: РШ-013
+  type: РШ
+  parent: ТР-005
+  kind: arch
+  choice: 'Системная «назад» на S4 — тот же маршрутизатор: переход на предыдущий экран (S1), приложение не закрывается'
+  rationale: НК-005/H3 R2 распространяет обработку на все экраны; инвариант «назад не завершает приложение» един для S1–S4, D1
+  alternatives: [закрывать приложение, поведение по умолчанию]
+  ui_refs: [screen:view-success-create, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2); docs/arch/ИН-003/architecture.md §5
+- id: РШ-014
+  type: РШ
+  parent: ТР-006
+  kind: arch
+  choice: 'Системная «назад» при открытом D1 — маршрутизатор закрывает диалог, оставляя пользователя на S3; приложение не закрывается'
+  rationale: Модальный диалог — состояние поверх S3; «назад» снимает верхний слой, а не завершает приложение (H3 R2)
+  alternatives: [закрывать приложение, игнорировать нажатие]
+  ui_refs: [screen:dlg-delete, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2); docs/arch/ИН-003/architecture.md §5
+- id: РШ-015
+  type: РШ
+  parent: ТР-007
+  kind: arch
+  choice: 'Системная «назад» на S1 — остаёмся в приложении (тост-подсказка); `exitApp` не вызывается'
+  rationale: Ответ H1 Q002 — на главном экране «назад» остаётся в приложении; выход пользователь выполняет штатно средствами ОС
+  alternatives: [закрывать приложение на S1]
+  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); docs/arch/ИН-003/architecture.md §5, ADR-001
+- id: РШ-016
+  type: РШ
+  parent: ТР-008
+  kind: arch
+  choice: Подписи полей даты — производные представления от `type` (`syncDateLabels`); поля `plan_day`/`due_day` не переименовываются
+  rationale: Меняется только текст подписи; id/`for` и поля сохраняются — доступность и модель данных не затронуты
+  alternatives: [единая подпись для всех, отдельные поля для дохода]
+  ui_refs: [screen:view-create, screen:view-edit, element:data-date-label, text:U-05, text:U-06, text:U-07, text:U-08]
+  evidence: ТЗ §3 НК-008; §4 НК-008; §7; docs/arch/ИН-003/architecture.md §7
+- id: РШ-017
+  type: РШ
+  parent: ТР-009
+  kind: arch
+  choice: 'Подтверждение неизменности модели данных: схемы `ACCOUNT`/`CONFIRMATION` и `schema_version` = 1 без изменений; миграций нет'
+  rationale: Все правки — отображение/текст/навигация/брендинг; schema diff с ИН-001 пуст, инварианты учёта не меняются (ТЗ §7)
+  alternatives: [ввести поля для правок, поднять версию схемы]
+  ui_refs: []
+  evidence: ТЗ §7; §3 «Не входит»; docs/arch/ИН-003/data-model.md; archive/ИН-001/docs/arch/data-model.md
+- id: РШ-018
+  type: РШ
+  parent: ТР-010
+  kind: arch
+  choice: Заголовок с датой над группой дня — производное рендера (`mm-day-heading`); скрывается, если все карточки дня скрыты; поле данных не вводится
+  rationale: Заголовок дня вычисляется из даты вхождения; данных не добавляет, согласован с UI (r4)
+  alternatives: [хранить заголовок в данных, прежняя одиночная метка дня]
+  ui_refs: [screen:view-home, element:mm-day-heading, text:U-09]
+  evidence: ТЗ §3 НК-004; §4 НК-004; UI-спецификация §13; ИН-003-H4a-r4.md; docs/arch/ИН-003/architecture.md §6
