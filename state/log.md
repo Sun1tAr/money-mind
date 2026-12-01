@@ -158,5 +158,9 @@
 | 2026-12-02T02:50:00Z | project-manager | H4a зафиксирован как approved | `customer/approvals/ИН-003-H4a-r4.md` |
 | 2026-12-02T03:00:00Z | requirements | `requirements` дельта: добавлены ТР-010/КП-010 (заголовок дня); Handoff принят | `docs/tree.yaml`, `docs/views/ИН-003/` |
 | 2026-12-02T03:00:00Z | project-manager | G4a machine-verdict: `pass` (commit 1d661c2); поток 2 → `solution_architecture` | `state/gates/ИН-003/G4a-1d661c2.json` |
+| 2026-12-02T03:10:00Z | solution-architecture | `solution_architecture`: ADR-001 (back-button Capacitor), ADR-002 (тост-позиция ДС), 10 РШ arch; data-model без изменений; risk normal; Handoff принят | `docs/arch/ИН-003/`, `docs/tree.yaml` |
+| 2026-12-02T03:15:00Z | delivery-lead | H4b: `approve`, risk normal, Security Champion не требуется; замечания F1–F4 (F1 — обязательное условие до G6) | `docs/arch/ИН-003/H4b.md` |
+| 2026-12-02T03:15:00Z | project-manager | H4b зафиксирован (запись в customer создана менеджером: роль не имела доступа к `customer/**`); G4b machine-verdict `pass` (commit ac53cd6) | `customer/approvals/ИН-003-H4b.md`, `state/gates/ИН-003/G4b-ac53cd6.json` |
+| 2026-12-02T03:20:00Z | project-manager | Запуск дельты `requirements` по F1 (требование/КП на позицию тостов) | `state/packets/ИН-003-requirements-toast-f1.md` |
 | 2026-12-02T02:20:00Z | заказчик | H4a-r3 approved: «да» (прототип принят, ревизия 3) | чат |
 | 2026-12-02T02:20:00Z | project-manager | H4a зафиксирован как approved; прогон gate-verify G4a | `customer/approvals/ИН-003-H4a-r3.md` |

@@ -39,6 +39,13 @@
       "loops": 0,
       "hitl_revisions": 3,
       "at": "2026-12-01T23:26:23Z"
+    },
+    "G4b": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-003/G4b-ac53cd6.json",
+      "evidence": ["docs/arch/ИН-003/", "docs/arch/ИН-003/H4b.md", "customer/approvals/ИН-003-H4b.md"],
+      "loops": 0,
+      "at": "2026-12-01T23:29:51Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
