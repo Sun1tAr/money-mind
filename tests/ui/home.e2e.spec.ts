@@ -139,8 +139,8 @@ test('КП-001: карточки показаны по возрастанию п
   });
 
   expect(await cardIds(page)).toEqual(['a-early', 'a-mid', 'a-late']);
-  // Подзаголовок — текущий месяц периода [T-02]; плашка списка [T-03].
-  await expect(page.locator('[data-month-label]')).toHaveText('Ноябрь 2026');
+  // Плашка списка — текущий месяц периода [T-03]. Месяц в верхней панели заменён
+  // заголовком «Money Mind» (КП-012), отдельной метки месяца там больше нет.
   await expect(page.locator('.mm-month__title')).toHaveText('Счета за ноябрь');
 });
 
@@ -345,6 +345,31 @@ test('КП-003: в одном дне доход показан выше расх
     (els) => els.map((el) => (el as HTMLElement).dataset.id),
   );
   expect(ids).toEqual(['pay-in', 'pay-out']);
+});
+
+// --- КП-012: заголовок верхней панели S1 — «Money Mind» ----------------------
+
+test('КП-012: верхняя панель главного экрана S1 подписана «Money Mind»', async ({ page }) => {
+  await openHome(page, {
+    accounts: [{ id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 }],
+  });
+
+  await expect(page.locator('#view-home .app-bar__title')).toHaveText('Money Mind');
+});
+
+test('КП-012: прежний заголовок «Счета <месяц>» не отображается ни в одном состоянии списка', async ({ page }) => {
+  // Состояние «список»: заголовок панели — ровно «Money Mind», без названия месяца.
+  await openHome(page, {
+    accounts: [{ id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 }],
+  });
+  await expect(page.locator('#view-home .app-bar__title')).toHaveText('Money Mind');
+  await expect(page.locator('#view-home .app-bar')).not.toContainText('Счета');
+  await expect(page.locator('#view-home .app-bar__title small')).toHaveCount(0);
+
+  // Состояние «пусто»: панель сохраняет тот же заголовок.
+  await openHome(page, { accounts: [] });
+  await expect(page.locator('#view-home .app-bar__title')).toHaveText('Money Mind');
+  await expect(page.locator('#view-home .app-bar')).not.toContainText('Счета');
 });
 
 // --- Состояния экрана S1 (UI-спецификация §4): пусто / все подтверждены / ошибка

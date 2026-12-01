@@ -5,6 +5,8 @@
  * §5 (тексты T-01..T-22); РШ-001..РШ-006; api/contracts.md §5.
  * ИН-003 (ЗД-013): заголовок дня над группой карточек — docs/ui/ИН-003/UI-спецификация.md
  * §3/§4/§5 (U-09), §13; ТР-010/КП-010; РШ-018; architecture §6.
+ * ИН-003 (ЗД-018): заголовок верхней панели S1 — «Money Mind» — UI-спецификация §5 (U-01),
+ * §11 (r2 п.3); ТР-012/КП-012; РШ-001.
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации §7). Цвета/шрифты — только токены ДС.
@@ -42,10 +44,10 @@ function escapeHtml(value) {
   ));
 }
 
-/** Названия месяца периода: полное («Ноябрь 2026») и строчное («ноябрь»). */
+/** Строчное название месяца периода («ноябрь») для плашки списка. [T-03] */
 function monthLabels(period) {
-  const [year, month] = period.split('-').map(Number);
-  return { full: `${MONTHS_NOM[month - 1]} ${year}`, lower: MONTHS_NOM[month - 1].toLowerCase() };
+  const month = Number(period.split('-')[1]);
+  return { lower: MONTHS_NOM[month - 1].toLowerCase() };
 }
 
 /** Дата вхождения `YYYY-MM-DD` → «день + 3 буквы месяца» (напр. «10 ноя»). [T-05, T-61] */
@@ -145,7 +147,7 @@ function screenMarkup(labels) {
   return `
     <section class="view" id="view-home" aria-label="Главный экран">
       <header class="app-bar">
-        <span class="app-bar__title">Счета<small data-month-label>${escapeHtml(labels.full)}</small></span>
+        <span class="app-bar__title">Money Mind</span>
         <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" type="button"
                 data-tooltip="О приложении" aria-label="О приложении">
           <svg class="b4-icon"><use href="#i-info"/></svg>
