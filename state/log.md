@@ -110,3 +110,6 @@
 | 2026-12-02T00:00:00Z | project-manager | `/b4e-continue` money-mind: активной ИН нет, накопитель `triaged=9` → выбор PO — разрядка; поток 5 `discharge` | `state/run.json` |
 | 2026-12-02T00:00:00Z | accumulator | `group`: 9 НК → 7 групп (ГР-002..008), каждая → предлагаемая будущая ИН; `tree.yaml`/`index.md` не тронуты; Handoff принят | `state/accumulator.yaml`, `state/handoffs/money-mind-discharge.md` |
 | 2026-12-02T00:00:00Z | project-manager | H5 поставлен PO: утверждение перечня новых ИН (7 групп → ИН-003..) | чат |
+| 2026-12-02T00:10:00Z | PO | H5 ревизия: свести накопитель в 3 группы — косметика / модификация / значительное изменение | чат |
+| 2026-12-02T00:10:00Z | accumulator | `group` r2: 9 НК → 3 группы ГР-009/010/011 (косметика/модификация/значительное); Handoff принят | `state/accumulator.yaml`, `state/handoffs/money-mind-discharge.md` |
+| 2026-12-02T00:10:00Z | project-manager | H5-r2 поставлен PO: 3 предлагаемые ИН | чат |
