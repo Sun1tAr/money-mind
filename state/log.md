@@ -138,3 +138,6 @@
 | 2026-12-02T01:20:00Z | project-manager | H3 зафиксирован | `customer/approvals/ИН-003-H3.md` |
 | 2026-12-02T01:22:00Z | understanding | `understanding` r4: ТЗ rev3 — НК-005 на всех экранах (S1–S4, D1), `status: approved`; Handoff принят | `docs/initiatives/ИН-003/ТЗ.md` |
 | 2026-12-02T01:22:00Z | project-manager | G3 machine-verdict: `pass` (commit 155af3f); поток 1 → `requirements` | `state/gates/ИН-003/G3-155af3f.json` |
+| 2026-12-02T01:30:00Z | requirements | `requirements`: БЦ 5, СЦ 5, ТР 9, КП 9 (НК-005 разнесён по экранам S1–S4/D1); Handoff принят | `docs/tree.yaml`, `docs/views/ИН-003/` |
+| 2026-12-02T01:35:00Z | solution-ui | `solution_ui`: UI-спецификация + прототип (5 экранов, 22 состояния), 8 РШ `kind: ui`; Handoff принят | `docs/ui/ИН-003/`, `docs/tree.yaml` |
+| 2026-12-02T01:35:00Z | project-manager | H4a поставлен заказчику: проверка прототипа | `docs/ui/ИН-003/prototype/` |
