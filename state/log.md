@@ -162,5 +162,4 @@
 | 2026-12-02T03:15:00Z | delivery-lead | H4b: `approve`, risk normal, Security Champion не требуется; замечания F1–F4 (F1 — обязательное условие до G6) | `docs/arch/ИН-003/H4b.md` |
 | 2026-12-02T03:15:00Z | project-manager | H4b зафиксирован (запись в customer создана менеджером: роль не имела доступа к `customer/**`); G4b machine-verdict `pass` (commit ac53cd6) | `customer/approvals/ИН-003-H4b.md`, `state/gates/ИН-003/G4b-ac53cd6.json` |
 | 2026-12-02T03:20:00Z | project-manager | Запуск дельты `requirements` по F1 (требование/КП на позицию тостов) | `state/packets/ИН-003-requirements-toast-f1.md` |
-| 2026-12-02T02:20:00Z | заказчик | H4a-r3 approved: «да» (прототип принят, ревизия 3) | чат |
-| 2026-12-02T02:20:00Z | project-manager | H4a зафиксирован как approved; прогон gate-verify G4a | `customer/approvals/ИН-003-H4a-r3.md` |
+| 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |
