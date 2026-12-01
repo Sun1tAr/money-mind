@@ -783,3 +783,10 @@ nodes:
   test_refs:
   - tests/ui/account-form.e2e.spec.ts
   sbom_ref: null
+- id: ИК-016
+  type: ИК
+  parent: ЗД-016
+  commit: '2959b00'
+  test_refs:
+  - tests/data/schema-diff.test.ts
+  sbom_ref: null
