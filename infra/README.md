@@ -15,6 +15,8 @@
 |---|---|
 | `compose.local.yaml` | Локальная среда; `--profile prototype` — прототипы `docs/ui/<ИН>/prototype/` на :8080; сервис `web` — превью собранного UI на :8081 |
 | `nginx/local-prototype.conf` | Конфигурация nginx для локальных превью (`/healthz`) |
+| `assets/app-icon.svg` | Утверждённый исходник иконки приложения (копия `Brand/Icons/B⁴e Money Mind Icon.svg`); вход генерации launcher-ресурсов |
+| `scripts/gen-launcher-icons.sh` | Генерация launcher-ресурсов Android (`res/mipmap-*`) из `assets/app-icon.svg`; вызывается в CI и вручную (ИН-003, ТР-002) |
 
 ## Схема
 
@@ -28,3 +30,17 @@ flowchart LR
 Локально: `docker compose -f infra/compose.local.yaml --profile prototype up -d` → <http://localhost:8080/ИН-001/prototype/>.
 
 Доставка и установка APK — `customer/guides/deploy.md`.
+
+## Иконка приложения (ИН-003, ТР-002)
+
+Launcher-иконка генерируется из утверждённого исходника:
+
+```bash
+# из корня репозитория money-mind
+bash infra/scripts/gen-launcher-icons.sh
+```
+
+Скрипт рендерит `infra/assets/app-icon.svg` в PNG и через `@capacitor/assets@3.0.5`
+обновляет `android/app/src/main/res/mipmap-*`. Требуется конвертер SVG→PNG —
+`rsvg-convert` (пакет `librsvg2-bin`) или ImageMagick. Тот же шаг выполняется в CI
+(`.github/workflows/ci.yml`, задание `apk`).
