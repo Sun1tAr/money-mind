@@ -156,5 +156,7 @@
 | 2026-12-02T02:40:00Z | project-manager | H4a-r4 поставлен заказчику (повторная проверка) | `docs/ui/ИН-003/prototype/` |
 | 2026-12-02T02:50:00Z | заказчик | H4a-r4 approved: «да» (прототип принят) | чат |
 | 2026-12-02T02:50:00Z | project-manager | H4a зафиксирован как approved | `customer/approvals/ИН-003-H4a-r4.md` |
+| 2026-12-02T03:00:00Z | requirements | `requirements` дельта: добавлены ТР-010/КП-010 (заголовок дня); Handoff принят | `docs/tree.yaml`, `docs/views/ИН-003/` |
+| 2026-12-02T03:00:00Z | project-manager | G4a machine-verdict: `pass` (commit 1d661c2); поток 2 → `solution_architecture` | `state/gates/ИН-003/G4a-1d661c2.json` |
 | 2026-12-02T02:20:00Z | заказчик | H4a-r3 approved: «да» (прототип принят, ревизия 3) | чат |
 | 2026-12-02T02:20:00Z | project-manager | H4a зафиксирован как approved; прогон gate-verify G4a | `customer/approvals/ИН-003-H4a-r3.md` |
