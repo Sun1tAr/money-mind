@@ -755,3 +755,10 @@ nodes:
   test_refs:
   - tests/device/launcher-icon.test.ts
   sbom_ref: null
+- id: ИК-012
+  type: ИК
+  parent: ЗД-012
+  commit: '6ed2fd3'
+  test_refs:
+  - tests/services/month-view-service.test.ts
+  sbom_ref: null
