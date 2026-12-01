@@ -8,16 +8,15 @@
   "input": "state/input/ИН-003.md",
   "branch": "feature/in-003-kosmetika-branding-nav",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": "H2",
   "gates": {
     "G1": {
-      "status": "failed",
-      "verdict": "state/gates/ИН-003/G1-d1e1b94.json",
+      "status": "passed",
+      "verdict": "state/gates/ИН-003/G1-5eb014c.json",
       "evidence": ["docs/initiatives/ИН-003/ТЗ.md"],
       "loops": 1,
-      "at": "2026-12-01T22:56:34Z",
-      "failed_checks": ["tz"]
+      "at": "2026-12-01T22:57:04Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",

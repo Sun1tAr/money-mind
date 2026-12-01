@@ -126,3 +126,7 @@
 | 2026-12-02T00:55:00Z | project-manager | H1 поставлен заказчику: 3 вопроса (2 high, 1 medium); `run.json` → waiting_human | `customer/inbox.md`, `customer/README.md` |
 | 2026-12-02T01:00:00Z | заказчик | Ответы H1 по Q001/Q002/Q003 (в `customer/inbox.md`) | `customer/inbox.md` |
 | 2026-12-02T01:00:00Z | project-manager | H1 зафиксирован; ответы записаны; `inbox.md` очищен; `waiting_hitl` снят | `customer/decisions/ИН-003-H1-answers.md` |
+| 2026-12-02T01:05:00Z | understanding | `understanding` r2: ТЗ финализировано (ответы H1 внесены, открытых вопросов нет); Handoff принят | `docs/initiatives/ИН-003/ТЗ.md` |
+| 2026-12-02T01:05:00Z | project-manager | G1 machine-verdict: `fail` (чек `tz`, нет слова «проблема»); возврат автору, loops 1 | `state/gates/ИН-003/G1-d1e1b94.json` |
+| 2026-12-02T01:06:00Z | understanding | `understanding` r3: раздел 1 → «Проблема и потребность»; Handoff принят | `docs/initiatives/ИН-003/ТЗ.md` |
+| 2026-12-02T01:06:00Z | project-manager | G1 machine-verdict: `pass` (commit 5eb014c); H2 поставлен заказчику (согласование ТЗ) | `state/gates/ИН-003/G1-5eb014c.json` |
