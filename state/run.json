@@ -56,12 +56,12 @@
       "record": "customer/approvals/ИН-003-H3.md"
     },
     "H4a": {
-      "status": "approved",
+      "status": "rejected",
       "rev": 3,
-      "at": "2026-12-02T02:20:00Z",
+      "at": "2026-12-02T02:30:00Z",
       "by": "заказчик",
       "record": "customer/approvals/ИН-003-H4a-r3.md",
-      "revisions": 2
+      "remarks": 2
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
