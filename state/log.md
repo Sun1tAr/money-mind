@@ -149,3 +149,5 @@
 | 2026-12-02T02:05:00Z | project-manager | H4a-r2 зафиксирован как rejected; возврат в `solution-ui` (rev 2) | `customer/approvals/ИН-003-H4a-r2.md` |
 | 2026-12-02T02:15:00Z | solution-ui | `solution_ui` r3: метка дня «5 ноя»; Handoff принят | `docs/ui/ИН-003/` |
 | 2026-12-02T02:15:00Z | project-manager | H4a-r3 поставлен заказчику (повторная проверка) | `docs/ui/ИН-003/prototype/` |
+| 2026-12-02T02:20:00Z | заказчик | H4a-r3 approved: «да» (прототип принят, ревизия 3) | чат |
+| 2026-12-02T02:20:00Z | project-manager | H4a зафиксирован как approved; прогон gate-verify G4a | `customer/approvals/ИН-003-H4a-r3.md` |
