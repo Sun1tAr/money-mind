@@ -945,3 +945,12 @@ nodes:
   - КП-025
   - КП-026
   sbom_ref: null
+- id: ИК-035
+  type: ИК
+  parent: ЗД-024
+  commit: 8a6f411
+  test_refs:
+  - КП-024
+  - КП-025
+  - КП-026
+  sbom_ref: null
