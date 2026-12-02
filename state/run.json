@@ -29,7 +29,7 @@
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {
     "ЗД-019": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "7d21602", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-019.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-019.md" },
-    "ЗД-020": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-1" },
+    "ЗД-020": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "c6223ee", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-020.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-020.md" },
     "ЗД-021": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-1" },
     "ЗД-022": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-2" },
     "ЗД-023": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-2" },

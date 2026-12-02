@@ -335,3 +335,4 @@
 | 2026-12-02T12:20:53Z | decomposition | ИН-006: 12 ЗД (ЗД-019..030), DAG ацикличен, КП 13/13; условия H4b заложены | `docs/tree.yaml` |
 | 2026-12-02T12:21:32Z | project-manager | G5 pass (commit 1d8cc68); ИН-006: этап implementation (12 ЗД, последовательно) | `state/gates/ИН-006/G5-1d8cc68.json` |
 | 2026-12-02T12:31:06Z | implementer | ЗД-019: схема v3 (name_key + миграция v2-v3, дедупликация имён); 180/181 (fail - ЗД-023); commit 7d21602; ИК-030 | `src/data/`, `tests/data/`, `tests/device/` |
+| 2026-12-02T12:34:53Z | implementer | ЗД-020: типы (AppInfo/OpenResult/CategoryView) + валидация (normalizeCategoryName, уникальность); 185/186 (fail - ЗД-023); commit c6223ee; ИК-031 | `src/domain/`, `tests/domain/` |
