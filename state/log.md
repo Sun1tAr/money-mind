@@ -373,3 +373,4 @@
 | 2026-12-02T20:26:47Z | solution-ui | ДФ-003: UI-спецификация ревизована (CHOOSE = лист из справочника банков; состояния/тексты; ADR-008) | `docs/ui/ИН-006/UI-спецификация.md` |
 | 2026-12-02T20:27:14Z | requirements | ДФ-003: ТР-018/021/022, КП-019/022/023, СЦ-009 приведены к ADR-008 (справочник банков) | `docs/tree.yaml` |
 | 2026-12-02T20:30:03Z | project-manager | Разведка банков (ДФ-003): Сбер ru.sberbankmobile; ВТБ ru.vtb24.mobilebanking.android; Альфа ru.alfabank.mobile.android; Т-Банк com.idamob.tinkoff.android; deep link не стандартизован | `state/packets/ИН-006-solution_architecture-rsh-bank-directory.md` |
+| 2026-12-02T20:30:29Z | solution-architecture | ДФ-003: РШ-008 обновлён под справочник банков (ADR-008; choice/rationale/alternatives, ui_refs) | `docs/tree.yaml` |
