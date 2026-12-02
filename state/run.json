@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-003",
   "flow": 3,
-  "stage": "implementation",
+  "stage": "review",
   "entry": "ИН",
   "input": "state/input/ИН-003.md",
   "branch": "feature/in-003-kosmetika-branding-nav",
@@ -115,7 +115,14 @@
       "write_files": ["android/app/src/main/res/**", "tests/device/launcher-icon.test.ts"],
       "parallel_group": "pg-shell",
       "packet": "state/packets/ИН-003-implementation-ЗД-011.md"
-    }
+    },
+    "ЗД-012": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "6ed2fd3", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-012.md" },
+    "ЗД-013": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "fc6b7b6", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-013.md" },
+    "ЗД-014": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "1d4da24", "parallel_group": "pg-nav", "packet": "state/packets/ИН-003-implementation-ЗД-014.md" },
+    "ЗД-015": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "9c1ae3b", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-015.md" },
+    "ЗД-016": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "2959b00", "parallel_group": "pg-verify", "packet": "state/packets/ИН-003-implementation-ЗД-016.md" },
+    "ЗД-017": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "72b9c6d", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-017.md" },
+    "ЗД-018": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "f64f26d", "parallel_group": "pg-home-header", "packet": "state/packets/ИН-003-implementation-ЗД-018.md" }
   },
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-003.yaml" },
   "release": null,
