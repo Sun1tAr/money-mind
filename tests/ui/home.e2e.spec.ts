@@ -548,6 +548,150 @@ test('«О приложении»: на устройстве показываю�
   expect(pageErrors).toEqual([]);
 });
 
+// --- ИН-006 (ДФ-002/003/004): самопроверка нативного моста в «О приложении» --------------------
+
+/** Запись вызова «сырого» плагина `ExternalNavigation`. */
+interface RawCall { method: string; url?: string }
+
+/** Окно с «сырым» плагином, вставленным в `Capacitor.Plugins` до загрузки бандла. */
+interface RawPluginHarnessWindow {
+  __MM_EXT_CALLS__: RawCall[];
+  Capacitor?: { Plugins?: Record<string, unknown>; PluginHeaders?: Array<{ name: string }> };
+}
+
+interface RawPluginConfig {
+  /** Ответ `openUrl` (по умолчанию `{ ok: true }`). */
+  openUrlResult?: unknown;
+  /** Ответ `listInstalledApps` (по умолчанию `{ apps: [] }`). */
+  appsResult?: unknown;
+  /** Ответ `listBanks` (по умолчанию `{ banks: [] }`). */
+  banksResult?: unknown;
+  /** Метод, который должен отклониться (проверка показа ошибки). */
+  fail?: 'openUrl' | 'listInstalledApps' | 'listBanks';
+  failMessage?: string;
+}
+
+/**
+ * Вставляет поддельный «сырой» плагин `ExternalNavigation` в `window.Capacitor.Plugins` до
+ * загрузки бандла (точка `Capacitor.Plugins.*`, а не сервисный порт приложения) и фиксирует
+ * вызовы в `window.__MM_EXT_CALLS__`. Проверяет самопроверку так, как её видит нативный мост.
+ */
+async function installRawPlugin(page: Page, config: RawPluginConfig = {}): Promise<void> {
+  await page.addInitScript((cfg: RawPluginConfig) => {
+    const w = window as unknown as RawPluginHarnessWindow;
+    w.__MM_EXT_CALLS__ = [];
+    const cap = w.Capacitor || (w.Capacitor = {});
+    const plugins = cap.Plugins || (cap.Plugins = {});
+    const record = (method: string, url?: string) => {
+      w.__MM_EXT_CALLS__.push(url === undefined ? { method } : { method, url });
+    };
+    const failIf = (method: string) => {
+      if (cfg.fail === method) throw new Error(cfg.failMessage || `${method} failed`);
+    };
+    plugins.ExternalNavigation = {
+      async openUrl(options: { url?: string }) {
+        record('openUrl', options ? options.url : undefined);
+        failIf('openUrl');
+        return cfg.openUrlResult !== undefined ? cfg.openUrlResult : { ok: true };
+      },
+      async listInstalledApps() {
+        record('listInstalledApps');
+        failIf('listInstalledApps');
+        return cfg.appsResult !== undefined ? cfg.appsResult : { apps: [] };
+      },
+      async listBanks() {
+        record('listBanks');
+        failIf('listBanks');
+        return cfg.banksResult !== undefined ? cfg.banksResult : { banks: [] };
+      },
+    };
+  }, config);
+}
+
+/** Зафиксированные вызовы «сырого» плагина. */
+const rawCalls = (page: Page) =>
+  page.evaluate(() => (window as unknown as RawPluginHarnessWindow).__MM_EXT_CALLS__);
+
+test('«О приложении»: блок «Диагностика» показывает среду и понятное сообщение без моста (web)', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await page.locator('#view-home [data-about]').click();
+
+  const dialog = page.locator('dialog.mm-about[open]');
+  await expect(dialog.locator('.mm-diag__title')).toHaveText('Диагностика');
+  await expect(dialog.locator('[data-diag-platform]')).toHaveText('web');
+  await expect(dialog.locator('[data-diag-native]')).toHaveText('нет');
+  await expect(dialog.locator('[data-diag-available]')).toHaveText('нет');
+  await expect(dialog.locator('[data-diag-plugins]')).toHaveText('(нет)');
+
+  // На web плагина нет — кнопка не падает, а показывает корректное сообщение.
+  await dialog.locator('[data-diag="openUrl"]').click();
+  await expect(dialog.locator('[data-diag-output]')).toContainText('плагин ExternalNavigation недоступен');
+  expect(pageErrors).toEqual([]);
+});
+
+test('«О приложении»: кнопки диагностики вызывают плагин напрямую и показывают «сырой» ответ', async ({ page }) => {
+  await installRawPlugin(page, {
+    openUrlResult: { ok: true },
+    appsResult: { apps: [{ id: 'com.example.a', label: 'Приложение A' }, { id: 'com.example.b', label: 'B' }] },
+    banksResult: { banks: [{ id: 'sberbank', name: 'Сбер', installed: true }, { id: 'vtb', name: 'ВТБ', installed: false }] },
+  });
+  await openHome(page, { accounts: [] });
+  await page.locator('#view-home [data-about]').click();
+
+  const dialog = page.locator('dialog.mm-about[open]');
+  await expect(dialog.locator('[data-diag-available]')).toHaveText('есть');
+
+  await dialog.locator('[data-diag="openUrl"]').click();
+  await expect(dialog.locator('[data-diag-output]')).toContainText('Переход: {"ok":true}');
+
+  await dialog.locator('[data-diag="listInstalledApps"]').click();
+  await expect(dialog.locator('[data-diag-output]')).toContainText('2 шт');
+  await expect(dialog.locator('[data-diag-output]')).toContainText('com.example.a');
+
+  await dialog.locator('[data-diag="listBanks"]').click();
+  await expect(dialog.locator('[data-diag-output]')).toContainText('sberbank');
+  await expect(dialog.locator('[data-diag-output]')).toContainText('"installed":false');
+
+  // Вызовы идут по одному на кнопку, `openUrl` — с тестовым URL (без реквизитов счёта).
+  expect(await rawCalls(page)).toEqual([
+    { method: 'openUrl', url: 'https://example.com' },
+    { method: 'listInstalledApps' },
+    { method: 'listBanks' },
+  ]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('«О приложении»: ошибка плагина показывается текстом, приложение не падает', async ({ page }) => {
+  await installRawPlugin(page, { fail: 'listBanks', failMessage: 'банки недоступны' });
+  await openHome(page, { accounts: [] });
+  await page.locator('#view-home [data-about]').click();
+
+  const dialog = page.locator('dialog.mm-about[open]');
+  await dialog.locator('[data-diag="listBanks"]').click();
+  await expect(dialog.locator('[data-diag-output]')).toContainText('Банки: ошибка — банки недоступны');
+
+  // Диалог и экран остаются рабочими.
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#view-home')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('«О приложении»: имена PluginHeaders показываются из Capacitor', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  // На устройстве `PluginHeaders` заполняет нативный слой; в web их нет. Подставляем их после
+  // загрузки (до открытия диалога), чтобы не переключать ветку `addListener` у `@capacitor/app`.
+  await page.evaluate(() => {
+    const cap = (window as unknown as RawPluginHarnessWindow).Capacitor;
+    if (cap) cap.PluginHeaders = [{ name: 'ExternalNavigation' }, { name: 'App' }];
+  });
+  await page.locator('#view-home [data-about]').click();
+
+  const dialog = page.locator('dialog.mm-about[open]');
+  await expect(dialog.locator('[data-diag-plugins]')).toHaveText('ExternalNavigation, App');
+  await expect(dialog.locator('[data-about-bridge]')).toHaveText('Нативный мост: есть');
+  expect(pageErrors).toEqual([]);
+});
+
 // --- Чип категории на карточке (НК-003, РШ-002) -------------------------------
 
 test('чип категории: у счёта с категорией показано её название, у счёта без категории — нет', async ({ page }) => {
