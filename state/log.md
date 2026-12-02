@@ -237,3 +237,5 @@
 | 2026-12-02T06:40:00Z | project-manager | G3 machine-verdict: `pass` (commit f4a5985); поток 1 → `requirements` | `state/gates/ИН-004/G3-f4a5985.json` |
 | 2026-12-02T06:45:00Z | requirements | `requirements`: дерево ИН-004 — БЦ 5, СЦ 5, ТР 14, КП 15; R1 отражён (ТР-002/КП-002); Handoff принят | `docs/tree.yaml` |
 | 2026-12-02T06:50:00Z | project-manager | Views перегенерированы (`--check`=0, 44 узла); поток 2 → `solution_ui` | `docs/views/ИН-004/` |
+| 2026-12-02T06:55:00Z | solution-ui | `solution_ui`: UI-спецификация + прототип (7 экранов, 29 состояний), РШ-001…006 `kind: ui`; Handoff принят; прототип HTTP 200 в compose | `docs/ui/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T06:55:00Z | project-manager | Views перегенерированы (`--check`=0, 50 узлов); H4a поставлен заказчику. Замечание контекста: чтение шага ~1950 строк (номинал 1500), 1 проход, внешних чтений нет | `docs/views/ИН-004/` |

@@ -1,0 +1,349 @@
+/* =========================================================================
+   B⁴e Старт — Design Tokens v1.0
+   Слои: 1) примитивы (палитры, шкалы)  2) семантика (тема light/dark)
+   Тема: <html data-theme="dark|light">; без атрибута — по prefers-color-scheme.
+   ========================================================================= */
+
+/* Брейкпоинты (custom media — для PostCSS; в CSS используйте значения):
+   @custom-media --bp-mobile  (max-width: 767px);    4 col, gutter 16, side 24
+   @custom-media --bp-tablet  (min-width: 768px);    8 col, gutter 16, side 48
+   @custom-media --bp-desktop (min-width: 1024px);  12 col, gutter 24, side 64
+   @custom-media --bp-wide    (min-width: 1440px);  12 col, gutter 24, max 1280
+*/
+
+:root {
+  /* ---------- Brand anchors ---------- */
+  --brand-navy: #0B1220;
+  --brand-graphite: #273649;
+  --brand-blue: #2877D5;
+  --brand-sky: #67AEFC;
+  --brand-mist: #E9EEF6;
+  --brand-orange: #FF8A00;
+  --brand-orange-light: #FFB347;
+  --brand-white: #FFFFFF;
+
+  /* ---------- Navy / neutral scale (navy-tinted greys) ---------- */
+  --navy-50: #F4F7FB;
+  --navy-100: #E9EEF6;  /* Mist */
+  --navy-200: #D9E1EC;
+  --navy-300: #B4C0D1;
+  --navy-400: #8C9AB0;
+  --navy-500: #56677F;
+  --navy-600: #3A4A60;
+  --navy-700: #273649;  /* Graphite */
+  --navy-800: #172133;
+  --navy-900: #0B1220;  /* Deep Navy */
+
+  /* ---------- Blue scale ---------- */
+  --blue-50: #EEF5FE;
+  --blue-100: #DBE9FB;
+  --blue-200: #B8D3F6;
+  --blue-300: #67AEFC;  /* Light Blue */
+  --blue-400: #4B93EA;
+  --blue-500: #3A85E0;
+  --blue-600: #2877D5;  /* Start Blue (anchor) */
+  --blue-700: #1F62B3;
+  --blue-800: #184E91;
+  --blue-900: #113A6E;
+
+  /* ---------- Orange scale ---------- */
+  --orange-50: #FFF5E6;
+  --orange-100: #FFE8C7;
+  --orange-200: #FFD59A;
+  --orange-300: #FFB347;  /* Light Orange */
+  --orange-400: #FFA01F;
+  --orange-500: #FF8A00;  /* Start Orange */
+  --orange-600: #E07600;
+  --orange-700: #A35600;
+  --orange-800: #7A4000;
+  --orange-900: #522B00;
+
+  /* ---------- Semantic primitives ---------- */
+  --green-50: #E8F6EF;  --green-500: #22A06B;  --green-700: #16774E;  --green-300: #4CC38A;
+  --amber-50: #FEF4E2;  --amber-500: #F5A623;  --amber-700: #8F5A00;  --amber-300: #F7C066;
+  --red-50: #FDECEC;    --red-500: #E5484D;    --red-600: #C93A3F;    --red-700: #C4302F; --red-300: #FF7A7E;
+  --info-50: #EBF3FC;   --info-500: #4F8FD9;   --info-700: #2C69B0;   --info-300: #8DB8EC;
+
+  /* ---------- Gradients ---------- */
+  --gradient-dark: linear-gradient(90deg, #273649 0%, #0B1220 100%);
+  --gradient-light: linear-gradient(90deg, #E9EEF6 0%, #e1e4e8 100%);
+  --gradient-hero: linear-gradient(120deg, #273649 0%, #0B1220 62%);
+  --gradient-blue: linear-gradient(90deg, #2877D5 0%, #67AEFC 100%);
+  --gradient-blue-hero: linear-gradient(120deg, #2877D5 0%, #4B93EA 55%, #67AEFC 100%);
+  --gradient-orange: linear-gradient(90deg, #FF8A00 0%, #FFB347 100%);
+  --gradient-orange-hover: linear-gradient(90deg, #E07600 0%, #FFA01F 100%);
+
+  /* ---------- Typography ---------- */
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-extrabold: 800;
+
+  /* size / line-height */
+  --fs-h1: 56px;      --lh-h1: 64px;       /* hero desktop, 700 */
+  --fs-display: 40px; --lh-display: 46px;  /* 700 */
+  --fs-h2: 32px;      --lh-h2: 40px;       /* 700 */
+  --fs-title: 24px;   --lh-title: 32px;    /* 600 */
+  --fs-h3: 20px;      --lh-h3: 28px;       /* 600 */
+  --fs-body-lg: 18px; --lh-body-lg: 28px;
+  --fs-body: 16px;    --lh-body: 24px;
+  --fs-ui: 15px;      --lh-ui: 20px;       /* кнопки, меню */
+  --fs-small: 13px;   --lh-small: 20px;
+  --fs-overline: 12px; --lh-overline: 17px; --ls-overline: 0.08em;
+  --ls-tight: -0.02em; --ls-snug: -0.01em;
+
+  /* ---------- Spacing (base 4) ---------- */
+  --space-0: 0;
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-5: 20px;  --space-6: 24px;  --space-8: 32px;  --space-10: 40px;
+  --space-12: 48px; --space-14: 56px; --space-16: 64px; --space-20: 80px;
+  --space-24: 96px; --space-32: 128px;
+
+  /* ---------- Radii ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;     /* теги, мелкие элементы */
+  --radius-md: 8px;     /* контролы */
+  --radius-lg: 12px;    /* карточки */
+  --radius-xl: 16px;    /* панели, модалки */
+  --radius-full: 999px;
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-hover: 150ms;   /* hover / focus */
+  --dur-control: 180ms; /* кнопки, переключатели */
+  --dur-surface: 220ms; /* карточки, меню */
+  --dur-modal: 250ms;   /* модалки, drawer */
+
+  /* ---------- Layout ---------- */
+  --container-max: 1280px;
+  --sidebar-w: 256px;
+  --navbar-h: 72px;
+  --topbar-h: 64px;
+  --control-h-s: 32px; --control-h-m: 40px; --control-h-l: 48px; --input-h: 44px;
+  --grid-cols: 4; --grid-gutter: 16px; --page-pad: 24px;
+
+  /* ---------- Z-index ---------- */
+  --z-base: 0; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200;
+  --z-overlay: 300; --z-drawer: 400; --z-modal: 500; --z-toast: 600; --z-tooltip: 700;
+}
+
+@media (min-width: 768px)  { :root { --grid-cols: 8;  --grid-gutter: 16px; --page-pad: 48px; } }
+@media (min-width: 1024px) { :root { --grid-cols: 12; --grid-gutter: 24px; --page-pad: 64px; } }
+@media (max-width: 767px)  {
+  :root {
+    --fs-h1: 36px; --lh-h1: 44px;
+    --fs-display: 32px; --lh-display: 40px;
+    --fs-h2: 26px; --lh-h2: 34px;
+    --fs-title: 22px; --lh-title: 30px;
+  }
+}
+
+/* =========================================================================
+   Semantic tokens — LIGHT (default)
+   ========================================================================= */
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --bg-subtle: var(--navy-50);
+  --surface: #FFFFFF;
+  --surface-2: var(--navy-50);
+  --surface-3: var(--navy-100);
+  --surface-inverse: var(--navy-900);
+  --surface-brand: var(--gradient-dark);
+
+  --text: var(--navy-900);
+  --text-secondary: var(--navy-600);
+  --text-muted: var(--navy-500);
+  --text-inverse: #FFFFFF;
+  --text-on-accent: var(--navy-900);
+
+  --border: var(--navy-200);
+  --border-strong: var(--navy-300);
+  --divider: var(--navy-100);
+
+  /* Интерактив (выбор, фокус, ссылки, вторичные действия) — синий */
+  --interactive: var(--blue-600);
+  --interactive-hover: var(--blue-700);
+  --interactive-active: var(--blue-800);
+  --interactive-soft: var(--blue-50);
+  --interactive-soft-hover: var(--blue-100);
+  --interactive-soft-text: var(--blue-700);
+  --interactive-text: var(--blue-700);   /* текст на светлом: AA (6:1); заливки — #2877D5 */
+  --interactive-strong: var(--blue-700); /* заливка под белый текст */
+  --text-on-interactive: #FFFFFF;
+  --link: var(--blue-700);
+  --link-hover: var(--blue-900);
+
+  /* CTA (главное действие) — оранжевый градиент, текст Deep Navy */
+  --cta: var(--orange-500);
+  --cta-bg: var(--gradient-orange);
+  --cta-bg-hover: var(--gradient-orange-hover);
+  --cta-active: var(--orange-600);
+  --text-on-cta: var(--navy-900);
+
+  --accent: var(--orange-500);
+  --accent-hover: var(--orange-600);
+  --accent-soft: var(--orange-50);
+  --accent-text: var(--orange-700);
+
+  --success: var(--green-500); --success-soft: var(--green-50); --success-text: var(--green-700);
+  --warning: var(--amber-500); --warning-soft: var(--amber-50); --warning-text: var(--amber-700);
+  --error: var(--red-500);     --error-soft: var(--red-50);     --error-text: var(--red-700);
+  --danger: var(--red-600);    --danger-hover: var(--red-700);
+  --info: var(--info-500);     --info-soft: var(--info-50);     --info-text: var(--info-700);
+
+  --focus: var(--blue-500);
+  --focus-tint: rgba(40, 119, 213, 0.30);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
+  --overlay: rgba(11, 18, 32, 0.56);
+  --skeleton: var(--navy-100);
+  --skeleton-shine: rgba(255, 255, 255, 0.7);
+
+  --sidebar-bg: var(--navy-900);
+  --sidebar-text: #CBD4E1;
+  --sidebar-active: rgba(103, 174, 252, 0.16);
+
+  --chart-1: var(--blue-600);
+  --chart-2: var(--blue-300);
+  --chart-3: var(--orange-500);
+  --chart-4: var(--navy-400);
+  --chart-grid: var(--navy-100);
+
+  --shadow-0: none;
+  --shadow-1: 0 2px 8px rgba(11, 18, 32, 0.06);
+  --shadow-2: 0 8px 24px rgba(11, 18, 32, 0.10);
+  --shadow-3: 0 16px 40px rgba(11, 18, 32, 0.16);
+
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+
+  --show-light: inline-block;
+  --show-dark: none;
+}
+
+/* =========================================================================
+   Semantic tokens — DARK
+   (блок продублирован: системная тема + явный атрибут)
+   ========================================================================= */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: var(--navy-900);
+    --bg-subtle: #0F1726;
+    --surface: #1C2839;
+    --surface-2: var(--navy-700);
+    --surface-3: #33455C;
+    --surface-inverse: var(--navy-50);
+    --surface-brand: var(--gradient-dark);
+    --text: var(--navy-50);
+    --text-secondary: var(--navy-200);
+    --text-muted: #A3B0C2;
+    --text-inverse: var(--navy-900);
+    --text-on-accent: var(--navy-900);
+    --border: #2E3E54;
+    --border-strong: #45576F;
+    --divider: #243246;
+    --interactive: var(--blue-300);
+    --interactive-hover: #8CC1FD;
+    --interactive-active: #4B93EA;
+    --interactive-soft: rgba(103, 174, 252, 0.14);
+    --interactive-soft-hover: rgba(103, 174, 252, 0.22);
+    --interactive-soft-text: #8CC1FD;
+    --interactive-text: var(--blue-300);
+    --interactive-strong: var(--blue-300);
+    --text-on-interactive: var(--navy-900);
+    --link: var(--blue-300);
+    --link-hover: #A6CFFE;
+    --accent: var(--orange-500);
+    --accent-hover: var(--orange-400);
+    --accent-soft: rgba(255, 138, 0, 0.14);
+    --accent-text: var(--orange-300);
+    --success: var(--green-500); --success-soft: rgba(34, 160, 107, 0.16); --success-text: var(--green-300);
+    --warning: var(--amber-500); --warning-soft: rgba(245, 166, 35, 0.16); --warning-text: var(--amber-300);
+    --error: var(--red-500);     --error-soft: rgba(229, 72, 77, 0.16);    --error-text: var(--red-300);
+    --danger: var(--red-500);    --danger-hover: var(--red-300);
+    --info: var(--info-500);     --info-soft: rgba(79, 143, 217, 0.16);    --info-text: var(--info-300);
+    --focus: var(--blue-300);
+    --focus-tint: rgba(103, 174, 252, 0.30);
+    --overlay: rgba(4, 8, 15, 0.72);
+    --skeleton: var(--navy-700);
+    --skeleton-shine: rgba(255, 255, 255, 0.06);
+    --sidebar-bg: #0F1726;
+    --sidebar-text: #CBD4E1;
+    --sidebar-active: rgba(103, 174, 252, 0.16);
+    --chart-1: var(--blue-300);
+    --chart-2: var(--blue-500);
+    --chart-3: var(--orange-500);
+    --chart-4: var(--navy-400);
+    --chart-grid: #243246;
+    --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.24);
+    --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.44);
+    --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    --icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+    --show-light: none;
+    --show-dark: inline-block;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--navy-900);
+  --bg-subtle: #0F1726;
+  --surface: #1C2839;
+  --surface-2: var(--navy-700);
+  --surface-3: #33455C;
+  --surface-inverse: var(--navy-50);
+  --surface-brand: var(--gradient-dark);
+  --text: var(--navy-50);
+  --text-secondary: var(--navy-200);
+  --text-muted: #A3B0C2;
+  --text-inverse: var(--navy-900);
+  --text-on-accent: var(--navy-900);
+  --border: #2E3E54;
+  --border-strong: #45576F;
+  --divider: #243246;
+  --interactive: var(--blue-300);
+  --interactive-hover: #8CC1FD;
+  --interactive-active: #4B93EA;
+  --interactive-soft: rgba(103, 174, 252, 0.14);
+  --interactive-soft-hover: rgba(103, 174, 252, 0.22);
+  --interactive-soft-text: #8CC1FD;
+  --interactive-text: var(--blue-300);
+  --interactive-strong: var(--blue-300);
+  --text-on-interactive: var(--navy-900);
+  --link: var(--blue-300);
+  --link-hover: #A6CFFE;
+  --accent: var(--orange-500);
+  --accent-hover: var(--orange-400);
+  --accent-soft: rgba(255, 138, 0, 0.14);
+  --accent-text: var(--orange-300);
+  --success: var(--green-500); --success-soft: rgba(34, 160, 107, 0.16); --success-text: var(--green-300);
+  --warning: var(--amber-500); --warning-soft: rgba(245, 166, 35, 0.16); --warning-text: var(--amber-300);
+  --error: var(--red-500);     --error-soft: rgba(229, 72, 77, 0.16);    --error-text: var(--red-300);
+  --danger: var(--red-500);    --danger-hover: var(--red-300);
+  --info: var(--info-500);     --info-soft: rgba(79, 143, 217, 0.16);    --info-text: var(--info-300);
+  --focus: var(--blue-300);
+  --focus-tint: rgba(103, 174, 252, 0.30);
+  --overlay: rgba(4, 8, 15, 0.72);
+  --skeleton: var(--navy-700);
+  --skeleton-shine: rgba(255, 255, 255, 0.06);
+  --sidebar-bg: #0F1726;
+  --sidebar-text: #CBD4E1;
+  --sidebar-active: rgba(103, 174, 252, 0.16);
+  --chart-1: var(--blue-300);
+  --chart-2: var(--blue-500);
+  --chart-3: var(--orange-500);
+  --chart-4: var(--navy-400);
+  --chart-grid: #243246;
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.44);
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+  --show-light: none;
+  --show-dark: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-hover: 0ms; --dur-control: 0ms; --dur-surface: 0ms; --dur-modal: 0ms; }
+}
