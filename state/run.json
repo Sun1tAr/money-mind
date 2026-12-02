@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-006",
   "flow": 2,
-  "stage": "solution_ui",
+  "stage": "solution_architecture",
   "entry": "planned",
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
@@ -14,7 +14,7 @@
     "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "evidence": ["docs/initiatives/ИН-006/ТЗ.md"], "loops": 1, "at": "2026-12-02T11:34:35Z" },
     "G2": { "status": "passed", "verdict": "state/gates/ИН-006/G2-0c3c258.json", "evidence": ["customer/approvals/ИН-006-H2.md"], "loops": 0, "at": "2026-12-02T11:38:42Z" },
     "G3": { "status": "passed", "verdict": "state/gates/ИН-006/G3-573b2fd.json", "evidence": ["docs/initiatives/ИН-006/readers.md", "customer/approvals/ИН-006-H3.md"], "loops": 0, "at": "2026-12-02T11:42:06Z" },
-    "G4a": { "status": "not_run", "verdict": null, "evidence": [], "loops": 1, "at": null }
+    "G4a": { "status": "passed", "verdict": "state/gates/ИН-006/G4a-5bbd28e.json", "evidence": ["docs/ui/ИН-006/UI-спецификация.md", "docs/ui/ИН-006/prototype/", "customer/approvals/ИН-006-H4a-r3.md"], "loops": 3, "at": "2026-12-02T11:59:56Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -31,5 +31,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T11:59:35Z"
+  "updated_at": "2026-12-02T12:00:04Z"
 }

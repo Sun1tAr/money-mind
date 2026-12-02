@@ -325,3 +325,4 @@
 | 2026-12-02T11:55:41Z | solution-ui | ИН-006 (H4a rev 2): высота селекта «Категория» = --control-h-s (32px), как у кнопок; прототип обновлён | `docs/ui/ИН-006/prototype/app.css` |
 | 2026-12-02T11:58:54Z | project-manager | H4a rejected (ИН-006, rev 2): убрать подсказку «Список приложений предоставляет система устройства»; разрешено зафиксировать H4a после правки | `customer/approvals/ИН-006-H4a-r2.md` |
 | 2026-12-02T11:59:51Z | project-manager | H4a approved (ИН-006, rev 3): прототип принят; подсказка удалена; запись customer/approvals/ИН-006-H4a-r3.md | `customer/approvals/ИН-006-H4a-r3.md` |
+| 2026-12-02T12:00:15Z | project-manager | G4a pass (commit 5bbd28e); ИН-006: этап solution_architecture | `state/gates/ИН-006/G4a-5bbd28e.json` |
