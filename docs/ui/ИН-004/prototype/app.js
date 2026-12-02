@@ -457,7 +457,7 @@
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         var card = btn.closest('.mm-card');
-        var map = { link: 'ссылка', app: 'приложение на устройстве', bank: 'данные карты или телефона' };
+        var map = { link: 'ссылка', app: 'приложение на устройстве', bank: 'банк' };
         var mode = map[card.dataset.pay] || 'не задан';
         window.b4Toast && window.b4Toast('info', 'Способ оплаты',
           'Сохранён режим: ' + mode + '. Открываю форму счёта.');

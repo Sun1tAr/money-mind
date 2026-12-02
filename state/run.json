@@ -8,8 +8,8 @@
   "input": "state/input/ИН-004.md",
   "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
   "base": "feature/in-003-kosmetika-branding-nav@6a4331c",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": "H4a",
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-004/G1-c79156d.json", "evidence": ["docs/initiatives/ИН-004/ТЗ.md", "docs/tree.yaml#ИН-004"], "loops": 0, "at": "2026-12-02T06:20:00Z" },
     "G2": { "status": "passed", "verdict": "state/gates/ИН-004/G2-d396496.json", "evidence": ["customer/approvals/ИН-004-H2-r2.md"], "loops": 0, "at": "2026-12-02T06:25:00Z" },
@@ -30,5 +30,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "2026-12-02T07:20:00Z"
+  "updated_at": "2026-12-02T07:30:00Z"
 }

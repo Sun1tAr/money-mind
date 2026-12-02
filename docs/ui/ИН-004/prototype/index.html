@@ -262,12 +262,14 @@
                 </button>
                 <span class="mm-card__side">
                   <span class="mm-amount">− 45 000 ₽</span>
-                  <button class="b4-btn b4-btn--ghost b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Аренда офиса»: ссылка. Перейти к способу оплаты">
-                    <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
-                  </button>
-                  <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Аренда офиса»">
-                    <svg class="b4-icon"><use href="#i-check"/></svg>
-                  </button>
+                  <span class="mm-card__actions">
+                    <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Аренда офиса»: ссылка. Перейти к способу оплаты">
+                      <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
+                    </button>
+                    <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Аренда офиса»">
+                      <svg class="b4-icon"><use href="#i-check"/></svg>
+                    </button>
+                  </span>
                   <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
                 </span>
               </article>
@@ -285,12 +287,14 @@
                 </button>
                 <span class="mm-card__side">
                   <span class="mm-amount">− 1 200 ₽</span>
-                  <button class="b4-btn b4-btn--ghost b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Интернет и связь»: данные карты или телефона. Перейти к способу оплаты">
-                    <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
-                  </button>
-                  <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Интернет и связь»">
-                    <svg class="b4-icon"><use href="#i-check"/></svg>
-                  </button>
+                  <span class="mm-card__actions">
+                    <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Интернет и связь»: банк. Перейти к способу оплаты">
+                      <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
+                    </button>
+                    <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Интернет и связь»">
+                      <svg class="b4-icon"><use href="#i-check"/></svg>
+                    </button>
+                  </span>
                   <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
                 </span>
               </article>
@@ -405,7 +409,7 @@
                 <div class="b4-segmented mm-pay-seg" role="radiogroup" aria-label="Способ оплаты">
                   <label><input type="radio" name="pay" value="link" checked><span><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span></label>
                   <label><input type="radio" name="pay" value="app"><span><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение</span></label>
-                  <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Карта/телефон</span></label>
+                  <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Банк</span></label>
                 </div>
                 <div data-pay-input="link">
                   <input class="b4-input" name="pay_link" type="url" placeholder="https://…" data-pay-control>
@@ -509,7 +513,7 @@
                 <div class="b4-segmented mm-pay-seg" role="radiogroup" aria-label="Способ оплаты">
                   <label><input type="radio" name="pay" value="link" checked><span><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span></label>
                   <label><input type="radio" name="pay" value="app"><span><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение</span></label>
-                  <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Карта/телефон</span></label>
+                  <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Банк</span></label>
                 </div>
                 <div data-pay-input="link">
                   <input class="b4-input" name="pay_link" type="url" value="https://example.ru/pay/arenda" data-pay-control>
