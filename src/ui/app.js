@@ -26,7 +26,7 @@
  * `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`), точка подмены хранилища —
  * `window.__MM_SEED__`/`__MM_REPOSITORIES__`.
  */
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { LocalMonthViewService } from '../services/month-view-service.ts';
 import { LocalConfirmationService } from '../services/confirmation-service.ts';
@@ -369,11 +369,38 @@ function createLazyNavigation(load) {
   };
 }
 
+/**
+ * Загрузчик моста `ExternalNavigation` для композиции (F-02): плагин регистрируется
+ * и оборачивается в **обычный объект** с методами.
+ *
+ * Почему не вернуть прокси `registerPlugin` напрямую: прокси Capacitor ведёт себя как
+ * «thenable» — любое свойство (включая `then`) отдаёт обёртку метода плагина. Когда
+ * async-функция (`importBridge`/`createExternalNavigation`) возвращает такой прокси,
+ * её промис «усыновляет» его и вызывает `proxy.then(resolve, reject)`; обёртка `then`
+ * как метод плагина никогда не вызывает колбэки, и промис зависает навсегда. В итоге
+ * `createLazyNavigation` никогда не резолвится, `PaymentOpener.open` не завершается —
+ * нажатие стрелки на карточке не даёт ни перехода, ни тоста (ДФ-002/003). Обёртка
+ * методами (без `then`) разрывает ассимиляцию.
+ *
+ * @returns {Promise<import('../native/external-navigation.ts').ExternalNavigationBridge>}
+ */
+async function loadNavigationBridge() {
+  const plugin = registerPlugin('ExternalNavigation');
+  return {
+    openUrl: (options) => plugin.openUrl(options),
+    launchApp: (options) => plugin.launchApp(options),
+    listBanks: () => plugin.listBanks(),
+    openBank: (options) => plugin.openBank(options),
+    listInstalledApps: () => plugin.listInstalledApps(),
+  };
+}
+
 /** Выбирает порт навигации: инъекция (тесты/предпросмотр) или нативный мост. */
 function selectNavigation() {
   const injected = typeof window !== 'undefined' ? window.__MM_NAVIGATION__ : null;
   if (injected) return injected;
-  return createLazyNavigation(createExternalNavigation);
+  // Мост поднимается поверх обычного объекта-адаптера (не thenable): см. loadNavigationBridge.
+  return createLazyNavigation(() => createExternalNavigation(loadNavigationBridge));
 }
 
 /* =========================================================================
