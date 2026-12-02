@@ -331,3 +331,5 @@
 | 2026-12-02T12:07:43Z | project-manager | H4b поставлен: нужна подпись Security Champion (risk high) | `docs/arch/ИН-006/H4b.md` |
 | 2026-12-02T12:12:28Z | project-manager | H4b approved (ИН-006): Delivery Lead (агент) + Security Champion (risk high); запись customer/approvals/ИН-006-H4b.md | `customer/approvals/ИН-006-H4b.md` |
 | 2026-12-02T12:12:50Z | project-manager | G4b pass (commit 14a574c); ИН-006: этап flow 3 (cicd ‖ decomposition) | `state/gates/ИН-006/G4b-14a574c.json` |
+| 2026-12-02T12:20:53Z | cicd | ИН-006: e2e в CI (job quality), TM-N8, версия 0.5.0 (package.json/APK/тег v0.5.x); deploy.md обновлён | `.github/workflows/ci.yml`, `package.json` |
+| 2026-12-02T12:20:53Z | decomposition | ИН-006: 12 ЗД (ЗД-019..030), DAG ацикличен, КП 13/13; условия H4b заложены | `docs/tree.yaml` |

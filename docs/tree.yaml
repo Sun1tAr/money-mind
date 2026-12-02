@@ -669,3 +669,229 @@ nodes:
   ui_refs:
   - screen:home
   - control:toast
+- id: ЗД-019
+  type: ЗД
+  parent: РШ-009
+  title: 'Модель данных v3: уникальность имени категории (кириллица) и миграция v2→v3'
+  input_contract: 'Схема v2 (CATEGORY без уникальности имени, schema_version=2); модель data-model ИН-006 §2–§4, §6; COLLATE NOCASE не сворачивает регистр вне ASCII (F-01)'
+  output_contract: 'schema_version=3; рабочий механизм уникальности имени без учёта регистра, работающий для кириллицы: нормализованный ключ CATEGORY.name_key (вычисляется приложением: trim + Unicode-lowercase) и UNIQUE-индекс ux_category_key по name_key (F-01); миграция v2→v3 аддитивная, идемпотентная, в одной транзакции: дедупликация существующих имён-дубликатов без учёта регистра (числовой суффикс), backfill name_key, создание ux_category_key, schema_version=3; сбой оставляет schema_version=2 без частичных изменений (F-07)'
+  security: 'Атомарность миграции: сбой оставляет schema_version=2 без частичных изменений; дедупликация меняет имя, данные не теряются (F-07)'
+  test_refs:
+  - КП-024
+  write_files:
+  - src/data/schema.ts
+  - src/data/migrations.ts
+  - tests/data/migration-v3.test.ts
+  parallel_group: pg-1
+  depends_on: []
+- id: ЗД-020
+  type: ЗД
+  parent: РШ-001
+  title: 'Доменные типы и валидация ИН-006 (AppInfo, OpenResult, CategoryView, нормализация имени)'
+  input_contract: 'src/domain/types.ts и validation.ts ИН-004; контракты ИН-006 contracts.md §2, §4'
+  output_contract: 'Типы AppInfo {id, label, icon?}, OpenResult (ok, not-configured, no-handler, denied), CategoryView (Category + accountCount); Account.paymentValue режима app — идентификатор приложения (имя пакета, непрозрачная строка) или null (F-08); функция нормализации имени категории (trim + Unicode-lowercase) для уникальности по кириллице (F-01); Validation: имя категории непустое ≤ 40 и уникальное по нормализованному ключу, paymentValue при app — пусто или идентификатор, при bank — непустой, при link — абсолютный http(s) (наследуется)'
+  test_refs:
+  - КП-021
+  - КП-024
+  write_files:
+  - src/domain/types.ts
+  - src/domain/validation.ts
+  - tests/domain/validation.test.ts
+  parallel_group: pg-1
+  depends_on: []
+- id: ЗД-021
+  type: ЗД
+  parent: РШ-001
+  title: 'Нативный мост ExternalNavigationPlugin и package visibility; мок-обёртка'
+  input_contract: 'Android-оболочка Capacitor (MainActivity, AndroidManifest.xml); контракты contracts.md §1, §5; runtime.md §5'
+  output_contract: 'Плагин ExternalNavigationPlugin: openUrl(url), launchApp(appId — явный intent по имени пакета), listInstalledApps() через PackageManager, openBank(value — неявный intent + системный chooser); узкий блок <queries> в манифесте без QUERY_ALL_PACKAGES (F-04); TS-обёртка src/native/external-navigation.ts с интерфейсом, подменяемым моком в тестах (F-02); идентификатор приложения — имя пакета (F-08); реквизиты не логируются'
+  security: 'F-04/TM-N2/N3/N8: allowBackup=false сохраняется, <queries> узкий без QUERY_ALL_PACKAGES, реквизиты payment_value не пишутся в логи'
+  test_refs:
+  - КП-017
+  - КП-018
+  - КП-019
+  - КП-020
+  - КП-022
+  - КП-023
+  write_files:
+  - android/app/src/main/java/com/b4e/moneymind/ExternalNavigationPlugin.java
+  - android/app/src/main/java/com/b4e/moneymind/MainActivity.java
+  - android/app/src/main/AndroidManifest.xml
+  - src/native/external-navigation.ts
+  - tests/device/external-navigation.test.ts
+  parallel_group: pg-1
+  depends_on: []
+- id: ЗД-022
+  type: ЗД
+  parent: РШ-001
+  title: 'PaymentOpener — диспетчер открытия способа оплаты по типу'
+  input_contract: 'ExternalNavigationPlugin (ЗД-021); типы OpenResult/AppInfo (ЗД-020); Validation; контракты contracts.md §3'
+  output_contract: 'PaymentOpener.open(method, value): link → openUrl абсолютного http(s); app → launchApp по идентификатору (явный intent); bank → openBank (неявный intent + chooser); OpenResult: ok, not-configured (способ не задан или пустое значение), no-handler; listInstalledApps(): AppInfo[] для листа PICK; действие однозначно определяется payment_method (КП-016); диспетчеризация и состояния not-configured/no-handler проверяются unit-тестами с моком моста (F-02), внешние переходы — инструктированной ручной проверкой intent-ов на устройстве; формат deep link/intent банка (action/URI) зафиксирован и покрыт тестом (F-03)'
+  security: 'Явный intent для app (снижение перехвата, S1); allow-list http(s) для link (TM-N4); реквизиты не логируются'
+  test_refs:
+  - КП-016
+  - КП-017
+  - КП-018
+  - КП-019
+  - КП-022
+  - КП-023
+  write_files:
+  - src/services/payment-opener.ts
+  - tests/services/payment-opener.test.ts
+  parallel_group: pg-2
+  depends_on:
+  - ЗД-020
+  - ЗД-021
+- id: ЗД-023
+  type: ЗД
+  parent: РШ-010
+  title: 'Репозитории: rename и remove категории (единый владелец транзакции), счётчики'
+  input_contract: 'Схема v3 (ЗД-019); типы и нормализация имени (ЗД-020); CategoryRepository/AccountRepository ИН-004'
+  output_contract: 'CategoryRepository.rename(id, name) — обновление name и name_key с проверкой уникальности; remove(id) — ЕДИНСТВЕННЫЙ владелец транзакции удаления (UPDATE ACCOUNT SET category_id = NULL WHERE category_id = ?, затем DELETE FROM CATEGORY), счета сохраняются (F-06); countAccountsByCategory(id); AccountRepository.clearCategoryByCategory(categoryId) и countByCategory(categoryId); контракты удаления не дублируются между репозиториями (F-06)'
+  test_refs:
+  - КП-024
+  - КП-025
+  - КП-026
+  write_files:
+  - src/data/category-repository.ts
+  - src/data/account-repository.ts
+  - tests/data/repositories.test.ts
+  parallel_group: pg-2
+  depends_on:
+  - ЗД-019
+  - ЗД-020
+- id: ЗД-024
+  type: ЗД
+  parent: РШ-011
+  title: 'CategoryService — переименование, удаление с подтверждением, listWithCounts'
+  input_contract: 'CategoryRepository (ЗД-023); AccountRepository (ЗД-023); Validation и нормализация имени (ЗД-020); контракты contracts.md §1, §4'
+  output_contract: 'CategoryService.rename(id, name): валидация (непустое ≤ 40, уникальность без учёта регистра для кириллицы) и обновление; remove(id, confirmed): при связанных счетах удаление только при confirmed=true — правило сервиса, не только UI (ТР-025, КП-026); listWithCounts(): CategoryView[] (имя + число счетов) для S5; транзакцию удаления владеет CategoryRepository.remove (F-06)'
+  test_refs:
+  - КП-024
+  - КП-025
+  - КП-026
+  write_files:
+  - src/services/category-service.ts
+  - tests/services/category-service.test.ts
+  parallel_group: pg-3
+  depends_on:
+  - ЗД-020
+  - ЗД-023
+- id: ЗД-025
+  type: ЗД
+  parent: РШ-006
+  title: 'AccountService — payment_value режима «Приложение»'
+  input_contract: 'AccountRepository; Validation (ЗД-020); Account.paymentValue'
+  output_contract: 'AccountService.create/update сохраняют paymentValue режима app = идентификатор приложения (имя пакета) или null (не выбрано); при смене режима пара payment_method/payment_value перезаписывается; невалидный идентификатор → errors без записи; у type=in способ оплаты очищается (наследуется ИН-004)'
+  test_refs:
+  - КП-021
+  write_files:
+  - src/services/account-service.ts
+  - tests/services/account-service.test.ts
+  parallel_group: pg-3
+  depends_on:
+  - ЗД-020
+- id: ЗД-026
+  type: ЗД
+  parent: РШ-009
+  title: 'UI S5 «Категории», D4 (переименование), D5 (удаление с подтверждением)'
+  input_contract: 'CategoryService.listWithCounts/rename/remove (ЗД-024); UI-спецификация §3 S5/D4/D5, §5 (тексты)'
+  output_contract: 'Экран S5: список категорий (имя, «N счёта», кнопки «Переименовать»/«Удалить»), пустое состояние; D4 — переименование с валидацией и ошибкой поля; D5 — подтверждение удаления со счетами (счета остаются «Без категории», не удаляются) и без счетов; после удаления — тост и «Без категории» у связанных счетов'
+  ui_refs:
+  - screen:categories
+  - dialog:rename-category
+  - dialog:delete-category
+  test_refs:
+  - КП-024
+  - КП-025
+  - КП-026
+  write_files:
+  - src/ui/screens/categories.js
+  - src/ui/styles/categories.css
+  - tests/ui/categories.e2e.spec.ts
+  parallel_group: pg-4
+  depends_on:
+  - ЗД-024
+- id: ЗД-027
+  type: ЗД
+  parent: РШ-005
+  title: 'UI S2/S3 — поле «Приложение» и лист PICK (выбор приложения)'
+  input_contract: 'PaymentOpener.listInstalledApps (ЗД-022); AccountService (paymentValue app, ЗД-025); UI-спецификация §3 S2/S3/PICK, §5'
+  output_contract: 'Поле «Приложение» с кнопкой «Выбрать» (выбранное приложение или «Не выбрано»); лист PICK — список приложений (иконка + имя) из listInstalledApps, пустое состояние «Система не вернула список приложений» + «Повторить» (Q001); выбор обновляет поле и сохраняется у счёта; при переоткрытии S3 приложение предзаполнено'
+  ui_refs:
+  - screen:create
+  - screen:edit
+  - sheet:pick-app
+  test_refs:
+  - КП-020
+  - КП-021
+  write_files:
+  - src/ui/screens/account-form.js
+  - src/ui/screens/pick-sheet.js
+  - src/ui/styles/form.css
+  - tests/ui/account-form.e2e.spec.ts
+  parallel_group: pg-4
+  depends_on:
+  - ЗД-022
+  - ЗД-025
+- id: ЗД-028
+  type: ЗД
+  parent: РШ-004
+  title: 'UI S1 — кнопка-стрелка по типу, лист CHOOSE, кнопка «Категории», тост'
+  input_contract: 'PaymentOpener.open (ЗД-022); экран S5 (ЗД-026); UI-спецификация §3 S1/CHOOSE/BR/AP/BA, §5'
+  output_contract: 'S1: кнопка-стрелка вызывает PaymentOpener.open по типу счёта (link → браузер, app → приложение, bank → CHOOSE); лист CHOOSE — системный выбор приложений банка, пустое состояние «Нет приложений банков, доступных системе» + «Повторить» (Q002); способ не настроен → тост «Способ оплаты не настроен» и переход к форме; кнопка «Категории» → S5; у дохода стрелки нет'
+  ui_refs:
+  - screen:home
+  - sheet:choose-bank
+  - control:payment-jump
+  test_refs:
+  - КП-016
+  - КП-017
+  - КП-018
+  - КП-019
+  - КП-023
+  write_files:
+  - src/ui/screens/home.js
+  - src/ui/screens/choose-sheet.js
+  - src/ui/styles/home.css
+  - tests/ui/home.e2e.spec.ts
+  parallel_group: pg-5
+  depends_on:
+  - ЗД-022
+  - ЗД-026
+- id: ЗД-029
+  type: ЗД
+  parent: РШ-001
+  title: 'Интеграция UI — композиция PaymentOpener, CategoryService, моста и роутера'
+  input_contract: 'S5 (ЗД-026), S2/S3 (ЗД-027), S1/CHOOSE (ЗД-028); сервисы ЗД-022, ЗД-024, ЗД-025; нативный мост (ЗД-021)'
+  output_contract: 'app.js создаёт и связывает PaymentOpener, CategoryService и нативный мост в контексте экранов; index.html подключает стили ИН-006; роутер открывает S5/PICK/CHOOSE; регресс экранов S1–S4 и навигации сохранён'
+  ui_refs:
+  - screen:home
+  test_refs:
+  - КП-016
+  - КП-020
+  - КП-024
+  - КП-028
+  write_files:
+  - src/ui/app.js
+  - src/ui/index.html
+  - tests/ui/navigation.e2e.spec.ts
+  parallel_group: pg-6
+  depends_on:
+  - ЗД-026
+  - ЗД-027
+  - ЗД-028
+- id: ЗД-030
+  type: ЗД
+  parent: РШ-012
+  title: 'CI — шаг Playwright e2e в job quality'
+  input_contract: '.github/workflows/ci.yml (job quality); docs/ci/pipeline.yaml; runtime.md §4; tests/ui/*.e2e.spec.ts'
+  output_contract: 'В job quality добавлен шаг Playwright e2e (установка chromium с зависимостями, npm run test:e2e); результат влияет на статус пайплайна; отчёт Playwright сохраняется артефактом при падении; e2e защищает навигацию, заголовки дней и тосты (КП-004…007/010–012) (КП-027, КП-028); pipeline.yaml отражает дельту'
+  test_refs:
+  - КП-027
+  - КП-028
+  write_files:
+  - .github/workflows/ci.yml
+  - docs/ci/pipeline.yaml
+  parallel_group: pg-7
+  depends_on: []
