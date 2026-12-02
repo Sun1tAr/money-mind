@@ -893,3 +893,10 @@ nodes:
   - tests/data/migration-v2.test.ts
   - tests/data/schema-diff.test.ts
   sbom_ref: null
+- id: ИК-021
+  type: ИК
+  parent: ЗД-002
+  commit: b216f74
+  test_refs:
+  - tests/data/repositories.test.ts
+  sbom_ref: null
