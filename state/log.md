@@ -349,3 +349,4 @@
 | 2026-12-02T13:35:59Z | reviewer | G6: request_changes - DEF-01/02 (Blocker, банк/CHOOSE), DEF-03 (Major, FLAG_SECURE), DEF-04 (Minor), DEF-05 (Info); approve 9/12 ЗД | `docs/reviews/ИН-006/` |
 | 2026-12-02T13:38:06Z | project-manager | DEF-03 закрыт soft-исключением FLAG_SECURE (подписи Security Champion + PO) | `customer/decisions/ИН-006-FLAG_SECURE-exception.md` |
 | 2026-12-02T13:44:41Z | solution-architecture | G6-правка: ADR-006 (механизм банка), обновлены ADR-001/002, contracts/architecture/threat-model/runtime; chooser без предпроверки, HTML-CHOOSE удалён; F-03 закрыт | `docs/arch/ИН-006/` |
+| 2026-12-02T13:46:48Z | solution-ui | G6-правка: UI-спецификация синхронизирована (CHOOSE = системный chooser ОС, пустое состояние → тост no-handler) | `docs/ui/ИН-006/UI-спецификация.md` |
