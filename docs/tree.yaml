@@ -737,11 +737,13 @@ nodes:
 - id: ЗД-020
   type: ЗД
   parent: РШ-001
-  title: 'Доменные типы и валидация ИН-006 (AppInfo, OpenResult, CategoryView, нормализация имени)'
-  input_contract: 'src/domain/types.ts и validation.ts ИН-004; контракты ИН-006 contracts.md §2, §4'
-  output_contract: 'Типы AppInfo {id, label, icon?}, OpenResult (ok, not-configured, no-handler, denied), CategoryView (Category + accountCount); Account.paymentValue режима app — идентификатор приложения (имя пакета, непрозрачная строка) или null (F-08); функция нормализации имени категории (trim + Unicode-lowercase) для уникальности по кириллице (F-01); Validation: имя категории непустое ≤ 40 и уникальное по нормализованному ключу, paymentValue при app — пусто или идентификатор, при bank — непустой, при link — абсолютный http(s) (наследуется)'
+  title: 'Доменные типы и валидация ИН-006 (AppInfo, BankInfo/BankEntry, OpenResult с choose, CategoryView)'
+  input_contract: 'src/domain/types.ts и validation.ts ИН-004; контракты ИН-006 contracts.md §2, §4; ADR-008 (BankInfo/BankEntry)'
+  output_contract: 'Типы AppInfo {id, label, icon?}; BankInfo {id, name, installed} — элемент листа CHOOSE (id/name из справочника, installed вычисляет нативный слой; сортировка «установленные первыми»), в UI выходит; BankEntry {id, name, packageName, deepLink?, requisiteParam?, appLink?} — запись ресурса assets/bank-directory.json, в UI не выходит (ADR-008); OpenResult (ok, not-configured, no-handler, denied, choose) — при reason=choose поле options: BankInfo[]; CategoryView (Category + accountCount); Account.paymentValue режима app — идентификатор приложения (имя пакета, непрозрачная строка) или null (F-08); функция нормализации имени категории (trim + Unicode-lowercase) для уникальности по кириллице (F-01); Validation: имя категории непустое ≤ 40 и уникальное по нормализованному ключу, paymentValue при app — пусто или идентификатор, при bank — непустой, при link — абсолютный http(s) (наследуется)'
   test_refs:
+  - КП-019
   - КП-021
+  - КП-023
   - КП-024
   write_files:
   - src/domain/types.ts
@@ -752,10 +754,10 @@ nodes:
 - id: ЗД-021
   type: ЗД
   parent: РШ-001
-  title: 'Нативный мост ExternalNavigationPlugin и package visibility; мок-обёртка'
-  input_contract: 'Android-оболочка Capacitor (MainActivity, AndroidManifest.xml); контракты contracts.md §1, §5; runtime.md §5'
-  output_contract: 'Плагин ExternalNavigationPlugin: openUrl(url), launchApp(appId — явный intent по имени пакета), listInstalledApps() через PackageManager, openBank(value — неявный intent + системный chooser); узкий блок <queries> в манифесте без QUERY_ALL_PACKAGES (F-04); TS-обёртка src/native/external-navigation.ts с интерфейсом, подменяемым моком в тестах (F-02); идентификатор приложения — имя пакета (F-08); реквизиты не логируются'
-  security: 'F-04/TM-N2/N3/N8: allowBackup=false сохраняется, <queries> узкий без QUERY_ALL_PACKAGES, реквизиты payment_value не пишутся в логи'
+  title: 'Нативный мост ExternalNavigationPlugin: справочник банков (listBanks/openBank), package visibility; мок-обёртка'
+  input_contract: 'Android-оболочка Capacitor (MainActivity, AndroidManifest.xml); контракты contracts.md §1, §5; runtime.md §5; ADR-008 (справочник, явный intent по пакету); схема BankEntry (ЗД-020, ЗД-031)'
+  output_contract: 'Плагин ExternalNavigationPlugin: openUrl(url); launchApp(appId — явный intent по имени пакета); listInstalledApps() через PackageManager (лист PICK); listBanks(): загрузка/валидация ресурса assets/bank-directory.json (schemaVersion/contentVersion; устойчивость к нечитаемому/невалидному ресурсу → пустой список без падения), возврат BankInfo[] (id/name из справочника, installed — PackageManager.getPackageInfo), сортировка «установленные первыми»; openBank(bankId, value): явный intent по пакету выбранного банка — при заданном deepLink Intent(ACTION_VIEW, deepLink с реквизитом по requisiteParam).setPackage(packageName), иначе getLaunchIntentForPackage(packageName); реквизит в ClipData; ActivityNotFoundException/SecurityException → no-handler; узкий блок <queries> без QUERY_ALL_PACKAGES: <package> по каждому банку справочника (F-04); TS-обёртка src/native/external-navigation.ts с интерфейсом, подменяемым моком в тестах (F-02); идентификатор приложения — имя пакета (F-08); реквизиты не логируются'
+  security: 'F-04/TM-N2/N3/N8/TM-N13: allowBackup=false сохраняется; <queries> узкий (только <package> справочника) без QUERY_ALL_PACKAGES; явный intent по пакету, системный chooser не участвует (TM-N7); реквизиты payment_value не пишутся в логи'
   test_refs:
   - КП-017
   - КП-018
@@ -776,7 +778,7 @@ nodes:
   parent: РШ-001
   title: 'PaymentOpener — диспетчер открытия способа оплаты по типу'
   input_contract: 'ExternalNavigationPlugin (ЗД-021); типы OpenResult/AppInfo (ЗД-020); Validation; контракты contracts.md §3'
-  output_contract: 'PaymentOpener.open(method, value): link → openUrl абсолютного http(s); app → launchApp по идентификатору (явный intent); bank → openBank (неявный intent + системный chooser ОС); OpenResult: ok, not-configured (способ не задан или пустое значение), no-handler; listInstalledApps(): AppInfo[] для листа PICK; действие однозначно определяется payment_method (КП-016); диспетчеризация и состояния not-configured/no-handler проверяются unit-тестами с моком моста (F-02), внешние переходы — инструктированной ручной проверкой intent-ов на устройстве; формат deep link/intent банка (action/URI) зафиксирован и покрыт тестом (F-03)'
+  output_contract: 'PaymentOpener.open(method, value, options?): link → openUrl абсолютного http(s); app → launchApp по идентификатору (явный intent); bank без bankId → внешнего перехода НЕТ, open(''bank'', value) резолвит справочник через listBanks() и возвращает OpenResult {ok:false, reason:''choose'', options: BankInfo[]}; bank с bankId → open(''bank'', value, {bankId}) вызывает openBank(bankId, value) (явный intent по пакету); OpenResult: ok, not-configured (способ не задан или пустое значение), no-handler (пакет не установлен/exception), choose; listInstalledApps(): AppInfo[] для листа PICK; действие однозначно определяется payment_method (КП-016); диспетчеризация и состояния choose/not-configured/no-handler проверяются unit-тестами с моком моста (F-02), внешние переходы — инструктированной ручной проверкой intent-ов на устройстве; формат открытия банка зафиксирован ADR-008 (пакет + опциональный deepLink из справочника) и покрыт тестом (F-03)'
   security: 'Явный intent для app (снижение перехвата, S1); allow-list http(s) для link (TM-N4); реквизиты не логируются'
   test_refs:
   - КП-016
@@ -887,9 +889,9 @@ nodes:
 - id: ЗД-028
   type: ЗД
   parent: РШ-004
-  title: 'UI S1 — кнопка-стрелка по типу, системный chooser банка, кнопка «Категории», тост'
-  input_contract: 'PaymentOpener.open (ЗД-022); экран S5 (ЗД-026); UI-спецификация §3 S1/CHOOSE/BR/AP/BA, §5'
-  output_contract: 'S1: кнопка-стрелка вызывает PaymentOpener.open по типу счёта (link → браузер, app → приложение, bank → openBank — системный chooser ОС, без HTML-листа); нет обработчика → тост на S1 «Нет приложения, обрабатывающего переход. Реквизит скопирован — вставьте его в приложении банка.» (Q002, ADR-006 §5); способ не настроен → тост «Способ оплаты не настроен» и переход к форме; кнопка «Категории» → S5; у дохода стрелки нет'
+  title: 'UI S1 — кнопка-стрелка по типу, лист CHOOSE из справочника банков, кнопка «Категории», тост'
+  input_contract: 'PaymentOpener.open (ЗД-022); экран S5 (ЗД-026); UI-спецификация §3 S1/CHOOSE/BR/AP/BA, §5; ADR-008'
+  output_contract: 'S1: кнопка-стрелка вызывает PaymentOpener.open по типу счёта; link → браузер; app → приложение; bank → open(''bank'', value) и, при reason=choose, открытие собственного листа CHOOSE со списком BankInfo[] из справочника (установленные активны, остальные неактивны); тап по банку → open(''bank'', value, {bankId}) → внешний переход; действие «Моего банка нет в списке» и пустой/нечитаемый справочник → копирование реквизита в буфер + подсказка (внешнего перехода нет, ADR-008); нет обработчика → тост на S1 «Нет приложения, обрабатывающего переход. Реквизит скопирован — вставьте его в приложении банка.» (реквизит уже в буфере); способ не настроен → тост «Способ оплаты не настроен» и переход к форме; кнопка «Категории» → S5; у дохода стрелки нет'
   ui_refs:
   - screen:home
   - sheet:choose-bank
@@ -899,6 +901,7 @@ nodes:
   - КП-017
   - КП-018
   - КП-019
+  - КП-022
   - КП-023
   write_files:
   - src/ui/screens/home.js
@@ -943,6 +946,21 @@ nodes:
   - .github/workflows/ci.yml
   - docs/ci/pipeline.yaml
   parallel_group: pg-7
+  depends_on: []
+- id: ЗД-031
+  type: ЗД
+  parent: РШ-008
+  title: 'Ресурс справочника банков assets/bank-directory.json (версионируемый офлайн, стартовый набор)'
+  input_contract: 'ADR-008 (данные справочника BankEntry; формат JSON с schemaVersion/contentVersion); contracts.md §1, §2, §5; подтверждённый заказчиком стартовый состав банков и packageName'
+  output_contract: 'Ресурс android/app/src/main/assets/bank-directory.json: {schemaVersion:1, contentVersion:<строка>, banks:[BankEntry…]}, валидный JSON по схеме ADR-008; стартовый набор: id=sberbank name=«Сбер» packageName=ru.sberbankmobile, id=vtb name=«ВТБ» packageName=ru.vtb24.mobilebanking.android, id=alfabank name=«Альфа» packageName=ru.alfabank.mobile.android, id=tbank name=«Т-Банк» packageName=com.idamob.tinkoff.android; deepLink/requisiteParam/appLink — опциональны (null, если банк не документирует передачу реквизита); тест схемы: JSON парсится, обязательные поля id/name/packageName непусты, packageName уникальны, список непуст'
+  security: 'Целостность справочника — актив A5 (TM-N13): packageName строго по подтверждённому заказчиком перечню (подмена уводит внешний переход на чужой пакет); значения не выдумываются'
+  test_refs:
+  - КП-019
+  - КП-023
+  write_files:
+  - android/app/src/main/assets/bank-directory.json
+  - tests/device/bank-directory.test.ts
+  parallel_group: pg-1
   depends_on: []
 - id: ИК-030
   type: ИК
