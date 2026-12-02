@@ -682,6 +682,8 @@ nodes:
   - src/data/schema.ts
   - src/data/migrations.ts
   - tests/data/migration-v3.test.ts
+  - tests/data/schema-diff.test.ts
+  - tests/device/sqlite-driver.test.ts
   parallel_group: pg-1
   depends_on: []
 - id: ЗД-020
@@ -895,3 +897,10 @@ nodes:
   - docs/ci/pipeline.yaml
   parallel_group: pg-7
   depends_on: []
+- id: ИК-030
+  type: ИК
+  parent: ЗД-019
+  commit: 7d21602
+  test_refs:
+  - КП-024
+  sbom_ref: null
