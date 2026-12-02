@@ -1,8 +1,9 @@
 /**
- * DDL-схема локального хранилища — ЗД-002 (v1), ЗД-001 ИН-004 (v2).
+ * DDL-схема локального хранилища — ЗД-002 (v1), ЗД-001 ИН-004 (v2), ЗД-019 ИН-006 (v3).
  *
  * Источник: docs/arch/ИН-001/data-model.md §1..§4, §6;
- *           docs/arch/ИН-004/data-model.md §2..§4, §6 (схема v2).
+ *           docs/arch/ИН-004/data-model.md §2..§4, §6 (схема v2);
+ *           docs/arch/ИН-006/data-model.md §3.1, §6 (схема v3; F-01, F-07).
  *
  * Ограничения целостности на уровне движка:
  * - PK по `id` во всех таблицах;
@@ -14,10 +15,14 @@
  * Схема v2 аддитивна к v1: добавляются таблица `CATEGORY` и nullable-поля
  * `ACCOUNT.category_id`/`payment_method`/`payment_value`, `CONFIRMATION.actual_amount_minor`;
  * поле `ACCOUNT.link` не удаляется (deprecated). [data-model §6; РШ-014, РШ-017]
+ *
+ * Схема v3 аддитивна к v2: у `CATEGORY` добавляется нормализованный ключ `name_key`
+ * и уникальный индекс `ux_category_key` по нему — регистронезависимая уникальность
+ * имени, работающая и для кириллицы (`COLLATE NOCASE` сворачивает только ASCII). [data-model §3.1; F-01]
  */
 
 /** Текущая версия схемы хранилища. [data-model §4] */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** Таблица версий схемы (ведётся миграциями, `migrations.ts`). */
 export const CREATE_SCHEMA_VERSION_TABLE = `
@@ -129,3 +134,29 @@ export const SCHEMA_V2: readonly string[] = [
   CREATE_ACCOUNT_CATEGORY_INDEX,
   BACKFILL_PAYMENT_METHOD_FROM_LINK,
 ];
+
+// --- Схема v3 (ИН-006): регистронезависимая уникальность имени категории ------
+
+/**
+ * `CATEGORY.name_key` — нормализованный ключ имени (trim + Unicode-lowercase),
+ * вычисляется приложением. По нему держится уникальность без учёта регистра,
+ * работающая для кириллицы (`COLLATE NOCASE` в SQLite сворачивает только ASCII). [data-model §3.1; F-01]
+ * Колонка `nullable`; backfill существующих строк выполняет миграция v3 (`migrations.ts`).
+ */
+export const ALTER_CATEGORY_ADD_NAME_KEY =
+  'ALTER TABLE CATEGORY ADD COLUMN name_key TEXT';
+
+/**
+ * Уникальный индекс по нормализованному ключу имени категории. [data-model §3.1, §4; F-01]
+ * Создаётся после дедупликации имён и backfill `name_key` (в той же транзакции миграции v3).
+ */
+export const CREATE_CATEGORY_KEY_INDEX = `
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_category_key
+    ON CATEGORY (name_key)`;
+
+/**
+ * Инструкции третьей версии схемы (DDL). Данные-зависимые шаги (дедупликация имён,
+ * backfill `name_key`, создание `ux_category_key`) выполняются в `migrations.ts`
+ * после этой инструкции, в той же транзакции. [data-model §6]
+ */
+export const SCHEMA_V3: readonly string[] = [ALTER_CATEGORY_ADD_NAME_KEY];
