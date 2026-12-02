@@ -900,3 +900,10 @@ nodes:
   test_refs:
   - tests/data/repositories.test.ts
   sbom_ref: null
+- id: ИК-022
+  type: ИК
+  parent: ЗД-003
+  commit: "477e083"
+  test_refs:
+  - tests/domain/validation.test.ts
+  sbom_ref: null
