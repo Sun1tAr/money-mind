@@ -1,247 +1,156 @@
 {
   "schema": "b4e/run@4",
   "project": "money-mind",
-  "initiative": null,
-  "flow": null,
-  "stage": null,
+  "initiative": "ИН-003",
+  "flow": 3,
+  "stage": "implementation",
   "entry": "ИН",
-  "input": null,
-  "branch": null,
-  "base": "develop",
-  "status": "idle",
-  "discharge": { "trigger": "triaged>=5", "groups": ["ГР-001→ИН-003", "ГР-002→ИН-004", "ГР-003→ИН-005"], "revision": 3, "status": "done", "at": "2026-12-02T00:35:00Z" },
+  "input": "state/input/ИН-003.md",
+  "branch": "feature/in-003-kosmetika-branding-nav",
+  "base": "main",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G1-2036932.json",
-      "evidence": ["docs/initiatives/ИН-001/ТЗ.md"],
-      "loops": 0,
-      "at": "2026-11-30T19:06:23Z"
+      "verdict": "state/gates/ИН-003/G1-5eb014c.json",
+      "evidence": ["docs/initiatives/ИН-003/ТЗ.md"],
+      "loops": 1,
+      "at": "2026-12-01T22:57:04Z"
     },
     "G2": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G2-6f42362.json",
-      "evidence": ["customer/approvals/ИН-001-H2.md", "docs/initiatives/ИН-001/ТЗ.md"],
+      "verdict": "state/gates/ИН-003/G2-44542a3.json",
+      "evidence": ["customer/approvals/ИН-003-H2.md", "docs/initiatives/ИН-003/ТЗ.md"],
       "loops": 0,
-      "at": "2026-11-30T19:09:37Z"
+      "at": "2026-12-01T23:01:08Z"
     },
     "G3": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G3-31d8b10.json",
-      "evidence": ["docs/initiatives/ИН-001/readers.md", "customer/approvals/ИН-001-H3.md"],
+      "verdict": "state/gates/ИН-003/G3-155af3f.json",
+      "evidence": ["docs/initiatives/ИН-003/readers.md", "customer/approvals/ИН-003-H3.md"],
       "loops": 0,
-      "at": "2026-11-30T19:11:43Z"
+      "at": "2026-12-01T23:03:58Z"
     },
     "G4a": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G4a-43e638d.json",
-      "evidence": ["docs/ui/ИН-001/UI-спецификация.md", "docs/ui/ИН-001/prototype/", "customer/approvals/ИН-001-H4a-r4.md"],
+      "verdict": "state/gates/ИН-003/G4a-1d661c2.json",
+      "evidence": ["docs/ui/ИН-003/UI-спецификация.md", "docs/ui/ИН-003/prototype/", "customer/approvals/ИН-003-H4a-r4.md"],
       "loops": 0,
       "hitl_revisions": 3,
-      "at": "2026-11-30T19:36:54Z"
+      "at": "2026-12-01T23:26:23Z"
     },
     "G4b": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G4b-2194cc9.json",
-      "evidence": ["docs/arch/ИН-001/", "docs/arch/ИН-001/H4b.md", "customer/approvals/ИН-001-H4b.md"],
+      "verdict": "state/gates/ИН-003/G4b-ac53cd6.json",
+      "evidence": ["docs/arch/ИН-003/", "docs/arch/ИН-003/H4b.md", "customer/approvals/ИН-003-H4b.md"],
       "loops": 0,
-      "at": "2026-11-30T19:48:13Z"
+      "at": "2026-12-01T23:29:51Z"
     },
     "G5": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G5-12c8d95.json",
-      "evidence": ["docs/tree.yaml", "docs/views/ИН-001/Задачи.md", ".github/workflows/ci.yml", "docs/ci/pipeline.yaml", "infra/compose.prod.yaml", "customer/guides/deploy.md"],
+      "verdict": "state/gates/ИН-003/G5-c07f7fb.json",
+      "evidence": ["docs/views/ИН-003/Задачи.md", "docs/tree.yaml"],
       "loops": 0,
-      "at": "2026-11-30T19:56:04Z"
+      "at": "2026-12-01T23:57:14Z"
     },
     "G6": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/G6-233327c.json",
-      "evidence": ["state/evidence/ИН-001/233327c/g6.yaml", "docs/reviews/ИН-001/"],
-      "loops": 1,
-      "at": "2026-11-30T21:25:35Z"
+      "verdict": "state/gates/ИН-003/G6-fe05b7a.json",
+      "evidence": ["state/evidence/ИН-003/fe05b7a/g6.yaml", "docs/reviews/ИН-003/"],
+      "loops": 0,
+      "at": "2026-12-02T00:06:15Z"
     },
     "H6": {
       "status": "passed",
-      "verdict": "state/gates/ИН-001/H6-233327c.json",
-      "evidence": ["customer/approvals/ИН-001-H6-r2.md", "state/releases/ИН-001-233327c.yaml", "state/gates/ИН-001/G6-233327c.json"],
-      "loops": 1,
-      "at": "2026-11-30T21:30:18Z"
-    },
-    "H7": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-001/H7-936b802.json",
-      "evidence": ["customer/approvals/ИН-001-H7.md", "state/stability/ИН-001.yaml"],
+      "verdict": "state/gates/ИН-003/H6-fe05b7a.json",
+      "evidence": ["customer/approvals/ИН-003-H6.md", "state/releases/ИН-003-fe05b7a.yaml", "state/gates/ИН-003/G6-fe05b7a.json"],
       "loops": 0,
-      "at": "2026-11-30T22:26:06Z"
-    },
-    "G7": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-001/G7-e55a337.json",
-      "evidence": ["archive/ИН-001/", "state/accumulator.yaml", "customer/inbox.md"],
-      "loops": 0,
-      "at": "2026-11-30T22:37:02Z"
+      "at": "2026-12-02T03:40:16Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
-    "H2a": {
-      "status": "approved",
-      "rev": 1,
-      "at": "2026-11-30T19:03:34Z",
+    "H1": {
+      "status": "recorded",
+      "at": "2026-12-02T01:00:00Z",
       "by": "заказчик",
-      "records": ["customer/approvals/ИН-001-H2a.md", "customer/approvals/ИН-002-H2a.md"]
+      "record": "customer/decisions/ИН-003-H1-answers.md"
     },
     "H2": {
       "status": "approved",
       "rev": 1,
-      "at": "2026-11-30T19:09:33Z",
+      "at": "2026-12-02T01:10:00Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-001-H2.md"
+      "record": "customer/approvals/ИН-003-H2.md"
     },
     "H3": {
       "status": "approved",
       "rev": 1,
-      "at": "2026-11-30T19:11:36Z",
+      "at": "2026-12-02T01:20:00Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-001-H3.md"
+      "record": "customer/approvals/ИН-003-H3.md"
     },
     "H4a": {
       "status": "approved",
       "rev": 4,
-      "at": "2026-11-30T19:36:47Z",
+      "at": "2026-12-02T02:50:00Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-001-H4a-r4.md"
+      "record": "customer/approvals/ИН-003-H4a-r4.md",
+      "revisions": 3
     },
     "H4b": {
       "status": "approved",
       "rev": 1,
-      "at": "2026-11-30T19:48:00Z",
-      "by": "Delivery Lead (владелец студии)",
-      "record": "customer/approvals/ИН-001-H4b.md"
+      "at": "2026-12-02T03:15:00Z",
+      "by": "delivery-lead (агент)",
+      "record": "customer/approvals/ИН-003-H4b.md",
+      "risk": "normal",
+      "security_champion": "not_required",
+      "conditions": ["F1: тост-позиция/ДС — требование+владелец до G6"]
     },
     "H6": {
       "status": "approved",
-      "rev": 2,
-      "at": "2026-11-30T21:40:00Z",
-      "by": "заказчик",
-      "record": "customer/approvals/ИН-001-H6-r2.md"
-    },
-    "H7": {
-      "status": "approved",
       "rev": 1,
-      "at": "2026-11-30T22:25:21Z",
+      "at": "2026-12-02T04:40:00Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-001-H7.md"
-    },
-    "H5": {
-      "status": "approved",
-      "rev": 3,
-      "at": "2026-12-02T00:30:00Z",
-      "by": "PO (владелец студии)",
-      "records": ["customer/decisions/ИН-003-H5.md", "customer/decisions/ИН-004-H5.md", "customer/decisions/ИН-005-H5.md"],
-      "created_initiatives": ["ИН-003", "ИН-004", "ИН-005"]
+      "record": "customer/approvals/ИН-003-H6.md",
+      "release": "state/releases/ИН-003-fe05b7a.yaml"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {
-    "ЗД-001": {
-      "status": "approved",
+    "ЗД-010": {
+      "status": "implemented",
       "loops": 0,
       "interruption_recoveries": 0,
-      "commit": "023feb6",
-      "write_files": ["src/domain/types.ts", "src/domain/validation.ts", "tests/domain/validation.test.ts"],
-      "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-001.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-001.md"
+      "commit": "1994231",
+      "write_files": ["capacitor.config.ts", "android/app/src/main/res/values/strings.xml", "tests/device/app-name.test.ts"],
+      "parallel_group": "pg-shell",
+      "packet": "state/packets/ИН-003-implementation-ЗД-010.md"
     },
-    "ЗД-002": {
-      "status": "approved",
+    "ЗД-011": {
+      "status": "implemented",
       "loops": 0,
       "interruption_recoveries": 0,
-      "commit": "b606ee7",
-      "write_files": ["src/data/db.ts", "src/data/schema.ts", "src/data/migrations.ts", "src/data/account-repository.ts", "src/data/confirmation-repository.ts", "tests/data/repositories.test.ts"],
-      "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-002.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-002.md"
+      "commit": "6830867",
+      "write_files": ["android/app/src/main/res/**", "tests/device/launcher-icon.test.ts"],
+      "parallel_group": "pg-shell",
+      "packet": "state/packets/ИН-003-implementation-ЗД-011.md"
     },
-    "ЗД-003": {
-      "status": "approved",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "fa3ee9e",
-      "write_files": ["src/services/month-view-service.ts", "tests/services/month-view-service.test.ts"],
-      "parallel_group": "pg-services",
-      "packet": "state/packets/ИН-001-implementation-ЗД-003.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-003.md"
-    },
-    "ЗД-004": {
-      "status": "approved",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "26d4fe9",
-      "write_files": ["src/services/account-service.ts", "tests/services/account-service.test.ts"],
-      "parallel_group": "pg-services",
-      "packet": "state/packets/ИН-001-implementation-ЗД-004.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-004.md"
-    },
-    "ЗД-005": {
-      "status": "approved",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "6465770",
-      "write_files": ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"],
-      "parallel_group": "pg-services",
-      "packet": "state/packets/ИН-001-implementation-ЗД-005.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-005.md"
-    },
-    "ЗД-006": {
-      "status": "approved",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "3c0b11e",
-      "write_files": ["src/ui/index.html", "src/ui/app.js", "src/ui/styles/app.css", "src/ui/styles/home.css", "src/ui/screens/home.js", "tests/ui/home.e2e.spec.ts"],
-      "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-006.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-006.md"
-    },
-    "ЗД-007": {
-      "status": "approved",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "9d00397",
-      "write_files": ["src/ui/app.js", "src/ui/index.html", "src/ui/styles/form.css", "src/ui/screens/account-form.js", "src/ui/screens/success.js", "src/ui/screens/delete-dialog.js", "tests/ui/account-form.e2e.spec.ts"],
-      "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-007.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-007.md"
-    },
-    "ЗД-008": {
-      "status": "approved",
-      "loops": 1,
-      "interruption_recoveries": 0,
-      "commit": "a0e4cd9",
-      "write_files": ["capacitor.config.ts", "package.json", "src/data/sqlite-device-driver.ts", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml", "tests/device/sqlite-driver.test.ts"],
-      "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-008.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-008.md"
-    },
-    "ЗД-009": {
-      "status": "approved",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "23a6f8b",
-      "write_files": [".github/workflows/ci.yml", "infra/compose.local.yaml", "docs/ci/pipeline.yaml", "customer/guides/deploy.md"],
-      "parallel_group": null,
-      "packet": "state/packets/ИН-001-implementation-ЗД-009.md",
-      "handoff": "state/handoffs/ИН-001-implementation-ЗД-009.md"
-    }
+    "ЗД-012": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "6ed2fd3", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-012.md" },
+    "ЗД-013": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "fc6b7b6", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-013.md" },
+    "ЗД-014": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "1d4da24", "parallel_group": "pg-nav", "packet": "state/packets/ИН-003-implementation-ЗД-014.md" },
+    "ЗД-015": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "9c1ae3b", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-015.md" },
+    "ЗД-016": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "2959b00", "parallel_group": "pg-verify", "packet": "state/packets/ИН-003-implementation-ЗД-016.md" },
+    "ЗД-017": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "72b9c6d", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-017.md" },
+    "ЗД-018": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "f64f26d", "parallel_group": "pg-home-header", "packet": "state/packets/ИН-003-implementation-ЗД-018.md" }
   },
-  "stability": { "open": 0, "closed": 4, "registry": "state/stability/ИН-001.yaml" },
-  "release": { "commit": "233327c", "contours": ["stage"], "record": "state/releases/ИН-001-233327c.yaml", "delivery": "github-release" },
+  "stability": { "open": 0, "closed": 1, "registry": "state/stability/ИН-003.yaml" },
+  "release": { "commit": "fe05b7a", "contours": ["stage"], "record": "state/releases/ИН-003-fe05b7a.yaml", "delivery": "github-release" },
   "risk": "normal",
   "break": null,
   "blockers": [],
-  "started_at": "2026-11-30T18:54:47Z",
-  "updated_at": "2026-11-30T22:37:02Z"
+  "started_at": "2026-12-02T00:45:00Z",
+  "updated_at": "2026-12-02T00:45:00Z"
 }

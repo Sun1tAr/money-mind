@@ -1,0 +1,33 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G5",
+  "initiative": "ИН-003",
+  "commit": "34f3716",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-003: status=active, ожидается ['active']"
+      },
+      {
+        "id": "tasks",
+        "ok": true,
+        "detail": "docs/views/ИН-003/Задачи.md"
+      },
+      {
+        "id": "gen_views",
+        "ok": true,
+        "detail": "gen-views.py --check"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-01T23:35:37Z"
+}

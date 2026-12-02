@@ -141,6 +141,65 @@ test('пустое хранилище даёт пустой список вхо�
   assert.deepEqual(await view.build('2026-11', { hideDone: false }), []);
 });
 
+// --- КП-003: доход выше расхода внутри дня -----------------------------------
+
+test('КП-003: в один день доход показан выше расхода независимо от порядка создания', async (t) => {
+  const { accounts, view } = await setup(t);
+  // Расход создан первым — при сортировке только по дате он оказался бы выше.
+  await accounts.create(validInput({ type: 'out', title: 'Аренда', planDay: 5 }));
+  await accounts.create(validInput({ type: 'in', title: 'Оплата', planDay: 5 }));
+
+  const occurrences = await view.build('2026-11', { hideDone: false });
+
+  assert.deepEqual(
+    occurrences.map((o) => o.account.type),
+    ['in', 'out'],
+  );
+  assert.deepEqual(
+    occurrences.map((o) => o.account.title),
+    ['Оплата', 'Аренда'],
+  );
+});
+
+test('КП-003: внутри одного дня все доходы выше всех расходов', async (t) => {
+  const { accounts, view } = await setup(t);
+  await accounts.create(validInput({ type: 'out', title: 'Р-1', planDay: 8 }));
+  await accounts.create(validInput({ type: 'in', title: 'Д-1', planDay: 8 }));
+  await accounts.create(validInput({ type: 'out', title: 'Р-2', planDay: 8 }));
+  await accounts.create(validInput({ type: 'in', title: 'Д-2', planDay: 8 }));
+
+  const occurrences = await view.build('2026-11', { hideDone: false });
+
+  // Порядок внутри одного типа не задан требованием — проверяем только группировку.
+  assert.deepEqual(
+    occurrences.map((o) => o.account.type),
+    ['in', 'in', 'out', 'out'],
+  );
+  assert.deepEqual(
+    occurrences.map((o) => o.account.title).sort(),
+    ['Д-1', 'Д-2', 'Р-1', 'Р-2'],
+  );
+});
+
+test('КП-003: порядок дней по дате не меняется, правило действует только внутри дня', async (t) => {
+  const { accounts, view } = await setup(t);
+  await accounts.create(validInput({ type: 'in', title: 'День 20', planDay: 20 }));
+  await accounts.create(validInput({ type: 'out', title: 'День 3', planDay: 3 }));
+  await accounts.create(validInput({ type: 'in', title: 'День 3 — доход', planDay: 3 }));
+  await accounts.create(validInput({ type: 'out', title: 'День 20 — расход', planDay: 20 }));
+
+  const occurrences = await view.build('2026-11', { hideDone: false });
+
+  assert.deepEqual(
+    occurrences.map((o) => o.account.title),
+    ['День 3 — доход', 'День 3', 'День 20', 'День 20 — расход'],
+  );
+  assert.deepEqual(
+    occurrences.map((o) => o.planDate),
+    ['2026-11-03', '2026-11-03', '2026-11-20', '2026-11-20'],
+  );
+});
+
 // --- КП-015: месяц крайней даты ----------------------------------------------
 
 test('КП-015: dueDay >= planDay — крайняя дата в том же месяце', async (t) => {

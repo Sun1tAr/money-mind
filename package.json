@@ -8,7 +8,7 @@
     "node": ">=22.6"
   },
   "overrides": {
-    "tar": "^7.5.24"
+    "tar": "^8.0.5"
   },
   "scripts": {
     "postinstall": "patch-package",
@@ -23,6 +23,7 @@
   "dependencies": {
     "@capacitor-community/sqlite": "^6.0.2",
     "@capacitor/android": "^6.2.1",
+    "@capacitor/app": "^6.0.3",
     "@capacitor/core": "^6.2.1"
   },
   "devDependencies": {

@@ -1,0 +1,263 @@
+/* =========================================================================
+   ИН-001 «Счета и главный экран» — стили прототипа.
+   Только токены и классы дизайн-системы B⁴e Старт (ds/tokens.css, ds/components.css).
+   Новые классы префикса mm- обоснованы в UI-спецификации (ДС не содержит
+   компонента «карточка счёта»). Своих цветов и шрифтов вне токенов нет.
+   ========================================================================= */
+
+/* ---------- Каркас витрины прототипа ---------- */
+.proto-shell {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--space-8);
+  min-height: 100vh;
+  padding: var(--space-8);
+  background: var(--bg-subtle);
+  align-items: start;
+}
+@media (max-width: 1023px) { .proto-shell { grid-template-columns: 1fr; padding: var(--space-4); } }
+
+.proto-nav {
+  position: sticky;
+  top: var(--space-8);
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
+}
+.proto-nav__group { display: grid; gap: var(--space-2); }
+.proto-nav__label {
+  font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.proto-nav__link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--radius-md);
+  border: 1px solid transparent; background: var(--surface-2);
+  color: var(--text-secondary); font-size: 14px; font-weight: 600;
+  cursor: pointer; text-align: left; width: 100%;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.proto-nav__link:hover { color: var(--text); background: var(--surface-3); }
+.proto-nav__link.is-active { color: var(--interactive-text); background: var(--interactive-soft); border-color: var(--interactive); }
+.proto-nav__link .b4-icon { width: 18px; height: 18px; }
+
+.proto-stage { display: grid; justify-items: center; gap: var(--space-6); }
+
+/* ---------- Телефон ---------- */
+.phone {
+  position: relative;
+  width: 390px;
+  max-width: 100%;
+  height: 800px;
+  border-radius: 32px;
+  border: 8px solid var(--navy-900);
+  background: var(--bg);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.phone__notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 22px; border-radius: 0 0 14px 14px;
+  background: var(--navy-900); z-index: var(--z-raised);
+}
+.phone__status {
+  height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  background: var(--surface); padding-top: 6px;
+}
+.phone__viewport { position: relative; flex: 1; min-height: 0; }
+
+/* Экраны (views) */
+.view { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+.view[hidden] { display: none; }
+
+/* ---------- Верхняя панель приложения ---------- */
+.app-bar {
+  flex: none; display: flex; align-items: center; gap: var(--space-2);
+  height: 56px; padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--divider); background: var(--surface);
+}
+.app-bar__title { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; letter-spacing: var(--ls-snug); }
+.app-bar__title small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+
+/* ---------- Контент экрана ---------- */
+.app-content {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: var(--space-4); display: grid; gap: var(--space-3); align-content: start;
+}
+
+.mm-month { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.mm-month__title { font-size: 15px; font-weight: 700; }
+.mm-month__count { font-size: 13px; color: var(--text-muted); }
+
+/* ---------- Карточка счёта (новый компонент) ---------- */
+.mm-card {
+  display: flex; align-items: stretch; gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 0;
+}
+.mm-card::before {
+  content: ""; flex: none; width: 4px; border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.mm-card__main { flex: 1; min-width: 0; display: grid; gap: 4px; align-content: center; }
+button.mm-card__main { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
+.mm-card__edit { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.mm-card__title { font-size: 15px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+.mm-card__meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--text-muted); }
+.mm-card__side { flex: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px; }
+
+.mm-amount { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mm-link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--link); }
+.mm-link .b4-icon { width: 14px; height: 14px; }
+
+/* Варианты по типу/состоянию */
+.mm-card--in { background: var(--interactive-soft); border-color: color-mix(in srgb, var(--interactive) 28%, transparent); }
+.mm-card--in::before { background: var(--interactive); }
+.mm-card--in .mm-amount { color: var(--interactive-text); }
+
+.mm-card--out { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.mm-card--out::before { background: var(--accent); }
+.mm-card--out .mm-amount { color: var(--accent-text); }
+
+.mm-card[data-done="1"] { background: var(--surface-2); border-color: var(--border); }
+.mm-card[data-done="1"]::before { background: var(--navy-300); }
+.mm-card[data-done="1"] .mm-card__title { color: var(--text-secondary); }
+.mm-card[data-done="1"] .mm-amount { color: var(--text-muted); }
+
+/* Круглая кнопка подтверждения справа */
+.mm-confirm { flex: none; align-self: center; }
+.mm-card[data-done="1"] .mm-confirm { display: none; }
+.mm-done-badge { display: none; }
+.mm-card[data-done="1"] .mm-done-badge { display: inline-flex; }
+
+/* Скрытие подтверждённых по умолчанию */
+#view-home[data-hide-done="1"] .mm-card[data-done="1"] { display: none; }
+
+/* ---------- Пустое / загрузка / ошибка ---------- */
+.mm-empty { display: grid; gap: var(--space-3); justify-items: center; text-align: center; padding: var(--space-12) var(--space-4); }
+.mm-empty__title { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+.mm-empty__text { color: var(--text-muted); font-size: 14px; line-height: 21px; max-width: 30ch; }
+
+.mm-skel-card { display: flex; gap: var(--space-3); padding: 14px var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); }
+.mm-skel-card__main { flex: 1; display: grid; gap: 8px; }
+
+/* ---------- Форма ---------- */
+.mm-form { display: grid; gap: var(--space-4); }
+.mm-form__actions { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+.mm-required-note { font-size: 12px; color: var(--text-muted); }
+.mm-suffix-hint { font-size: 13px; color: var(--text-muted); }
+
+/* Скрытые статические состояния для галереи */
+.state-note { font-size: 13px; color: var(--text-muted); text-align: center; max-width: 34ch; }
+
+/* ---------- Экран успеха ---------- */
+.mm-success { display: grid; gap: var(--space-3); justify-items: center; text-align: center; padding: var(--space-12) var(--space-4); }
+.mm-success__icon { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--success-soft); color: var(--success); }
+.mm-success__icon .b4-icon { width: 40px; height: 40px; }
+
+/* ---------- Тулбар состояний ---------- */
+.state-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; padding: var(--space-4); border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--border); max-width: 620px; }
+.state-bar__label { width: 100%; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+
+/* ---------- Служебная легенда ---------- */
+.proto-legend { width: 100%; max-width: 620px; display: grid; gap: var(--space-2); }
+.proto-legend .b4-alert { align-items: center; }
+
+/* ---------- Таблица покрытия в прототипе ---------- */
+.proto-map { width: 100%; max-width: 900px; }
+
+/* ---------- Тултипы ДС внутри рамки телефона (замечание H4a №4) ----------
+   Плашка не должна выходить за экран: у верхних кнопок открываем её вниз
+   и прижимаем к правому краю; у FAB — вверх, но с выравниванием вправо. */
+.mm-tip-below::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: translate(0, -4px);
+}
+.mm-tip-below:hover::after,
+.mm-tip-below:focus-visible::after { transform: translate(0, 0); }
+
+.mm-tip-end::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.mm-tip-end:hover::after,
+.mm-tip-end:focus-visible::after { transform: translate(0, 0); }
+
+/* =========================================================================
+   ИН-003 «Money Mind» — дополнения к стилям прототипа.
+   Только токены дизайн-системы B⁴e Старт. Новые классы обоснованы в
+   UI-спецификации ИН-003 (брендинг-витрина, системная панель, метка дня).
+   ========================================================================= */
+
+/* ---------- Брендинг: витрина launcher (НК-001) ---------- */
+.proto-panel {
+  width: 100%; max-width: 620px;
+  display: grid; gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.mm-launcher__icon { flex: none; display: block; border-radius: 22%; }
+.launcher { display: grid; grid-template-columns: auto 1fr; gap: var(--space-5); align-items: center; }
+.launcher__icon {
+  display: grid; justify-items: center; gap: var(--space-2);
+  padding: var(--space-4); border-radius: var(--radius-lg);
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.launcher__icon .mm-launcher__icon { width: 64px; height: 64px; box-shadow: var(--shadow-2); }
+.launcher__label { font-size: 13px; font-weight: 600; color: var(--text); }
+.launcher__list { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-secondary); }
+.launcher__list code { font-size: 12px; color: var(--text); }
+@media (max-width: 560px) { .launcher { grid-template-columns: 1fr; } }
+
+/* ---------- Заголовок дня над группой карточек (НК-004, r4) ----------
+   Над каждой группой карточек одного дня — дата этого дня, месяц целым словом
+   («5 ноября»). Заголовок скрывается, если все карточки дня скрыты (JS). */
+.mm-day-heading {
+  margin: var(--space-2) 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-1);
+  font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  color: var(--text-secondary);
+}
+.mm-day-heading:first-of-type { margin-top: 0; }
+.mm-day-heading[hidden] { display: none; }
+
+/* ---------- Системная панель устройства (НК-005) ---------- */
+.sys-bar {
+  flex: none; display: flex; align-items: center; justify-content: space-around;
+  height: 48px; padding: 0 var(--space-6);
+  background: var(--navy-900); border-top: 1px solid var(--navy-800, var(--navy-900));
+}
+.sys-btn {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  width: 48px; height: 40px; display: grid; place-items: center;
+  color: var(--text-on-dark, #fff); border-radius: var(--radius-md);
+  transition: background-color var(--dur-hover) var(--ease);
+}
+.sys-btn:hover, .sys-btn:focus-visible { background: rgba(255,255,255,.12); }
+.sys-btn .b4-icon { color: #fff; }
+.sys-btn__dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; }
+.sys-btn__square { width: 14px; height: 14px; border-radius: 3px; border: 2px solid #fff; }
+
+/* ---------- Переключатель типа счёта: варианты на своих половинах (замечание H4a-r3) ----------
+   ДС .b4-segmented по умолчанию inline-flex и сжимается к левому краю.
+   Растягиваем на всю ширину формы, каждый вариант — равная половина. */
+.mm-form .b4-segmented { display: flex; width: 100%; }
+.mm-form .b4-segmented label { flex: 1 1 0; }
+.mm-form .b4-segmented span { width: 100%; justify-content: center; }

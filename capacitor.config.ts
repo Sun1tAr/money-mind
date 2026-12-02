@@ -13,7 +13,9 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'com.b4e.moneymind',
-  appName: 'Счета',
+  // Название приложения на устройстве (ярлык и список приложений) — «Money Mind»
+  // (ЗД-010, ТР-001/КП-001, РШ-009: имя — свойство оболочки, не UI-код).
+  appName: 'Money Mind',
   // Web-UI собирается из `src/ui` (ЗД-008). `npm run build` кладёт в него
   // runnable-бандл `app.bundle.js` (см. `src/build/build.mjs`); `npx cap sync`
   // копирует содержимое `src/ui` в android-assets.

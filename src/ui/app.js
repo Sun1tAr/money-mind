@@ -20,6 +20,7 @@
  * хранилище `createMemoryRepositories`, реализующее те же контракты.
  */
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { LocalMonthViewService } from '../services/month-view-service.ts';
 import { LocalConfirmationService } from '../services/confirmation-service.ts';
 import { AccountServiceImpl } from '../services/account-service.ts';
@@ -48,6 +49,13 @@ function uuid() {
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
+}
+
+/** Всплывающее уведомление через дизайн-систему, если она подключена (`ds.js` → `window.b4Toast`). */
+function toast(type, title, text) {
+  if (typeof window !== 'undefined' && typeof window.b4Toast === 'function') {
+    window.b4Toast(type, title, text);
+  }
 }
 
 /* =========================================================================
@@ -318,12 +326,44 @@ export function createApp({ root, repositories, now = new Date() }) {
     return show(route.name, route.params);
   }
 
+  /**
+   * Единый обработчик системной кнопки «назад» (S1–S4, D1) — ЗД-014.
+   *
+   * Сюда направляется событие `backButton` (плагин `@capacitor/app`) и логика
+   * перехода верхней панели. Инвариант: пока приложение живо, нажатие «назад»
+   * НЕ завершает его — `App.exitApp()` не вызывается ни на одном экране.
+   * [ТР-004..ТР-007 / КП-004..КП-007; UI-спецификация §3; adr/001]
+   *
+   * @returns {object} api — для цепочки вызовов.
+   */
+  function back() {
+    // D1 (модальный диалог поверх S3): снимаем верхний слой, остаёмся на предыдущем экране.
+    const dialog = typeof document !== 'undefined' ? document.querySelector('dialog[open]') : null;
+    if (dialog) {
+      dialog.close();
+      toast('info', 'Диалог закрыт', 'Приложение не закрыто — вы остаётесь на экране счёта.');
+      return api;
+    }
+
+    const { name } = parseRoute();
+    if (name === 'home') {
+      // S1: остаёмся в приложении (тост-подсказка); выхода из приложения нет.
+      toast('info', 'Вы в приложении', 'На главном экране системная «назад» не закрывает приложение.');
+      return api;
+    }
+
+    // S2/S3/S4: переход на главный экран S1.
+    navigate('home');
+    return api;
+  }
+
   // Экраны: S1 — ЗД-006; S2 (создание), S3 (правка), S4 (успех) — ЗД-007.
   const api = {
     register,
     navigate,
     show,
     mount,
+    back,
     services: { monthView, confirmation, account },
     context,
   };
@@ -372,6 +412,18 @@ function bootstrap() {
 
   window.addEventListener('hashchange', () => app.mount());
   window.mmApp = app;
+  // Единый обработчик «назад» доступен для предпросмотра и тестов. [ЗД-014]
+  window.mmBack = () => app.back();
+
+  // Системная кнопка «назад» устройства (Android): направляем `backButton`
+  // (@capacitor/app) в единый маршрутизатор. На web-платформе событие не
+  // возникает — обработчик остаётся доступен через `window.mmApp.back`. [adr/001]
+  try {
+    const listener = CapacitorApp.addListener('backButton', () => app.back());
+    if (listener && typeof listener.catch === 'function') listener.catch(() => {});
+  } catch {
+    /* плагин недоступен в среде предпросмотра — навигация идёт через window.mmApp.back */
+  }
 
   // Освобождаем соединение с локальной БД при выгрузке WebView (мобильный сценарий).
   window.addEventListener('pagehide', () => {

@@ -1,0 +1,17 @@
+# Дефекты стабилизации ИН-003 (найдены на контурах после H6, сборка fe05b7a).
+schema: b4e/stability@1
+initiative: ИН-003
+defects:
+  - id: ДФ-001
+    ref: ЗД-009 (CI, джоб quality)
+    text: >-
+      CI: шаг `npm audit --audit-level=high` падает (exit 1). 8 уязвимостей (6 moderate, 2 high)
+      в dev-зависимостях: tar (high) через @capacitor/cli; glob/minimatch (moderate) через
+      c8/rimraf/test-exclude. В поставку приложения (prod) эти пакеты не входят
+      (`npm audit --omit=dev` = 0). Джоб quality красный.
+    severity: high
+    commit_found: fe05b7a
+    found_at: 2026-12-02T04:50:00Z
+    status: fixed
+    fix_commit: 179a7b2
+    closed_by: "npm audit --audit-level=high = 0 (exit 0); reviewer approve (docs/reviews/ИН-003/ДФ-001.md)"

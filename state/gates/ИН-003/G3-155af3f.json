@@ -1,0 +1,34 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G3",
+  "initiative": "ИН-003",
+  "commit": "155af3f",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-003: status=active, ожидается ['active']"
+      },
+      {
+        "id": "readers",
+        "ok": true,
+        "detail": "docs/initiatives/ИН-003/readers.md"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": [
+      {
+        "id": "h3_approve",
+        "ok": true,
+        "detail": "customer\\approvals\\ИН-003-H3.md"
+      }
+    ]
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-01T23:03:58Z"
+}

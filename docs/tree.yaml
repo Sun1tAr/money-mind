@@ -37,7 +37,7 @@ nodes:
 - id: ИН-003
   type: ИН
   title: 'Косметические правки: брендинг, подписи, порядок и навигация'
-  status: planned
+  status: active
   depends_on:
   - ИН-001
   supersedes: []
@@ -116,3 +116,695 @@ nodes:
     - базовые счета, подтверждение и отображение (ИН-001)
     - теги/категории и способы оплаты (ИН-004)
   out_of_scope: []
+# --- ИН-003: косметические правки (брендинг, подписи, порядок, навигация) ---
+- id: БЦ-001
+  type: БЦ
+  parent: ИН-003
+  text: Приложение «Money Mind» имеет утверждённые название и иконку на устройстве
+  metric: 'название и иконка launcher на устройстве совпадают с утверждёнными — 2/2
+    элемента (100 %)'
+  evidence: ТЗ §3 «Входит» НК-001; §4 НК-001
+- id: БЦ-002
+  type: БЦ
+  parent: ИН-003
+  text: В пределах одного дня доходы отображаются выше расходов
+  metric: 'доля дней с корректным порядком (доход выше расхода) — 100 % проверяемой
+    выборки'
+  evidence: ТЗ §3 «Входит» НК-004; §4 НК-004
+- id: БЦ-003
+  type: БЦ
+  parent: ИН-003
+  text: Системная кнопка «назад» не закрывает приложение ни на одном экране
+  metric: 'число закрытий приложения по системной кнопке «назад» на S1–S4, D1 — 0'
+  evidence: ТЗ §3 «Входит» НК-005; §4 НК-005; ИН-003-H3.md
+- id: БЦ-004
+  type: БЦ
+  parent: ИН-003
+  text: Для счетов типа доход поля даты подписаны словами про поступление
+  metric: 'корректно подписанных полей даты у счёта-дохода — 2/2 (100 %)'
+  evidence: ТЗ §3 «Входит» НК-008; §4 НК-008
+- id: БЦ-005
+  type: БЦ
+  parent: ИН-003
+  text: Правки ИН-003 не меняют модель данных и логику учёта
+  metric: 'изменений полей/таблиц локального хранилища (ACCOUNT, CONFIRMATION) и инвариантов
+    учёта — 0'
+  evidence: ТЗ §7; §3 «Не входит»
+- id: СЦ-001
+  type: СЦ
+  parent: БЦ-001
+  actor: владелец устройства (заказчик)
+  flow:
+  - устанавливает и открывает приложение
+  - смотрит ярлык на домашнем экране
+  - открывает список приложений и видит название и иконку
+  evidence: ТЗ §3 «Входит» НК-001; §4 НК-001
+- id: СЦ-002
+  type: СЦ
+  parent: БЦ-002
+  actor: пользователь приложения
+  flow:
+  - открывает главный экран S1
+  - смотрит день, в котором есть и доход, и расход
+  evidence: ТЗ §3 «Входит» НК-004; §4 НК-004
+- id: СЦ-003
+  type: СЦ
+  parent: БЦ-003
+  actor: пользователь приложения
+  flow:
+  - переходит между экранами S1–S4 и диалогом D1
+  - нажимает системную кнопку «назад» на каждом экране
+  - приложение выполняет переход внутри и не закрывается
+  evidence: ТЗ §3 «Входит» НК-005; §4 НК-005; ИН-003-H3.md
+- id: СЦ-004
+  type: СЦ
+  parent: БЦ-004
+  actor: пользователь приложения
+  flow:
+  - открывает форму создания или редактирования счёта типа доход
+  - смотрит подписи полей даты
+  evidence: ТЗ §3 «Входит» НК-008; §4 НК-008
+- id: СЦ-005
+  type: СЦ
+  parent: БЦ-005
+  actor: пользователь приложения
+  flow:
+  - создаёт счёт
+  - подтверждает счёт
+  - суммы и статусы учёта сохраняются как прежде
+  evidence: ТЗ §7
+- id: ТР-001
+  type: ТР
+  parent: СЦ-001
+  text: Название приложения на устройстве (ярлык и список приложений) — «Money Mind»
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §4 НК-001; ИН-003-H1-answers.md (Q001)
+- id: КП-001
+  type: КП
+  parent: ТР-001
+  dsl: |
+    Сценарий: название приложения на устройстве
+      Дано приложение ИН-003 установлено на Android-устройство
+      Когда пользователь смотрит подпись ярлыка приложения на домашнем экране и в списке приложений
+      Тогда приложение подписано «Money Mind»
+  executable: true
+- id: ТР-002
+  type: ТР
+  parent: СЦ-001
+  text: Иконка launcher приложения — файл `Brand/Icons/B⁴e Money Mind Icon.svg`, отображается на устройстве
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-001; §6
+- id: КП-002
+  type: КП
+  parent: ТР-002
+  dsl: |
+    Сценарий: иконка launcher
+      Дано приложение ИН-003 установлено на Android-устройство
+      Когда пользователь смотрит иконку приложения на домашнем экране и в списке приложений
+      Тогда отображается иконка из файла Brand/Icons/B⁴e Money Mind Icon.svg, а не прежняя
+  executable: true
+- id: ТР-003
+  type: ТР
+  parent: СЦ-002
+  text: При совпадении даты записи типа доход (type = in) располагаются выше записей типа расход (type = out); между разными датами действует существующий порядок по дате
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-004; §4 НК-004; §7
+- id: КП-003
+  type: КП
+  parent: ТР-003
+  dsl: |
+    Сценарий: доход выше расхода в одном дне
+      Дано в один день есть счёт-доход (type = in) и счёт-расход (type = out)
+      Когда пользователь открывает главный экран S1 со списком
+      Тогда счёт-доход отображается выше счёта-расхода
+
+    Сценарий: порядок по датам между разными днями не меняется
+      Дано счета разных дней упорядочены по дате «от старой к новой»
+      Когда пользователь открывает главный экран S1
+      Тогда порядок дней остаётся прежним (по дате), а правило «доход выше расхода» действует только внутри одного дня
+  executable: true
+- id: ТР-010
+  type: ТР
+  parent: СЦ-002
+  text: Над каждой группой карточек одного дня на главном экране (S1) отображается заголовок с датой этого дня в формате «<число> <месяц целым словом>», например «5 ноября»
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-004; §4 НК-004; UI-спецификация §3, §4, §5 (U-09), §13; ИН-003-H4a-r4.md
+- id: КП-010
+  type: КП
+  parent: ТР-010
+  dsl: |
+    Сценарий: заголовок с датой над группой карточек одного дня
+      Дано на главном экране S1 есть день с карточками счетов одной даты
+      Когда пользователь открывает главный экран S1
+      Тогда над группой карточек этого дня отображается заголовок с датой дня в формате «<число> <месяц целым словом>», например «5 ноября»
+
+    Сценарий: месяц в заголовке дня — целым словом
+      Дано день счетов приходится на 5 ноября
+      Когда пользователь смотрит заголовок этого дня на S1
+      Тогда заголовок содержит «5 ноября», а не сокращение «5 ноя»
+
+    Сценарий: заголовок дня не показывается, если все карточки дня скрыты
+      Дано все карточки одного дня скрыты (подтверждены и не отображаются в списке)
+      Когда пользователь смотрит главный экран S1
+      Тогда заголовок с датой этого дня не отображается
+  executable: true
+- id: ТР-012
+  type: ТР
+  parent: СЦ-002
+  text: Заголовок верхней панели главного экрана (S1) — «Money Mind»; прежний заголовок «Счета …» (с названием месяца) не отображается
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-001; §4 НК-001; UI-спецификация §5 (U-01), §11 (r2 п.3); ИН-003-H4a-r4.md
+- id: КП-012
+  type: КП
+  parent: ТР-012
+  dsl: |
+    Сценарий: заголовок верхней панели главного экрана
+      Дано пользователь открывает главный экран S1
+      Когда пользователь смотрит верхнюю панель экрана
+      Тогда заголовок панели — «Money Mind»
+
+    Сценарий: прежний заголовок «Счета …» не отображается
+      Дано пользователь открывает главный экран S1 в любом месяце и любом состоянии списка
+      Когда пользователь смотрит верхнюю панель экрана
+      Тогда заголовок не содержит прежнего текста «Счета» с названием месяца (например, «Счета Ноябрь 2026»), а равен «Money Mind»
+  executable: true
+- id: ТР-004
+  type: ТР
+  parent: СЦ-003
+  text: Нажатие системной кнопки «назад» на экранах создания и редактирования счёта (S2/S3) возвращает на главный экран (S1) и не закрывает приложение
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-005; ИН-003-H1-answers.md (Q002); ИН-003-H3.md (R1)
+- id: КП-004
+  type: КП
+  parent: ТР-004
+  dsl: |
+    Сценарий: «назад» на экране создания счёта
+      Дано пользователь на экране создания счёта (S2)
+      Когда пользователь нажимает системную кнопку «назад»
+      Тогда приложение не закрывается и открывается главный экран (S1)
+
+    Сценарий: «назад» на экране редактирования счёта
+      Дано пользователь на экране редактирования счёта (S3)
+      Когда пользователь нажимает системную кнопку «назад»
+      Тогда приложение не закрывается и открывается главный экран (S1)
+  executable: true
+- id: ТР-005
+  type: ТР
+  parent: СЦ-003
+  text: Нажатие системной кнопки «назад» на экране успеха (S4) обрабатывается приложением (переход внутри приложения) и не закрывает приложение
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-005; ИН-003-H3.md (R2)
+- id: КП-005
+  type: КП
+  parent: ТР-005
+  dsl: |
+    Сценарий: «назад» на экране успеха
+      Дано пользователь на экране успеха (S4)
+      Когда пользователь нажимает системную кнопку «назад»
+      Тогда приложение не закрывается — выполняется переход внутри приложения
+  executable: true
+- id: ТР-006
+  type: ТР
+  parent: СЦ-003
+  text: Нажатие системной кнопки «назад» в модальном диалоге удаления (D1) закрывает диалог и не закрывает приложение
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-005; ИН-003-H3.md (R2)
+- id: КП-006
+  type: КП
+  parent: ТР-006
+  dsl: |
+    Сценарий: «назад» в модальном диалоге удаления
+      Дано открыт модальный диалог удаления (D1)
+      Когда пользователь нажимает системную кнопку «назад»
+      Тогда диалог закрывается, приложение не закрывается, пользователь остаётся на предыдущем экране
+  executable: true
+- id: ТР-007
+  type: ТР
+  parent: СЦ-003
+  text: Нажатие системной кнопки «назад» на главном экране (S1) остаётся в приложении и не закрывает его
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-005; ИН-003-H1-answers.md (Q002)
+- id: КП-007
+  type: КП
+  parent: ТР-007
+  dsl: |
+    Сценарий: «назад» на главном экране
+      Дано пользователь на главном экране (S1)
+      Когда пользователь нажимает системную кнопку «назад»
+      Тогда приложение остаётся открытым (пользователь остаётся в приложении)
+  executable: true
+- id: ТР-008
+  type: ТР
+  parent: СЦ-004
+  text: Для счёта типа доход подписи обоих полей даты — «Планируемая дата поступления» и «Крайняя дата поступления»; поля plan_day/due_day не переименовываются
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §3 «Входит» НК-008; §4 НК-008; §7; ИН-003-H1-answers.md (Q003)
+- id: КП-008
+  type: КП
+  parent: ТР-008
+  dsl: |
+    Сценарий: подписи дат у счёта-дохода
+      Дано пользователь открывает форму создания или редактирования счёта типа доход
+      Когда пользователь смотрит подписи полей даты
+      Тогда первое поле подписано «Планируемая дата поступления», второе — «Крайняя дата поступления»
+
+    Сценарий: подписи дат у счёта-расхода не изменились
+      Дано пользователь открывает форму счёта типа расход
+      Когда пользователь смотрит подписи полей даты
+      Тогда подписи остаются «Планируемая дата оплаты» и «Крайняя дата оплаты»
+  executable: true
+- id: ТР-009
+  type: ТР
+  parent: СЦ-005
+  text: Правки ИН-003 не изменяют модель данных (ACCOUNT, CONFIRMATION) и логику учёта/подтверждения
+  nfr:
+  - 'новых полей/таблиц локального хранилища — 0 (schema diff с ИН-001 пуст)'
+  - 'изменённых инвариантов учёта — 0'
+  security: { assets: [], controls: [] }
+  evidence: ТЗ §7; §3 «Не входит»
+- id: КП-009
+  type: КП
+  parent: ТР-009
+  dsl: |
+    Сценарий: модель данных не изменена
+      Дано схема данных текущей сборки
+      Когда схема сравнивается с моделью ACCOUNT/CONFIRMATION выпущенного ИН-001
+      Тогда новых полей и таблиц нет и инварианты учёта не изменены
+
+    Сценарий: подтверждение и учёт работают как прежде
+      Дано счёт с суммой
+      Когда пользователь подтверждает счёт
+      Тогда сумма и статус подтверждения сохраняются в прежнем виде
+  executable: true
+- id: ТР-011
+  type: ТР
+  parent: СЦ-003
+  text: Всплывающие уведомления (тосты) отображаются СВЕРХУ экрана; позиция тостов задаётся в рантайм-копии приложения `projects/money-mind/src/ui/ds/components.css` (правило `.b4-toast-region` — сверху, а не снизу). Общий источник дизайн-системы `Brand/Design/start/components.css` в рамках ИН-003 не изменяется
+  nfr: []
+  security: { assets: [], controls: [] }
+  evidence: customer/decisions/ИН-003-zd017-ds-scope.md; UI-спецификация §10, §11; ИН-003-H4a-r4.md; docs/arch/ИН-003/adr/002-toast-position-design-system.md; docs/arch/ИН-003/H4b.md (F1/R3)
+- id: КП-011
+  type: КП
+  parent: ТР-011
+  dsl: |
+    Сценарий: тост в приложении отображается сверху экрана
+      Дано приложение собрано из рантайм-копии дизайн-системы src/ui/ds/components.css
+      Когда на экране появляется всплывающее уведомление (тост), например подсказка при нажатии системной кнопки «назад» на S1
+      Тогда уведомление появляется в верхней части экрана, а не в нижней
+
+    Сценарий: правило позиционирования тостов задано в рантайм-копии приложения
+      Дано рантайм-копия приложения src/ui/ds/components.css
+      Когда проверяется правило .b4-toast-region
+      Тогда правило задаёт позиционирование тостов сверху (top), а не снизу (bottom)
+
+    Сценарий: общий источник дизайн-системы не изменяется
+      Дано решение владельца «только копия приложения» (customer/decisions/ИН-003-zd017-ds-scope.md)
+      Когда проверяется общий источник Brand/Design/start/components.css
+      Тогда правило .b4-toast-region в общем источнике не изменено в рамках ИН-003
+  executable: true
+
+# --- ИН-003: решения UI (kind: ui) — автор solution-ui ---
+- id: РШ-001
+  type: РШ
+  parent: ТР-001
+  kind: ui
+  choice: Название приложения «Money Mind» в подписи ярлыка и в заголовке прототипа (`appName`); витрина брендинга в прототипе
+  rationale: Заказчик утвердил название в ИН-003-H1-answers.md (Q001); отображается на устройстве в ярлыке и списке приложений
+  alternatives: [оставить прежнее название, другое пользовательское название]
+  ui_refs: [screen:branding, element:launcher__label, text:U-01]
+  evidence: ТЗ §3 НК-001; §4 НК-001; ИН-003-H1-answers.md (Q001)
+- id: РШ-002
+  type: РШ
+  parent: ТР-002
+  kind: ui
+  choice: "Иконка launcher — копия `Brand/Icons/B⁴e Money Mind Icon.svg`; скругление в витрине (border-radius 22%)"
+  rationale: Утверждённый заказчиком файл иконки (ИН-003-H1-answers.md Q001); прежняя иконка не отображается
+  alternatives: [прежняя иконка, иная иконка ДС]
+  ui_refs: [screen:branding, element:launcher__icon, asset:assets/money-mind-icon.svg]
+  evidence: ТЗ §3 НК-001; §6; ИН-003-H1-answers.md (Q001)
+- id: РШ-003
+  type: РШ
+  parent: ТР-003
+  kind: ui
+  choice: Внутри одного дня (совпадение `data-day`) карточка дохода `mm-card--in` (`data-order=1`) выше карточки расхода `mm-card--out` (`data-order=2`); метка `mm-day-mark`
+  rationale: Правило вторичной сортировки поверх порядка по дате; модель данных и порядок дней не меняются
+  alternatives: [перемешивание доходов и расходов в дне, сортировка по сумме]
+  ui_refs: [screen:view-home, element:mm-card--in, element:mm-card--out, element:mm-day-mark, text:U-09, text:U-10]
+  evidence: ТЗ §3 НК-004; §4 НК-004; §7
+- id: РШ-004
+  type: РШ
+  parent: ТР-004
+  kind: ui
+  choice: Системная «назад» на S2/S3 обрабатывается `mmBack()` и переводит на S1, не закрывая приложение
+  rationale: "Воспроизведённый дефект — на экране создания «назад» закрывал приложение; правка подтверждена и для S3 (H3 R1)"
+  alternatives: [закрывать приложение, оставить прежнее поведение]
+  ui_refs: [screen:view-create, screen:view-edit, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); ИН-003-H3.md (R1)
+- id: РШ-005
+  type: РШ
+  parent: ТР-005
+  kind: ui
+  choice: Системная «назад» на S4 обрабатывается `mmBack()` — переход на предыдущий экран (S1), приложение не закрывается
+  rationale: H3 R2 расширяет НК-005 на все экраны приложения
+  alternatives: [закрывать приложение]
+  ui_refs: [screen:view-success-create, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2)
+- id: РШ-006
+  type: РШ
+  parent: ТР-006
+  kind: ui
+  choice: Системная «назад» при открытом D1 закрывает диалог, оставляя пользователя на S3
+  rationale: H3 R2 — охват диалога удаления; приложение не закрывается
+  alternatives: [закрывать приложение, игнорировать нажатие]
+  ui_refs: [screen:dlg-delete, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2)
+- id: РШ-007
+  type: РШ
+  parent: ТР-007
+  kind: ui
+  choice: Системная «назад» на S1 не выходит из приложения (тост-подсказка «Вы в приложении»)
+  rationale: "Ответ заказчика H1 Q002 — на главном экране «назад» остаётся в приложении"
+  alternatives: [закрывать приложение]
+  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002)
+- id: РШ-008
+  type: РШ
+  parent: ТР-008
+  kind: ui
+  choice: Подписи полей даты зависят от типа счёта — при «Доход» «Планируемая/Крайняя дата поступления», при «Расход» «…оплаты» (`syncDateLabels` для S2/S3)
+  rationale: "НК-008/H1 Q003 — у дохода меняются оба поля; поля plan_day/due_day не переименовываются"
+  alternatives: [единая подпись «дата оплаты» для всех, отдельные поля для дохода]
+  ui_refs: [screen:view-create, screen:view-edit, element:data-date-label, text:U-05, text:U-06, text:U-07, text:U-08]
+  evidence: ТЗ §3 НК-008; §4 НК-008; §7; ИН-003-H1-answers.md (Q003)
+
+# --- ИН-003: решения архитектуры (kind: arch) — автор solution-architecture ---
+- id: РШ-009
+  type: РШ
+  parent: ТР-001
+  kind: arch
+  choice: 'Название приложения «Money Mind» задаётся конфигурацией оболочки/манифеста (`appName`, `android:label`), а не UI-кодом'
+  rationale: Брендинг — свойство оболочки Android/Capacitor, видимое в ярлыке и списке приложений; UI-спецификация показывает витрину конечного вида
+  alternatives: [менять текст в UI-коде, оставить прежнее имя]
+  ui_refs: [screen:branding, element:launcher__label, text:U-01]
+  evidence: ТЗ §3 НК-001; §4 НК-001; docs/arch/ИН-003/architecture.md §8; ИН-003-H1-answers.md (Q001)
+- id: РШ-010
+  type: РШ
+  parent: ТР-002
+  kind: arch
+  choice: 'Иконка launcher — launcher-ресурсы сборки, генерируемые из утверждённого исходника `Brand/Icons/B⁴e Money Mind Icon.svg`'
+  rationale: Один утверждённый исходник конвертируется в ресурсы Android при сборке, не дублируется вручную в UI
+  alternatives: [хранить растровые ресурсы вручную, прежняя иконка]
+  ui_refs: [screen:branding, element:launcher__icon, asset:Brand/Icons/B⁴e Money Mind Icon.svg]
+  evidence: ТЗ §3 НК-001; §6; docs/arch/ИН-003/architecture.md §8; ИН-003-H1-answers.md (Q001)
+- id: РШ-011
+  type: РШ
+  parent: ТР-003
+  kind: arch
+  choice: Вторичная сортировка «доход выше расхода» при совпадении дня — компаратор слоя представления (`MonthViewService`), данных не вводит
+  rationale: Правило порядка — производное отображения поверх существующего порядка по дате; модель данных и порядок дней не меняются
+  alternatives: [хранить поле порядка в БД, сортировать по сумме]
+  ui_refs: [screen:view-home, element:mm-card--in, element:mm-card--out]
+  evidence: ТЗ §3 НК-004; §4 НК-004; §7; docs/arch/ИН-003/architecture.md §6
+- id: РШ-012
+  type: РШ
+  parent: ТР-004
+  kind: arch
+  choice: 'Системная «назад» на S2/S3 — перехват `backButton` (плагин `@capacitor/app`) и переход на S1 через единый маршрутизатор; `exitApp` не вызывается'
+  rationale: Дефект закрытия приложения на S2 устраняется перехватом до обработки ОС; единый роутер исключает дублирование (docs/arch/ИН-003/adr/001-back-button-capacitor.md)
+  alternatives: [поведение по умолчанию, обработчик в каждом экране]
+  ui_refs: [screen:view-create, screen:view-edit, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); ИН-003-H3.md (R1); docs/arch/ИН-003/architecture.md §5
+- id: РШ-013
+  type: РШ
+  parent: ТР-005
+  kind: arch
+  choice: 'Системная «назад» на S4 — тот же маршрутизатор: переход на предыдущий экран (S1), приложение не закрывается'
+  rationale: НК-005/H3 R2 распространяет обработку на все экраны; инвариант «назад не завершает приложение» един для S1–S4, D1
+  alternatives: [закрывать приложение, поведение по умолчанию]
+  ui_refs: [screen:view-success-create, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2); docs/arch/ИН-003/architecture.md §5
+- id: РШ-014
+  type: РШ
+  parent: ТР-006
+  kind: arch
+  choice: 'Системная «назад» при открытом D1 — маршрутизатор закрывает диалог, оставляя пользователя на S3; приложение не закрывается'
+  rationale: Модальный диалог — состояние поверх S3; «назад» снимает верхний слой, а не завершает приложение (H3 R2)
+  alternatives: [закрывать приложение, игнорировать нажатие]
+  ui_refs: [screen:dlg-delete, element:sys-bar, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H3.md (R2); docs/arch/ИН-003/architecture.md §5
+- id: РШ-015
+  type: РШ
+  parent: ТР-007
+  kind: arch
+  choice: 'Системная «назад» на S1 — остаёмся в приложении (тост-подсказка); `exitApp` не вызывается'
+  rationale: Ответ H1 Q002 — на главном экране «назад» остаётся в приложении; выход пользователь выполняет штатно средствами ОС
+  alternatives: [закрывать приложение на S1]
+  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
+  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); docs/arch/ИН-003/architecture.md §5, ADR-001
+- id: РШ-016
+  type: РШ
+  parent: ТР-008
+  kind: arch
+  choice: Подписи полей даты — производные представления от `type` (`syncDateLabels`); поля `plan_day`/`due_day` не переименовываются
+  rationale: Меняется только текст подписи; id/`for` и поля сохраняются — доступность и модель данных не затронуты
+  alternatives: [единая подпись для всех, отдельные поля для дохода]
+  ui_refs: [screen:view-create, screen:view-edit, element:data-date-label, text:U-05, text:U-06, text:U-07, text:U-08]
+  evidence: ТЗ §3 НК-008; §4 НК-008; §7; docs/arch/ИН-003/architecture.md §7
+- id: РШ-017
+  type: РШ
+  parent: ТР-009
+  kind: arch
+  choice: 'Подтверждение неизменности модели данных: схемы `ACCOUNT`/`CONFIRMATION` и `schema_version` = 1 без изменений; миграций нет'
+  rationale: Все правки — отображение/текст/навигация/брендинг; schema diff с ИН-001 пуст, инварианты учёта не меняются (ТЗ §7)
+  alternatives: [ввести поля для правок, поднять версию схемы]
+  ui_refs: []
+  evidence: ТЗ §7; §3 «Не входит»; docs/arch/ИН-003/data-model.md; archive/ИН-001/docs/arch/data-model.md
+- id: РШ-018
+  type: РШ
+  parent: ТР-010
+  kind: arch
+  choice: Заголовок с датой над группой дня — производное рендера (`mm-day-heading`); скрывается, если все карточки дня скрыты; поле данных не вводится
+  rationale: Заголовок дня вычисляется из даты вхождения; данных не добавляет, согласован с UI (r4)
+  alternatives: [хранить заголовок в данных, прежняя одиночная метка дня]
+  ui_refs: [screen:view-home, element:mm-day-heading, text:U-09]
+  evidence: ТЗ §3 НК-004; §4 НК-004; UI-спецификация §13; ИН-003-H4a-r4.md; docs/arch/ИН-003/architecture.md §6
+- id: РШ-019
+  type: РШ
+  parent: ТР-011
+  kind: arch
+  choice: 'Позиция тостов — правка `.b4-toast-region` (`bottom` → `top`) только в рантайм-копии приложения `projects/money-mind/src/ui/ds/components.css`; прочие свойства и анимация `b4-toast-in` не меняются. Общий источник дизайн-системы `Brand/Design/start/components.css` не изменяется (решение владельца «только копия приложения»)'
+  rationale: 'Принятый UI (H4a-r4) требует тосты сверху. Решение владельца (customer/decisions/ИН-003-zd017-ds-scope.md): правка вносится только в рантайм-копию приложения; общий источник ДС намеренно не меняется. Расхождения прототип/поставка нет — источник не трогается; замечание H4b F1 закрыто решением, риск R3 снят. Владелец задачи — G5 (decomposition/cicd/implementer); КП-011 проверяется по рантайм-копии'
+  alternatives: [оставить тосты снизу (расхождение с UI), править общий источник ДС (отклонено решением владельца), локальный оверрайд в CSS приложения поверх ДС]
+  ui_refs: [screen:view-home, screen:dlg-delete, element:b4-toast-region, text:U-11, text:U-12]
+  evidence: customer/decisions/ИН-003-zd017-ds-scope.md; UI-спецификация §10, §11; ИН-003-H4a-r4.md; docs/arch/ИН-003/adr/002-toast-position-design-system.md; docs/arch/ИН-003/architecture.md §2, §9; docs/arch/ИН-003/H4b.md (F1/R3)
+
+# --- ИН-003: задачи (ЗД) — автор decomposition ---
+- id: ЗД-010
+  type: ЗД
+  parent: РШ-009
+  title: 'Брендинг оболочки: имя приложения «Money Mind»'
+  input_contract: 'ТР-001/КП-001; РШ-001, РШ-009; текущие appName в capacitor.config.ts и android:label (= «Счета»)'
+  output_contract: 'appName в capacitor.config.ts и строки app_name/title_activity_main в Android-манифесте — «Money Mind»; ярлык и список приложений показывают «Money Mind». F4: имя — свойство оболочки/манифеста, а не UI-код'
+  test_refs: [КП-001]
+  ui_refs: [screen:branding, element:launcher__label, text:U-01]
+  depends_on: []
+  write_files:
+  - capacitor.config.ts
+  - android/app/src/main/res/values/strings.xml
+  parallel_group: pg-shell
+- id: ИК-010
+  type: ИК
+  parent: ЗД-010
+  commit: 1994231
+  test_refs:
+  - tests/device/app-name.test.ts
+  sbom_ref: null
+- id: ЗД-011
+  type: ЗД
+  parent: РШ-010
+  title: 'Брендинг оболочки: иконка launcher из утверждённого SVG'
+  input_contract: 'ТР-002/КП-002; РШ-002, РШ-010; исходник Brand/Icons/B⁴e Money Mind Icon.svg (только чтение)'
+  output_contract: 'launcher-ресурсы Android (adaptive icon: foreground/background по плотностям mdpi..xxxhdpi и round) сгенерированы из утверждённого SVG; на устройстве отображается эта иконка, прежняя не показывается. F4: способ конвертации (Android Studio Image Asset / скрипт) выбирает исполнитель; исходник не дублируется в UI-код'
+  test_refs: [КП-002]
+  ui_refs: [screen:branding, element:launcher__icon, asset:Brand/Icons/B⁴e Money Mind Icon.svg]
+  depends_on: []
+  write_files:
+  - android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+  - android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+  - android/app/src/main/res/values/ic_launcher_background.xml
+  - android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+  - android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+  - android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+  - android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+  - android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+  - android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+  - android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+  - android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+  - android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+  - android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+  - android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+  - android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+  - android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+  - android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+  - android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+  parallel_group: pg-shell
+- id: ЗД-012
+  type: ЗД
+  parent: РШ-011
+  title: 'Порядок в дне: доход выше расхода'
+  input_contract: 'ТР-003/КП-003; РШ-003, РШ-011; Occurrence[] из MonthViewService.build (контракт не меняется)'
+  output_contract: 'внутри одного дня (совпадение planDate) вхождения type=in идут выше type=out; между днями сохраняется прежний порядок по возрастанию planDay (sort стабилен); модель данных не меняется'
+  test_refs: [КП-003]
+  ui_refs: [screen:view-home, element:mm-card--in, element:mm-card--out]
+  depends_on: []
+  write_files:
+  - src/services/month-view-service.ts
+  - tests/services/month-view-service.test.ts
+  parallel_group: pg-ui
+- id: ЗД-013
+  type: ЗД
+  parent: РШ-018
+  title: 'Заголовок дня над группой карточек'
+  input_contract: 'ТР-010/КП-010; РШ-018; Occurrence[] из build; UI-спецификация §13 (mm-day-heading)'
+  output_contract: 'над каждой группой карточек одного дня выводится заголовок «<число> <месяц целым словом>» (напр. «5 ноября»); заголовок скрывается, если все карточки дня скрыты; поле данных не вводится'
+  test_refs: [КП-010, КП-003]
+  ui_refs: [screen:view-home, element:mm-day-heading, text:U-09]
+  depends_on: []
+  write_files:
+  - src/ui/screens/home.js
+  - src/ui/styles/home.css
+  - tests/ui/home.e2e.spec.ts
+  parallel_group: pg-ui
+- id: ЗД-014
+  type: ЗД
+  parent: РШ-012
+  title: 'Системная кнопка «назад» S1–S4, D1'
+  input_contract: 'ТР-004..ТР-007 / КП-004..КП-007; РШ-012..РШ-015; таблица mmBack() UI-спецификация §3; adr/001'
+  output_contract: 'событие backButton (плагин @capacitor/app) направляется в единый роутер: S2/S3/S4 → S1, D1 → закрытие диалога (остаёмся на S3), S1 → остаёмся в приложении с тостом-подсказкой; App.exitApp() не вызывается ни на одном экране. F4: версия/вызов плагина уточняются исполнителем (Capacitor 6.x)'
+  test_refs: [КП-004, КП-005, КП-006, КП-007]
+  ui_refs: [screen:view-create, screen:view-edit, screen:view-success-create, screen:dlg-delete, screen:view-home, action:mmBack]
+  depends_on: []
+  write_files:
+  - src/ui/app.js
+  - package.json
+  - package-lock.json
+  - tests/ui/navigation.e2e.spec.ts
+  parallel_group: pg-nav
+- id: ЗД-015
+  type: ЗД
+  parent: РШ-016
+  title: 'Подписи полей даты у счёта-дохода'
+  input_contract: 'ТР-008/КП-008; РШ-008, РШ-016; форма S2/S3 (account-form.js), поля plan_day/due_day'
+  output_contract: 'для счёта типа доход подписи — «Планируемая дата поступления» и «Крайняя дата поступления»; для расхода — «…оплаты»; id/for и поля не переименовываются — доступность и модель данных не затрагиваются'
+  test_refs: [КП-008]
+  ui_refs: [screen:view-create, screen:view-edit, element:data-date-label, text:U-05, text:U-06, text:U-07, text:U-08]
+  depends_on: []
+  write_files:
+  - src/ui/screens/account-form.js
+  - tests/ui/account-form.e2e.spec.ts
+  parallel_group: pg-ui
+- id: ЗД-016
+  type: ЗД
+  parent: РШ-017
+  title: 'Гарантия неизменности модели данных'
+  input_contract: 'ТР-009/КП-009; РШ-017; текущая схема (schema_version=1) и модель ИН-001 (ACCOUNT, CONFIRMATION)'
+  output_contract: 'тест сравнивает схему текущей сборки с моделью ИН-001: новых полей/таблиц нет, schema_version не изменён, инварианты учёта сохранены; миграций нет'
+  test_refs: [КП-009]
+  depends_on: []
+  write_files:
+  - tests/data/schema-diff.test.ts
+  parallel_group: pg-verify
+- id: ЗД-017
+  type: ЗД
+  parent: РШ-019
+  title: 'Позиция тостов сверху в рантайм-копии дизайн-системы приложения'
+  input_contract: 'ТР-011/КП-011; РШ-019; adr/002; правило .b4-toast-region в рантайм-копии приложения src/ui/ds/components.css'
+  output_contract: 'правило .b4-toast-region в рантайм-копии приложения src/ui/ds/components.css позиционирует тосты сверху (top), а не снизу (bottom); прочие свойства и анимация b4-toast-in не меняются. Общий источник дизайн-системы Brand/Design/start/components.css не изменяется (решение владельца «только копия приложения», customer/decisions/ИН-003-zd017-ds-scope.md). Проверка КП-011 охватывает позицию тостов в приложении и неизменность общего источника'
+  test_refs: [КП-011]
+  ui_refs: [screen:view-home, screen:dlg-delete, element:b4-toast-region, text:U-11, text:U-12]
+  depends_on: []
+  write_files:
+  - src/ui/ds/components.css
+  - tests/ui/toast.e2e.spec.ts
+  parallel_group: pg-ui
+- id: ЗД-018
+  type: ЗД
+  parent: РШ-001
+  title: 'Заголовок верхней панели S1 — «Money Mind»'
+  input_contract: 'ТР-012/КП-012; РШ-001 (решение UI о названии «Money Mind», U-01); UI-спецификация §5 (U-01), §11 (r2 п.3); текущий заголовок верхней панели S1 «Счета <Месяц> <Год>» в src/ui/screens/home.js'
+  output_contract: 'верхняя панель главного экрана S1 выводит заголовок «Money Mind»; прежний заголовок «Счета <Месяц> <Год>» не отображается ни в каком месяце и ни в каком состоянии списка; разметка и классы верхней панели ИН-001 не меняются'
+  test_refs: [КП-012]
+  ui_refs: [screen:view-home, text:U-01]
+  depends_on: [ЗД-013]
+  write_files:
+  - src/ui/screens/home.js
+  - tests/ui/home.e2e.spec.ts
+  parallel_group: pg-home-header
+
+# --- ИН-003: изменения кода (ИК) — автор implementer ---
+- id: ИК-011
+  type: ИК
+  parent: ЗД-011
+  commit: '6830867'
+  test_refs:
+  - tests/device/launcher-icon.test.ts
+  sbom_ref: null
+- id: ИК-012
+  type: ИК
+  parent: ЗД-012
+  commit: '6ed2fd3'
+  test_refs:
+  - tests/services/month-view-service.test.ts
+  sbom_ref: null
+- id: ИК-013
+  type: ИК
+  parent: ЗД-013
+  commit: 'fc6b7b6'
+  test_refs:
+  - tests/ui/home.e2e.spec.ts
+  sbom_ref: null
+- id: ИК-014
+  type: ИК
+  parent: ЗД-018
+  commit: 'f64f26d'
+  test_refs:
+  - tests/ui/home.e2e.spec.ts
+  sbom_ref: null
+- id: ИК-015
+  type: ИК
+  parent: ЗД-015
+  commit: '9c1ae3b'
+  test_refs:
+  - tests/ui/account-form.e2e.spec.ts
+  sbom_ref: null
+- id: ИК-016
+  type: ИК
+  parent: ЗД-016
+  commit: '2959b00'
+  test_refs:
+  - tests/data/schema-diff.test.ts
+  sbom_ref: null
+- id: ИК-017
+  type: ИК
+  parent: ЗД-014
+  commit: '1d4da24'
+  test_refs:
+  - tests/ui/navigation.e2e.spec.ts
+  sbom_ref: null
+- id: ИК-018
+  type: ИК
+  parent: ЗД-017
+  commit: '72b9c6d'
+  test_refs:
+  - tests/ui/toast.e2e.spec.ts
+  sbom_ref: null

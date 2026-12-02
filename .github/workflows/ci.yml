@@ -5,6 +5,12 @@
 # Доставка конечному пользователю — скачивание APK из GitHub Releases (customer/guides/deploy.md).
 # Self-hosted сервер (VPS/домен/TLS/Docker-хост) не используется: приложение локальное.
 # Секреты — только имена; значения хранятся в GitHub Secrets репозитория.
+#
+# ИН-003 (дельта поставки): имя приложения «Money Mind» и launcher-иконка задаются
+# оболочкой Android/Capacitor (capacitor.config.ts, res/strings.xml, res/mipmap);
+# launcher-ресурсы собираются скриптом infra/scripts/gen-launcher-icons.sh из
+# infra/assets/app-icon.svg (копия утверждённого исходника). Обработка системной
+# «назад» — плагин @capacitor/app (зависимость npm, ставится `npm ci`).
 name: ci
 
 on:
@@ -147,6 +153,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Install icon tooling (librsvg)
+        # ТР-002: утверждённый SVG-исходник иконки конвертируется в PNG для @capacitor/assets.
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin
+
+      - name: Generate launcher icons
+        # ТР-002/КП-002 (ИН-003): launcher-ресурсы генерируются при сборке из
+        # infra/assets/app-icon.svg — копии утверждённого Brand/Icons/B⁴e Money Mind Icon.svg.
+        run: bash infra/scripts/gen-launcher-icons.sh
 
       - name: Build web assets
         run: npm run build
