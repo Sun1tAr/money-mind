@@ -285,3 +285,7 @@
 | 2026-12-02T09:50:00Z | project-manager | Волна 5 завершена; запуск волны 6: ЗД-010 (интеграция) | `state/run.json` |
 | 2026-12-02T10:00:00Z | implementer | ЗД-010: интеграция CategoryService в композицию (ctx.category/ctx.categories); e2e 62/62, unit 175/175; commit a277571; Handoff принят | `src/ui/`, `tests/ui/` |
 | 2026-12-02T10:00:00Z | project-manager | Views перегенерированы (`--check`=0, 82 узла); реализация (11 ЗД) завершена; запуск `reviewer` (G6) | `docs/views/ИН-004/` |
+| 2026-12-02T10:10:00Z | reviewer | `review`: 11/11 отчётов ЗД-001…011 — approve (0 блокеров); покрытие 99.13%; security-контроли подтверждены; Handoff принят | `docs/reviews/ИН-004/` |
+| 2026-12-02T10:10:00Z | project-manager | G6 machine-verdict: `pass` (commit c74e1a3); ИН-004 → `acceptance`; H6 поставлен заказчику | `state/gates/ИН-004/G6-c74e1a3.json` |
+| 2026-12-02T10:20:00Z | заказчик | H6 approved: «тогда подтверждаю локально и идем в сборку» (локальная приёмка принята) | `customer/approvals/ИН-004-H6.md` |
+| 2026-12-02T10:25:00Z | project-manager | H6 machine-verdict: `pass` (commit c74e1a3); релиз зафиксирован; ИН-004 → `stabilizing`; публикация — за человеком (слияние в main → GitHub Actions) | `state/releases/ИН-004-c74e1a3.yaml`, `state/run.json` |
