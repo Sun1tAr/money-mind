@@ -8,5 +8,6 @@
 | ИН-006-H5 | H5: разрядка накопителя — создание ИН-006 (ГР-004) | 2026-12-02 | approved | [ИН-006-H5.md](ИН-006-H5.md) |
 | ИН-006-Q-answers | Ответы на вопросы ИН-006-Q001…Q003 | 2026-12-02 | recorded | [ИН-006-Q-answers.md](ИН-006-Q-answers.md) |
 | ИН-006-FLAG_SECURE-exception | Soft-исключение: FLAG_SECURE не реализуется (Security Champion + PO) | 2026-12-02 | approved | [ИН-006-FLAG_SECURE-exception.md](ИН-006-FLAG_SECURE-exception.md) |
+| ИН-006-TM-N7-acceptance | Принятие остаточного риска TM-N7 (переход в банк, Security Champion + PO) | 2026-12-02 | approved | [ИН-006-TM-N7-acceptance.md](ИН-006-TM-N7-acceptance.md) |
 
 > Решения по закрытым ИН-001, ИН-003 и ИН-004 перенесены в `archive/ИН-001/decisions/`, `archive/ИН-003/decisions/` и `archive/ИН-004/decisions/`.
