@@ -315,3 +315,4 @@
 | 2026-12-02T11:34:55Z | project-manager | G1 pass (commit e20e877, loops 1); IN-006: H2 raised - TZ approval (README updated) | `state/gates/ИН-006/G1-e20e877.json` |
 | 2026-12-02T11:37:54Z | project-manager | Записаны ответы заказчика ИН-006-Q001..Q003 (customer/decisions/ИН-006-Q-answers.md); вопросы убраны из inbox | `customer/decisions/ИН-006-Q-answers.md` |
 | 2026-12-02T11:38:38Z | project-manager | H2 approved (ИН-006): ТЗ согласовано; запись customer/approvals/ИН-006-H2.md | `customer/approvals/ИН-006-H2.md` |
+| 2026-12-02T11:38:56Z | project-manager | G2 pass (commit 0c3c258); ИН-006: этап back_translation | `state/gates/ИН-006/G2-0c3c258.json` |
