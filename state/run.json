@@ -8,8 +8,8 @@
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
   "base": "main",
-  "status": "waiting_human",
-  "waiting_hitl": { "id": "H4b", "who": "Security Champion (человек)", "record": "customer/approvals/ИН-006-H4b.md", "rev": 1, "asked_at": "2026-12-02T12:07:34Z" },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "evidence": ["docs/initiatives/ИН-006/ТЗ.md"], "loops": 1, "at": "2026-12-02T11:34:35Z" },
     "G2": { "status": "passed", "verdict": "state/gates/ИН-006/G2-0c3c258.json", "evidence": ["customer/approvals/ИН-006-H2.md"], "loops": 0, "at": "2026-12-02T11:38:42Z" },
@@ -21,7 +21,8 @@
     "H5": { "status": "approved", "rev": 1, "at": "2026-12-02T11:28:39Z", "by": "PO", "record": "customer/decisions/ИН-006-H5.md" },
     "H2": { "status": "approved", "rev": 1, "at": "2026-12-02T11:38:27Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H2.md" },
     "H3": { "status": "approved", "rev": 1, "at": "2026-12-02T11:41:50Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H3.md" },
-    "H4a": { "status": "approved", "rev": 3, "at": "2026-12-02T11:59:35Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H4a-r3.md" }
+    "H4a": { "status": "approved", "rev": 3, "at": "2026-12-02T11:59:35Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H4a-r3.md" },
+    "H4b": { "status": "approved", "rev": 1, "at": "2026-12-02T12:12:13Z", "by": "Delivery Lead (агент) + Security Champion", "record": "customer/approvals/ИН-006-H4b.md" }
   },
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {},
@@ -31,5 +32,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T12:07:34Z"
+  "updated_at": "2026-12-02T12:12:13Z"
 }

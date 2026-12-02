@@ -329,3 +329,4 @@
 | 2026-12-02T12:05:59Z | solution-architecture | ИН-006: arch (13 РШ arch, 5 ADR, STRIDE), risk high; gen-views --check=0 (55 узлов) | `docs/arch/ИН-006/` |
 | 2026-12-02T12:07:43Z | delivery-lead | H4b: approve (рекомендация), risk high, Security Champion required; F-01..F-08 (условия до G5/G6) | `docs/arch/ИН-006/H4b.md` |
 | 2026-12-02T12:07:43Z | project-manager | H4b поставлен: нужна подпись Security Champion (risk high) | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T12:12:28Z | project-manager | H4b approved (ИН-006): Delivery Lead (агент) + Security Champion (risk high); запись customer/approvals/ИН-006-H4b.md | `customer/approvals/ИН-006-H4b.md` |
