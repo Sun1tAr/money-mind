@@ -4,83 +4,100 @@ initiative: ИН-006
 title: 'Сводное ревью ИН-006 (G6): открытие способа оплаты, выбор приложения/банка, категории, e2e в CI'
 author: reviewer
 stage: G6
-verdict: request_changes
-commit: a702532
-range: 559291b..a702532
+verdict: approve
+commit: f810deb
+range: 559291b..f810deb
+cycles: 2
 risk: high
 ---
 
-# Сводное ревью ИН-006 (G6)
+# Сводное ревью ИН-006 (G6) — approve (цикл 2)
 
-Ревью независимое, по diff `559291b..HEAD` (`a702532`), КП-016…028, `docs/ui/ИН-006/UI-спецификация.md`,
-`docs/arch/ИН-006/**` и Handoff'ам реализации. Код не изменялся.
+Ревью независимое, по diff `559291b..f810deb` (`f810deb`), КП-016…028,
+`docs/ui/ИН-006/UI-спецификация.md`, `docs/arch/ИН-006/**` (ADR-006, contracts, architecture,
+threat-model, runtime) и Handoff'ам реализации. Код не изменялся.
 
-**Итоговый вердикт: `request_changes`** — найдены 2 дефекта уровня Blocker в режиме «Банк»
-(ЗД-021, ЗД-022, ЗД-028). Остальные ЗД — `approve`.
+**Итоговый вердикт: `approve`.** Цикл 1 (`a702532`) дал `request_changes` по DEF-01/02 (Blocker),
+DEF-03 (Major), DEF-04 (Minor), DEF-05 (Info). В цикле 2 все блокеры и замечания закрыты;
+новых Blocker/Major нет.
 
-## Вердикты по ЗД
+## История циклов
+
+| Цикл | Коммит | Вердикт | Что нашли |
+|---|---|---|---|
+| 1 | `a702532` | request_changes | DEF-01/02 Blocker, DEF-03 Major, DEF-04 Minor, DEF-05 Info |
+| 2 | `f810deb` | **approve** | DEF-01/02/04/05 устранены; DEF-03 покрыт soft-исключением |
+
+## Вердикты по ЗД (итог цикла 2)
 
 | ЗД | Тема | Вердикт | Отчёт |
 |---|---|---|---|
 | ЗД-019 | Схема v3 `name_key`, миграция v2→v3 | approve | `ЗД-019-020.md` |
 | ЗД-020 | Доменные типы и валидация | approve | `ЗД-019-020.md` |
-| ЗД-021 | Нативный мост, `<queries>`, package visibility | **request_changes** | `ЗД-021-022.md` |
-| ЗД-022 | `PaymentOpener`, формат deep link банка (F-03) | **request_changes** | `ЗД-021-022.md` |
+| ЗД-021 | Нативный мост, `<queries>`, package visibility | **approve** | `ЗД-021-022.md` |
+| ЗД-022 | `PaymentOpener`, формат deep link банка (F-03) | **approve** | `ЗД-021-022.md` |
 | ЗД-023 | Репозитории `rename`/`remove`, счётчики | approve | `ЗД-023-025.md` |
-| ЗД-024 | `CategoryService` rename/remove/listWithCounts | approve | `ЗД-023-025.md` |
+| ЗД-024 | `CategoryService` rename/remove/listWithCounts | **approve** | `ЗД-023-025.md` |
 | ЗД-025 | `AccountService` `payment_value` режима app | approve | `ЗД-023-025.md` |
 | ЗД-026 | UI S5, D4, D5 | approve | `ЗД-026-029.md` |
 | ЗД-027 | UI S2/S3 поле «Приложение», лист PICK | approve | `ЗД-026-029.md` |
-| ЗД-028 | UI S1, кнопка-стрелка, лист CHOOSE | **request_changes** | `ЗД-026-029.md` |
+| ЗД-028 | UI S1, кнопка-стрелка, системный chooser банка | **approve** | `ЗД-026-029.md` |
 | ЗД-029 | Интеграция UI (app.js, роутер S5) | approve | `ЗД-026-029.md` |
 | ЗД-030 | CI: шаг Playwright e2e | approve | `ЗД-030.md` |
 
-## Дефекты
+## Дефекты цикла 1 — статус
 
-| id | Severity | Суть | Привязка | Файл |
+| id | Severity | Суть | Статус | Evidence |
 |---|---|---|---|---|
-| **DEF-01** | Blocker (high) | Режим «Банк»: нажатие стрелки вызывает `PaymentOpener.open('bank', …)` (это **выполняет** внешний переход через `openBank`), после чего открывается HTML-лист CHOOSE с `onSelect: () => {}`. Переход не связан с выбором; лист «мёртвый». | ТР-018, ТР-021, ТР-022; КП-016, КП-019, КП-022, КП-023; UI §3 CHOOSE; ADR-001/002 | `src/ui/screens/home.js:480-495` |
-| **DEF-02** | Blocker (high) | Формат deep link банка `bank://pay?requisite=…`: (а) `openBank` перед запуском делает `queryIntentActivities(...).isEmpty()` — на Android 11+ результат фильтруется видимостью пакетов, а `<queries>` объявляет только scheme `https`, не `bank` → ложный `no-handler`; (б) схема `bank://` не зарегистрирована реальными банковскими приложениями, поэтому КП-022 на устройстве недостижим. Требует проверки на устройстве. | ТР-021, КП-019/022/023; F-03, F-04; TM-N7, TM-N8; contracts §7 | `src/services/payment-opener.ts:76-78`, `android/.../ExternalNavigationPlugin.java:133-154`, `android/app/src/main/AndroidManifest.xml:8-19` |
-| **DEF-03** | Major (medium) | Soft-контроль `FLAG_SECURE` не оформлен: запись в `customer/decisions/` с подписями Security Champion и PO (или явный отказ) отсутствует. Остаточный риск I3/TM-N1 (средний) остаётся открытым. Условие H4b F-05, срок G6. | H4b F-05; threat-model §5/§6; ADR-004 | `customer/decisions/` |
-| **DEF-04** | Minor (low) | `CategoryService.create` не проверяет уникальность имени (в отличие от `rename`): дубликат ловится только уникальным индексом БД → исключение → D3/S5 показывают общую ошибку «Не удалось создать категорию» вместо ошибки поля. Целостность держится, UX хуже. | ТР-023; data-model инвариант 1; contracts §4 | `src/services/category-service.ts:84-91` |
-| **DEF-05** | Info | `listBankApps` листа CHOOSE = `listInstalledApps()` (все launcher-приложения), а не банки; заголовок/пустое состояние — про банки. Семантическое расхождение; устраняется вместе с DEF-01. | ТР-018/ТР-022; КП-019/КП-023; UI §3 CHOOSE | `src/ui/screens/home.js:459-464` |
+| **DEF-01** | Blocker (high) | Режим «Банк»: `open('bank')` выполнял переход и открывал «мёртвый» HTML-лист CHOOSE (`onSelect: () => {}`) | **закрыт** | `f7d1de5`: `home.js:474-490` — один `openPayment`, HTML-лист удалён; ADR-006 §6 |
+| **DEF-02** | Blocker (high) | Формат `bank://…` + предпроверка `queryIntentActivities` → ложный `no-handler`; нерабочая схема | **закрыт** | `7259a33`: `openBank` без предпроверки, `createChooser`, `ClipData`, `ActivityNotFoundException`→`no-handler`; манифест без `ACTION_VIEW` |
+| **DEF-03** | Major (medium) | Soft-контроль `FLAG_SECURE` не оформлен | **закрыт** (soft) | `customer/decisions/ИН-006-FLAG_SECURE-exception.md` — `status: approved`, подписи Security Champion + PO |
+| **DEF-04** | Minor (low) | `CategoryService.create` без проверки уникальности | **закрыт** | `926a553`: `create` передаёт существующие имена (как `rename`); тест DEF-04 |
+| **DEF-05** | Info | Лист CHOOSE заполнялся всеми launcher-приложениями | **закрыт** | `f7d1de5`: `choose-sheet.js` удалён, `listBankApps` удалён; CHOOSE = системный chooser ОС |
 
-Blocker: 2. Major: 1. Minor: 1. Info: 1.
+Blocker: 0. Major: 0. Блокирующих замечаний нет (наблюдение N-03 — Minor, не блокирует).
+Проверка DEF-03: запись содержит `hitl: H4b`,
+`status: approved`, дословный ответ заказчика, остаточный риск (средний), компенсирующие контроли,
+срок пересмотра (2027-03-02), подписи Security Champion и PO — соответствует условию H4b F-05.
 
-## Проверки (независимо, на `a702532`)
+## Проверки (независимо, на `f810deb`)
 
-- Unit: `npm test` — **250 passed / 0 fail**.
-- E2E: `npm run test:e2e` (Playwright/Chromium) — **91 passed**.
-- Покрытие: `npm run test:coverage` — **строк 98.82 %** (≥ 70 %), ветвей 94.08 %.
-- `npm run lint` — чисто. `npm run typecheck` (`tsc --noEmit`) — чисто.
+- Unit: `npm test` — **256 passed / 0 fail**.
+- E2E: `npm run test:e2e` (Playwright/Chromium) — **90 passed / 0 fail**.
+- Покрытие: `npm run test:coverage` — **строк 98.82 %** (≥ 70 %), ветвей 94.1 %, функций 96.49 %.
+- `npm run lint` (`eslint src tests`) — чисто. `npm run typecheck` (`tsc --noEmit`) — чисто.
 - Java-плагин не компилировался, Android SDK/эмулятор недоступны: внешние intent'ы и системный
-  chooser **в автоматических тестах не воспроизводятся** (F-02) — только инструктированная ручная
-  проверка на устройстве. DEF-02 из этого ограничения и выведен.
+  chooser в автоматических тестах **не воспроизводятся** (F-02) — только инструктированная ручная
+  проверка на устройстве. Это ограничение сохраняется (см. «Осталось»).
 
 ## Безопасность (threat-model ИН-006)
 
-- F-04/TM-N8: `<queries>` узкий, `QUERY_ALL_PACKAGES` не запрашивается; `allowBackup="false"`;
-  логирования реквизитов нет (`console.*`, `Log.*`, `System.out/err`, `printStackTrace`, `Toast`
-  отсутствуют — проверено тестами и `infra/scripts/check-security-controls.sh`). **OK.**
+- F-04/TM-N8: `<queries>` узкий (только `ACTION_MAIN`/`CATEGORY_LAUNCHER` для листа PICK);
+  `QUERY_ALL_PACKAGES` не запрашивается; `allowBackup="false"`, `usesCleartextTraffic="false"`;
+  логирования реквизитов нет (проверено: `grep` по `src/` и тесты `TM-N3`). **OK.**
+- Режим «Банк» не опирается на package visibility (ADR-006): scheme `bank` в `<queries>` не
+  объявляется, предпроверка видимости отсутствует. **OK.**
 - F-08: id приложения = имя пакета; запуск — явный intent (`getLaunchIntentForPackage`). **OK.**
-- TM-N3: реквизиты не логируются. **OK.**
-- TM-N7 (перехват реквизита, средний) — подписан Security Champion на H4b. Однако выбранный
-  формат `bank://` (DEF-02) меняет фактическую картину перехода: требует переподтверждения
-  Security Champion.
-- DEF-03: soft-запись по `FLAG_SECURE` отсутствует.
+- Секретов и новых high/critical результатов в diff нет (`559291b..f810deb`); новые зависимости
+  не добавлены.
+- **TM-N7 (перехват реквизита неявным intent'ом, средний).** Правка механизма (G6) изменила картину
+  (нет предпроверки; реквизит дополнительно в `ClipData`/буфере) — `threat-model.md §3/§6/§7` прямо
+  требует **переподтверждения** Security Champion на H4b/G6. Запись о переподтверждении в
+  `customer/decisions/` **отсутствует** (soft-исключение покрывает только `FLAG_SECURE`). Не блокер
+  кода (решение HITL), вынесено в «Осталось».
 
-## Трассировка КП-016…028 → ЗД → тесты
+## Трассировка КП-016…028 → ЗД → тесты (цикл 2)
 
 | КП | ЗД | Ключевой тест | Статус |
 |---|---|---|---|
 | КП-016 | 022, 028 | `payment-opener.test.ts` (диспетчер), `navigation.e2e` КП-016 | pass |
 | КП-017 | 021, 022, 028 | `payment-opener.test.ts` link, `home.e2e` КП-017 | pass |
 | КП-018 | 021, 022, 028 | `payment-opener.test.ts` app, `home.e2e` КП-018 | pass |
-| КП-019 | 021, 022, 028 | `home.e2e` КП-019 | pass (с оговоркой DEF-01/02) |
+| КП-019 | 021, 022, 028 | `home.e2e` КП-019/КП-022 (chooser одним вызовом), `external-navigation.test.ts` DEF-02 | pass |
 | КП-020 | 021, 022, 027 | `account-form.e2e` КП-020, `external-navigation.test.ts` | pass |
 | КП-021 | 020, 025, 027 | `account-service.test.ts` КП-021, `account-form.e2e` КП-021 | pass |
-| КП-022 | 021, 022 | `payment-opener.test.ts` F-03 | pass в web-моке; на устройстве — DEF-02 |
-| КП-023 | 021, 022, 028 | `home.e2e` КП-023 | pass (с оговоркой DEF-01/02) |
+| КП-022 | 021, 022 | `payment-opener.test.ts` F-03 (формат), `home.e2e` КП-019/022 | pass в web-моке; на устройстве — ручная проверка |
+| КП-023 | 021, 022, 028 | `home.e2e` КП-023/DEF-01 (тост `no-handler`), `external-navigation.test.ts` DEF-02 | pass |
 | КП-024 | 019, 020, 023, 024, 026, 029 | `migration-v3.test.ts`, `category-service.test.ts`, `categories.e2e` КП-024 | pass |
 | КП-025 | 023, 024, 026 | `category-service.test.ts`, `repositories.test.ts`, `categories.e2e` КП-025 | pass |
 | КП-026 | 023, 024, 026 | `category-service.test.ts`, `categories.e2e` КП-026 | pass |
@@ -89,28 +106,47 @@ Blocker: 2. Major: 1. Minor: 1. Info: 1.
 
 ## Условия H4b (F-01…F-08)
 
-| id | Статус в реализации |
+| id | Статус |
 |---|---|
-| F-01 уникальность кириллицей | **закрыто**: `CATEGORY.name_key` + `ux_category_key`, дедупликация в миграции, тесты «Дом»/«дом»/«ДОМ» |
-| F-02 мок моста | **закрыто**: порт `ExternalNavigation` + моки в тестах; внешние intent — ручная проверка |
-| F-03 формат deep link банка | **не закрыто по существу** (DEF-02): формат зафиксирован, но неработоспособен |
-| F-04 контроли безопасности | **закрыто**: `<queries>`, `allowBackup=false`, без логов; evidence — `check-security-controls.sh` + тесты |
-| F-06 единый владелец транзакции | **закрыто**: `CategoryRepository.remove`; тест F-06 |
-| F-07 миграция с дублями | **закрыто**: `migration-v3.test.ts` F-07 + атомарность |
-| F-08 id = имя пакета | **закрыто**: контракты ЗД-020/021/022/025, явный intent |
-| F-05 soft `FLAG_SECURE` | **не закрыто** (DEF-03) |
+| F-01 уникальность кириллицей | закрыто (`CATEGORY.name_key` + `ux_category_key`, дедупликация в миграции) |
+| F-02 мок моста | закрыто (порт `ExternalNavigation` + моки; внешние intent — ручная проверка) |
+| F-03 формат deep link банка | **закрыто по существу**: `ACTION_VIEW` + `bank://pay?requisite=` + chooser без предпроверки (ADR-006) |
+| F-04 контроли безопасности | закрыто (`<queries>`, `allowBackup=false`, без логов) |
+| F-05 soft `FLAG_SECURE` | **закрыто** soft-исключением с подписями |
+| F-06 единый владелец транзакции | закрыто (`CategoryRepository.remove`) |
+| F-07 миграция с дублями | закрыто (`migration-v3.test.ts`, атомарность) |
+| F-08 id = имя пакета | закрыто |
+
+## Наблюдения (не блокируют, цикл 2)
+
+- **N-01 (Info, трассировка).** `f7d1de5` (ИК-039/ЗД-028) изменил `tests/ui/navigation.e2e.spec.ts`,
+  который входит в `write_files` ЗД-029; узел ИК-040 по-прежнему указывает на `1ff38e3`. Поведение и
+  тесты корректны; при желании уточнить привязку ИК-040. Отмечено и в handoff implementer.
+- **N-02 (Info, комментарии).** Устаревшие упоминания CHOOSE как листа приложения остались в
+  комментариях `src/ui/app.js:24,450` и в `ui_refs: sheet:choose-bank` узла ЗД-028. На поведение не
+  влияет (CHOOSE = системный chooser, ADR-006).
+- **N-03 (Minor, UX-текст, не блокирует).** `home.js:481-485`: для `method === 'bank'` любой неуспех,
+  кроме `not-configured`, показывает тост «Реквизит скопирован…». Тост точен для
+  `no-handler` (`ActivityNotFoundException`, реквизит уже в буфере), но может быть неточен для
+  `denied` (сбой JS-моста — `NativeExternalNavigation.open` → `denied`, буфер мог не заполниться).
+  Состояние `denied` для банка в UI-спецификации не задано; рекомендуется либо уточнить текст для
+  `denied`, либо развести причины. Целостность и устойчивость (приложение не падает) не нарушены.
+
+## Осталось (для сессии, вне роли reviewer)
+
+1. **TM-N7:** переподтверждение остаточного риска Security Champion на H4b/G6 (`threat-model.md
+   §3/§6/§7`) — записи в `customer/decisions/` нет.
+2. **ADR-006** имеет `status: proposed` — требуется принятие на H4b (Delivery Lead).
+3. Сформировать evidence-бандл G6 `state/evidence/ИН-006/<commit>/g6.yaml` и machine-вердикт
+   `scripts/gate-verify.py G6` (в `state/gates/ИН-006/` файла G6 нет).
+4. Ручная проверка внешних переходов на устройстве (F-02): chooser банка, `no-handler`, вставка из
+   буфера — только инструктированно, в автотестах не воспроизводится.
 
 ## Примечания по диапазону ревью
 
-- ЗД-030 (CI e2e) реализован коммитом `1d8cc68`, который **является предком базы `559291b`**
-  (работа выполнена на G5). В diff `559291b..HEAD` файл `.github/workflows/ci.yml` не попадает;
-  проверен чтением на HEAD и прогоном e2e. Не дефект.
-- Evidence-бандл G6 `state/evidence/ИН-006/<commit>/g6.yaml` отсутствует (machine lane, пишет
-  CI/сессия). Вне роли reviewer — отметить сессии.
-
-## Осталось (для сессии)
-
-1. Исправить DEF-01 и DEF-02 (ЗД-021/022/028) → повторный G6-цикл.
-2. Оформить DEF-03 (soft `FLAG_SECURE`) либо явный отказ с подписями Security Champion и PO.
-3. Переподтвердить остаточный риск TM-N7 после фиксации формата перехода (DEF-02).
-4. Сформировать evidence-бандл G6 и machine-вердикт `gate-verify.py G6`.
+- ЗД-030 (CI e2e) реализован коммитом `1d8cc68`, который является предком базы `559291b` (работа G5).
+  В diff `559291b..f810deb` `.github/workflows/ci.yml` не попадает; проверен чтением на HEAD и
+  прогоном e2e. Не дефект.
+- Архитектурные документы (`adr/006`, `contracts`, `architecture`, `threat-model`, `runtime`) и
+  UI-спецификация синхронизированы правками `9833c74`, `c16a16e`; узел ЗД-028 приведён к ADR-006
+  (`f810deb`).
