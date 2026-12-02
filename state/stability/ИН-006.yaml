@@ -4,17 +4,54 @@ defects:
 - id: ДФ-001
   ref: КП-027/КП-028 (e2e в CI); tests/ui/toast.e2e.spec.ts (КП-011, ИН-003)
   text: >-
-    Шаг "E2E tests (Playwright)" в job quality падает (exit 1). Тест
-    tests/ui/toast.e2e.spec.ts:165 (КП-011, ИН-003) не переносим в CI: он проверяет
-    внешний источник дизайн-системы по пути на 2 уровня выше корня репозитория
-    (/home/runner/work/Brand/Design/start/components.css), которого нет в CI-checkout.
-    Локально в контуре Brand/Design/start/components.css существует (корень контура),
-    поэтому тест ложно проходил локально. Вскрыто добавлением шага e2e в CI (НК-010, ИН-006).
+    Шаг "E2E tests (Playwright)" в job quality падал (exit 1): тест
+    tests/ui/toast.e2e.spec.ts:165 проверял контурный источник ДС по пути вне репозитория.
   severity: high
   commit_found: 9cb8b6c
   status: fixed
   fix_commit: 24765e4
   closed_by: null
+- id: ДФ-002
+  ref: КП-017 (link → браузер); НК-014
+  text: >-
+    При нажатии стрелки «перейти к оплате» со способом «Ссылка» (например https://example.com)
+    переход в браузер не осуществляется.
+  severity: high
+  commit_found: 1b3cd49
+  status: open
+  fix_commit: null
+  closed_by: null
+- id: ДФ-003
+  ref: КП-019/КП-022 (bank → приложение банка); НК-013/НК-014
+  text: >-
+    При нажатии стрелки со способом «Банк» (установлен номер карты) переход в приложение банка
+    не осуществляется.
+  severity: high
+  commit_found: 1b3cd49
+  status: open
+  fix_commit: null
+  closed_by: null
+- id: ДФ-004
+  ref: КП-020 (PICK — выбор приложения); НК-011
+  text: >-
+    Невозможно выбрать приложение: при нажатии кнопки «Выбрать» показывается информационное окно
+    (список приложений не открывается).
+  severity: high
+  commit_found: 1b3cd49
+  status: open
+  fix_commit: null
+  closed_by: null
+- id: ДФ-005
+  ref: КП-021/КП-024 (UI формы счёта)
+  text: >-
+    Высота поля «Категория» при создании и редактировании счёта не соответствует кнопке «Новая».
+    Кроме того, при управлении категориями в отдельном окне кнопку «Новая» следует убрать.
+  severity: medium
+  commit_found: 1b3cd49
+  status: open
+  fix_commit: null
+  closed_by: null
 notes: >-
-  CI run: "b4e(IN-006/H6): approved; released -> stabilizing; H7 raised" — job quality,
-  step "E2E tests (Playwright)", 89 passed / 1 failed.
+  Дефекты выявлены заказчиком на H7 (проверка на устройстве). ДФ-002/003/004 — функциональные
+  (внешние переходы и выбор приложения не работают в собранном APK; студия не могла проверить
+  нативный слой — Android SDK недоступен, см. F-02/C-04). ДФ-005 — UI формы счёта.

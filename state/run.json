@@ -3,13 +3,13 @@
   "project": "money-mind",
   "initiative": "ИН-006",
   "flow": 3,
-  "stage": "stabilizing",
+  "stage": "implementation",
   "entry": "planned",
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
   "base": "main",
-  "status": "waiting_human",
-  "waiting_hitl": { "id": "H7", "who": "заказчик", "record": "customer/approvals/ИН-006-H7.md", "rev": 1, "asked_at": "2026-12-02T18:52:00Z" },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "evidence": ["docs/initiatives/ИН-006/ТЗ.md"], "loops": 1, "at": "2026-12-02T11:34:35Z" },
     "G2": { "status": "passed", "verdict": "state/gates/ИН-006/G2-0c3c258.json", "evidence": ["customer/approvals/ИН-006-H2.md"], "loops": 0, "at": "2026-12-02T11:38:42Z" },
@@ -43,11 +43,11 @@
     "ЗД-029": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1ff38e3", "parallel_group": "pg-6", "packet": "state/packets/ИН-006-implementation-ЗД-029.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-029.md" },
     "ЗД-030": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1d8cc68", "parallel_group": "pg-7", "packet": "state/packets/ИН-006-implementation-ЗД-030.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-030.md" }
   },
-  "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-006.yaml" },
+  "stability": { "open": 4, "closed": 0, "registry": "state/stability/ИН-006.yaml" },
   "release": { "commit": "1b3cd49", "workflow": null, "contours": ["stage"] },
   "risk": "high",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T18:52:00Z"
+  "updated_at": "2026-12-02T20:01:32Z"
 }

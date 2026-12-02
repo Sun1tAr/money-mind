@@ -364,3 +364,4 @@
 | 2026-12-02T18:48:31Z | implementer | ДФ-001 fix: toast.e2e.spec.ts - skip при отсутствии контурного DS-источника (CI-переносимость); e2e 90/90; commit 24765e4 | `tests/ui/toast.e2e.spec.ts` |
 | 2026-12-02T18:50:31Z | reviewer | ДФ-001 fix: approve (0 замечаний) | `docs/reviews/ИН-006/ДФ-001.md` |
 | 2026-12-02T18:52:01Z | project-manager | ДФ-001 fixed & reviewed (G6 pass, commit 1b3cd49); повторная публикация (state/releases/ИН-006-1b3cd49.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-1b3cd49.json` |
+| 2026-12-02T20:02:00Z | project-manager | ДФ-002..ДФ-005 (H7: link/bank/PICK не работают в APK; UI категории) зарегистрированы; ИН-006 -> active; fix запущен | `state/stability/ИН-006.yaml` |
