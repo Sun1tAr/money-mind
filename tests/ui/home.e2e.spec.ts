@@ -1,11 +1,18 @@
 /**
- * Сквозная проверка пути S1 «Главный» — ЗД-008 (ИН-004) с регрессией ИН-001/ИН-003.
+ * Сквозная проверка пути S1 «Главный» — ЗД-008 (ИН-004) с регрессией ИН-001/ИН-003
+ * и проверкой ИН-006 ЗД-028 (открытие способа оплаты по типу, лист CHOOSE, кнопка
+ * «Категории»).
  *
  * Покрывает КП-007 (фильтр счетов по категории) и КП-012 (переход к способу оплаты
  * вместо прежней гиперссылки) из docs/tree.yaml, чип категории на карточке, а также
  * регрессию выпущенного главного экрана: порядок и группировка по дням, состояния
  * (пусто/все подтверждены/ошибка), брендинг, скрытие подтверждённых и подтверждение
  * через диалог D2.
+ *
+ * ИН-006 (ЗД-028): КП-016…КП-019 (кнопка-стрелка открывает способ по типу через
+ * `PaymentOpener.open`), КП-023 (лист CHOOSE — системный выбор приложений банка,
+ * собственного справочника нет), краевое «способ не настроен» (тост и переход к
+ * форме) и кнопка «Категории» → S5.
  *
  * Проверка выполняется в реальном браузере (Playwright/Chromium): приложение
  * `src/ui/` загружается по HTTP, разметка и обработчики работают без подмены DOM.
@@ -18,6 +25,13 @@
  * (`CategoryService`) подставляется в контекст экрана (`window.mmApp.context.categories`)
  * — его создаёт композиция приложения на шаге ЗД-010. Момент времени фиксируется
  * `window.__MM_NOW__` (период 2026-11).
+ *
+ * `PaymentOpener` (ЗД-022) подставляется моком на границе порта (F-02) в
+ * `window.mmApp.context.paymentOpener`: `open(method, value)` фиксирует вызовы и
+ * возвращает заданный результат, `listInstalledApps()` — системный список приложений
+ * банка для листа CHOOSE. Нативный мост в браузере не работает, поэтому внешние
+ * переходы (браузер/приложение/chooser) подтверждаются вызовом порта, а не запуском
+ * ОС; фактический запуск ОС — инструктированная ручная проверка на устройстве.
  *
  * Запуск (из каталога projects/money-mind):
  *   npx playwright test tests/ui/home.e2e.spec.ts
@@ -156,6 +170,68 @@ const FILTER_SEED = {
   ],
 };
 
+// --- ИН-006 (ЗД-028): способ оплаты по типу, лист CHOOSE, кнопка «Категории» ---
+
+/** Счета с настроенным способом оплаты трёх типов. [КП-016…КП-019] */
+const PAY_SEED = {
+  accounts: [
+    { id: 'p-link', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, categoryId: null, paymentMethod: 'link', paymentValue: 'https://example.ru/pay/arenda' },
+    { id: 'p-app', type: 'out', title: 'Подписка на сервис', amountMinor: 120000, planDay: 8, dueDay: 12, categoryId: null, paymentMethod: 'app', paymentValue: 'com.example.wallet' },
+    { id: 'p-bank', type: 'out', title: 'Кредит', amountMinor: 2500000, planDay: 15, dueDay: 20, categoryId: null, paymentMethod: 'bank', paymentValue: '4111 1111 1111 1111' },
+  ],
+};
+
+/** Системный список приложений банка для листа CHOOSE (не собственный справочник). [КП-019, КП-023] */
+const SYSTEM_BANKS = [
+  { id: 'bank.alpha', label: 'Банк А' },
+  { id: 'bank.beta', label: 'Банк Б' },
+];
+
+interface OpenerConfig {
+  /** Ответ `PaymentOpener.open` по умолчанию (если нет `results`). */
+  result?: unknown;
+  /** Ответ `PaymentOpener.open` по методу; перекрывает `result`. */
+  results?: Record<string, unknown>;
+  /** Системный список приложений банка для `listInstalledApps` (лист CHOOSE). */
+  banks?: Array<{ id: string; label: string }>;
+}
+
+/**
+ * Вставляет мок `PaymentOpener` в контекст приложения и перемонтирует S1 (F-02):
+ * `open` фиксирует вызовы в `window.__MM_OPEN_CALLS__` и возвращает заданный результат,
+ * `listInstalledApps` отдаёт системный список приложений банка.
+ */
+async function openHomeWithOpener(page: Page, seed: unknown, config: OpenerConfig = {}) {
+  await openHome(page, seed);
+  await page.evaluate((cfg: OpenerConfig) => {
+    const w = window as unknown as {
+      __MM_OPEN_CALLS__: Array<{ method: string; value: string }>;
+      __MM_OPENER__: OpenerConfig;
+      mmApp: { context: { paymentOpener?: unknown }; show: (n: string) => void };
+    };
+    w.__MM_OPEN_CALLS__ = [];
+    w.__MM_OPENER__ = cfg;
+    w.mmApp.context.paymentOpener = {
+      async open(method: string, value: string) {
+        w.__MM_OPEN_CALLS__.push({ method, value });
+        const results = w.__MM_OPENER__.results || {};
+        return results[method] ?? w.__MM_OPENER__.result ?? { ok: true };
+      },
+      async listInstalledApps() {
+        return w.__MM_OPENER__.banks || [];
+      },
+    };
+    w.mmApp.show('home');
+  }, config);
+  await page.waitForSelector(READY);
+}
+
+/** Зафиксированные вызовы `PaymentOpener.open`. */
+const openCalls = (page: Page) =>
+  page.evaluate(() => (window as unknown as {
+    __MM_OPEN_CALLS__: Array<{ method: string; value: string }>;
+  }).__MM_OPEN_CALLS__);
+
 // --- КП-007: фильтр счетов по категории ---------------------------------------
 
 test('КП-007: панель фильтра скрыта по умолчанию и открывается по действию', async ({ page }) => {
@@ -220,17 +296,10 @@ test('КП-012: прежней гиперссылки «где оплачива�
   await expect(home.locator('.mm-payjump')).toHaveAttribute('aria-label', /ссылка/);
 
   // Расход с режимом «приложение» — кнопка-стрелка.
-  await expect(card(page, 'a-work').locator('.mm-payjump')).toHaveAttribute('aria-label', /приложение на устройстве/);
+  await expect(card(page, 'a-work').locator('.mm-payjump')).toHaveAttribute('aria-label', /приложение/);
 
   // Доход — кнопки способа оплаты нет (ТР-012, НК-007).
   await expect(card(page, 'a-none').locator('.mm-payjump')).toHaveCount(0);
-});
-
-test('КП-012: кнопка-стрелка способа оплаты ведёт к форме счёта (поле способа оплаты)', async ({ page }) => {
-  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
-
-  await card(page, 'a-home').locator('.mm-payjump').click();
-  await expect(page).toHaveURL(/#\/edit\/a-home$/);
 });
 
 test('КП-012: у расхода без заданного способа оплаты кнопки-стрелки нет', async ({ page }) => {
@@ -241,6 +310,121 @@ test('КП-012: у расхода без заданного способа оп�
   });
 
   await expect(card(page, 'a1').locator('.mm-payjump')).toHaveCount(0);
+});
+
+// --- ИН-006 ЗД-028: открытие способа оплаты по типу (КП-016…КП-019) -----------
+
+test('КП-016: кнопка-стрелка вызывает PaymentOpener.open по типу счёта', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED);
+
+  await card(page, 'p-link').locator('.mm-payjump').click();
+  await card(page, 'p-app').locator('.mm-payjump').click();
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+
+  // Действие однозначно определяется типом способа: link/app/bank и реквизит счёта.
+  expect(await openCalls(page)).toEqual([
+    { method: 'link', value: 'https://example.ru/pay/arenda' },
+    { method: 'app', value: 'com.example.wallet' },
+    { method: 'bank', value: '4111 1111 1111 1111' },
+  ]);
+});
+
+test('КП-017: способ «Ссылка» открывается в браузере (openUrl по URL счёта)', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, { results: { link: { ok: true } } });
+
+  await card(page, 'p-link').locator('.mm-payjump').click();
+
+  expect(await openCalls(page)).toEqual([
+    { method: 'link', value: 'https://example.ru/pay/arenda' },
+  ]);
+  // Успешный внешний переход не показывает тостов и не уводит с S1.
+  await expect(page.locator('.b4-toast')).toHaveCount(0);
+  await expect(page.locator('#view-home')).toBeVisible();
+  await expect(page).not.toHaveURL(/#\/edit\//);
+});
+
+test('КП-018: способ «Приложение» запускает приложение (launchApp по идентификатору)', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, { results: { app: { ok: true } } });
+
+  await card(page, 'p-app').locator('.mm-payjump').click();
+
+  expect(await openCalls(page)).toEqual([
+    { method: 'app', value: 'com.example.wallet' },
+  ]);
+});
+
+test('КП-019: способ «Банк» показывает выбор приложений банков (лист CHOOSE)', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, { banks: SYSTEM_BANKS });
+
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('#mm-choose-title')).toHaveText('Выберите приложение банка');
+  // Список приложений банка предоставляет система.
+  await expect(sheet.locator('[data-bank-list] .mm-applist__item')).toHaveText(['Банк А', 'Банк Б']);
+  await expect(sheet.locator('[data-bank-list] [data-bank-pick="bank.alpha"]')).toBeVisible();
+});
+
+test('КП-023: пустой системный список — пустое состояние CHOOSE и «Повторить»', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, { banks: [] });
+
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet.locator('[data-bank-list]')).toBeHidden();
+  await expect(sheet.locator('[data-bank-empty] .mm-empty__title'))
+    .toHaveText('Нет приложений банков, доступных системе');
+  await expect(sheet.locator('[data-bank-retry]')).toBeVisible();
+  // Собственного справочника банков нет: без системного списка строк не появляется (КП-023).
+  await expect(sheet.locator('[data-bank-pick]')).toHaveCount(0);
+});
+
+test('КП-023: «Повторить» повторно запрашивает системный список приложений банка', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, { banks: [] });
+
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet.locator('[data-bank-empty]')).toBeVisible();
+
+  // Система «вернула» приложения — повторный запрос показывает системный список.
+  await page.evaluate((banks) => {
+    (window as unknown as { __MM_OPENER__: { banks: unknown } }).__MM_OPENER__.banks = banks;
+  }, SYSTEM_BANKS);
+  await sheet.locator('[data-bank-retry]').click();
+
+  await expect(sheet.locator('[data-bank-list] .mm-applist__item')).toHaveText(['Банк А', 'Банк Б']);
+});
+
+test('способ не настроен: тост «Способ оплаты не настроен» и переход к форме счёта', async ({ page }) => {
+  await openHomeWithOpener(page, {
+    accounts: [
+      { id: 'p-empty', type: 'out', title: 'Интернет', amountMinor: 60000, planDay: 5, dueDay: 10, categoryId: null, paymentMethod: 'bank', paymentValue: '' },
+    ],
+  }, { results: { bank: { ok: false, reason: 'not-configured' } } });
+
+  await card(page, 'p-empty').locator('.mm-payjump').click();
+
+  await expect(page.locator('.b4-toast--warning .b4-alert__title')).toHaveText('Способ оплаты не настроен');
+  await expect(page).toHaveURL(/#\/edit\/p-empty$/);
+});
+
+test('кнопка «Категории» на S1 ведёт к управлению категориями (S5)', async ({ page }) => {
+  await openHome(page, PAY_SEED);
+
+  const button = page.locator('#view-home [data-go="categories"]');
+  await expect(button).toHaveAttribute('aria-label', 'Управление категориями');
+
+  // Роут S5 регистрирует композиция (ЗД-029); здесь проверяем сам переход с S1.
+  await page.evaluate(() => {
+    const w = window as unknown as { __MM_NAV__: string[]; mmApp: { navigate: (n: string) => unknown } };
+    w.__MM_NAV__ = [];
+    w.mmApp.navigate = (name: string) => { w.__MM_NAV__.push(name); return w.mmApp; };
+  });
+  await button.click();
+
+  expect(await page.evaluate(() => (window as unknown as { __MM_NAV__: string[] }).__MM_NAV__))
+    .toEqual(['categories']);
 });
 
 // --- Чип категории на карточке (НК-003, РШ-002) -------------------------------

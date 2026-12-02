@@ -130,6 +130,8 @@
 .mm-card__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 
 /* ---------- ИН-004. Фильтр по категориям (НК-003, РШ-003, КП-007) ---------- */
+.mm-filter-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.mm-filter-row .mm-filter-toggle { justify-self: auto; }
 .mm-filter-toggle { justify-self: start; }
 .mm-filter-toggle.is-active { color: var(--interactive-text); }
 .mm-filter { display: grid; gap: 6px; }
@@ -144,6 +146,11 @@
 .mm-filter__label .b4-icon { width: 14px; height: 14px; }
 .mm-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .mm-filter-empty { padding: var(--space-8) var(--space-4); }
+
+/* ---------- ИН-006. Лист CHOOSE: иконка приложения банка (ЗД-028) ----------
+   Тот же компонент строки списка (mm-applist, form.css), что и в листе PICK;
+   у приложения банка — акцентный фон иконки. Только токены ДС. */
+.mm-applist__icon--bank { background: var(--accent-soft); color: var(--accent-text); }
 
 /* ---------- ИН-004. Кнопка-стрелка способа оплаты на карточке (ТР-011, КП-012) ----------
    Синяя круглая кнопка-стрелка того же размера, что и подтверждение, слева от него
