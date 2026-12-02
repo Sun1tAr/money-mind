@@ -1,0 +1,39 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G4a",
+  "initiative": "ИН-004",
+  "commit": "3cd591f",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-004: status=active, ожидается ['active']"
+      },
+      {
+        "id": "ui_spec",
+        "ok": true,
+        "detail": "docs/ui/ИН-004/UI-спецификация.md"
+      },
+      {
+        "id": "prototype",
+        "ok": true,
+        "detail": "docs/ui/ИН-004/prototype"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": [
+      {
+        "id": "h4a_approve",
+        "ok": true,
+        "detail": "customer\\approvals\\ИН-004-H4a-r3.md"
+      }
+    ]
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-02T07:03:47Z"
+}

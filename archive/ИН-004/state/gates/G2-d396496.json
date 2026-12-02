@@ -1,0 +1,29 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G2",
+  "initiative": "ИН-004",
+  "commit": "d396496",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-004: status=active, ожидается ['active']"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": [
+      {
+        "id": "h2_approve",
+        "ok": true,
+        "detail": "customer\\approvals\\ИН-004-H2-r2.md"
+      }
+    ]
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-02T05:55:25Z"
+}
