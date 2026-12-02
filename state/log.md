@@ -318,3 +318,4 @@
 | 2026-12-02T11:38:56Z | project-manager | G2 pass (commit 0c3c258); ИН-006: этап back_translation | `state/gates/ИН-006/G2-0c3c258.json` |
 | 2026-12-02T11:40:58Z | back-translation | ИН-006: readers.md (22 утверждения, 11 added_by_tz); существенных искажений нет; R1-R3 вынесены на H3 | `docs/initiatives/ИН-006/readers.md` |
 | 2026-12-02T11:42:01Z | project-manager | H3 approved (ИН-006): обратный перевод подтверждён; запись customer/approvals/ИН-006-H3.md | `customer/approvals/ИН-006-H3.md` |
+| 2026-12-02T11:42:27Z | project-manager | G3 pass (commit 573b2fd); ИН-006: этап requirements | `state/gates/ИН-006/G3-573b2fd.json` |
