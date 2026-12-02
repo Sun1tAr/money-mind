@@ -26,6 +26,20 @@
 #     артефактом при падении.
 # Покрытие: КП-027 (шаг e2e выполняется в CI) и КП-028 (e2e защищает навигацию, заголовки дней, тосты).
 # Обоснование: docs/arch/ИН-006/runtime.md §4; docs/arch/ИН-006/threat-model.md §5.
+#
+# ИН-006, исправление ДФ-002/003/004 (сборка/поставка APK). Первопричина — в APK
+# тестировался устаревший web-бандл без кода моста, потому что CI job `apk` не выпускался
+# (падал `quality`), а локальные Android-ассеты не пересобирались `cap sync`
+# (docs/arch/ИН-006/mobile-bridge-diagnostics.md). В job `apk`:
+#   - порядок сборки зафиксирован: `npm ci` → `npm run build` → `npx cap sync android` →
+#     `./gradlew assembleRelease` (build web-UI обязательно до cap sync, иначе в ассеты
+#     попадёт старый бандл);
+#   - пост-проверки артефакта (bash infra/scripts/check-apk-assets.sh): после cap sync —
+#     android-assets содержат `ExternalNavigation` и `@capacitor/app`; после сборки — то же
+#     внутри app-release.apk. Несоответствие валит сборку, stale APK не публикуется;
+#   - версия инкрементируется на каждый релиз: перед сборкой в рабочей копии раннера
+#     build.gradle патчится (`versionCode = github.run_number`, `versionName = 0.5.<run_number>`),
+#     совпадая с тегом Release — новый APK встаёт поверх предыдущего (файл в репозитории не меняется).
 name: ci
 
 on:
@@ -219,7 +233,17 @@ jobs:
         run: npm run build
 
       - name: Capacitor sync (android)
+        # Копирует webDir (src/ui) в android/app/src/main/assets/public и перегенерирует
+        # capacitor.config.json / capacitor.plugins.json / capacitor.settings.gradle,
+        # подключая плагин @capacitor/app. Обязателен ПОСЛЕ `npm run build`: иначе в
+        # android-assets остаются устаревшие ассеты (ДФ-002/003/004).
         run: npx cap sync android
+
+      - name: Verify synced assets contain ИН-006 code
+        # Пост-проверка до сборки: в android-assets должен лежать свежий web-бандл с кодом
+        # ИН-006 (ExternalNavigation) и подключённый @capacitor/app. Падаем, если просочились
+        # устаревшие ассеты — stale APK не должен дойти до заказчика.
+        run: bash infra/scripts/check-apk-assets.sh
 
       - name: Decode signing keystore
         env:
@@ -246,9 +270,28 @@ jobs:
         # В репозитории (коммит с Windows) бит исполнения не сохраняется — включаем явно.
         run: chmod +x android/gradlew
 
+      - name: Inject build version (versionCode / versionName)
+        # Версия инкрементируется на каждый релиз: versionCode = номер запуска workflow
+        # (строго растёт), versionName совпадает с тегом Release v0.5.<run_number>. Правка
+        # делается в рабочей копии раннера (файл в репозитории не меняется), чтобы новый APK
+        # гарантированно встал поверх предыдущего (ДФ-002/003/004).
+        run: |
+          set -euo pipefail
+          f=android/app/build.gradle
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${{ github.run_number }}/" "$f"
+          sed -i -E "s/versionName[[:space:]]+\"[^\"]*\"/versionName \"0.5.${{ github.run_number }}\"/" "$f"
+          echo "--- версия в сборочном файле ---"
+          grep -nE "versionCode|versionName" "$f"
+
       - name: Assemble release APK
         working-directory: android
         run: ./gradlew assembleRelease
+
+      - name: Verify APK contains ИН-006 code
+        # Пост-проверка собранного APK: внутри app-release.apk app.bundle.js содержит
+        # ExternalNavigation, а capacitor.plugins.json — @capacitor/app. Падаем при
+        # несоответствии — поставка устаревшего артефакта запрещена.
+        run: bash infra/scripts/check-apk-assets.sh android/app/build/outputs/apk/release/app-release.apk
 
       - name: Record source commit
         # Артефакт привязан к коммиту ветки main: SHA запуска фиксируется в сводке.
