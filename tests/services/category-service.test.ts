@@ -161,6 +161,37 @@ test('КП-006: create нормализует числовое имя согла
   assert.equal((await service.list())[0].name, '123');
 });
 
+test('DEF-04/КП-006: create отклоняет дубликат без учёта регистра (кириллица) и не сохраняет', async (t) => {
+  const { service } = await setup(t);
+  const first = await service.create('Дом');
+  assert.equal(first.ok, true);
+  if (!first.ok) return;
+
+  const result = await service.create('дом');
+
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.deepEqual(
+    result.errors.map((e) => e.field),
+    ['name'],
+    'дубликат даёт ошибку поля, а не общую ошибку уникального индекса',
+  );
+  const names = (await service.list()).map((c) => c.name);
+  assert.deepEqual(names, ['Дом'], 'вторая категория не создана');
+});
+
+test('DEF-04/КП-006: create разрешает имя, не совпадающее с существующим', async (t) => {
+  const { service } = await setup(t);
+  await service.create('Дом');
+
+  const result = await service.create('Работа');
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.value.name, 'Работа');
+  assert.equal((await service.list()).length, 2);
+});
+
 test('КП-006: созданную категорию можно назначить счёту', async (t) => {
   const { service, accounts } = await setup(t);
   const created = await service.create('Дом');

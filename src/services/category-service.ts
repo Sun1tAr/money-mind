@@ -81,8 +81,16 @@ export class LocalCategoryService implements CategoryService {
     return this.categories.list();
   }
 
+  /**
+   * Создание категории. Уникальность имени проверяется по нормализованному ключу
+   * (без учёта регистра, включая кириллицу) среди существующих категорий — так же,
+   * как при переименовании (DEF-04): дубликат даёт ошибку поля `name`, а не общую
+   * ошибку уникального индекса БД. При ошибке валидации запись не выполняется.
+   * [ТР-023, КП-006; data-model инвариант 1; contracts §4]
+   */
   async create(name: unknown): Promise<CategoryResult> {
-    const errors = validateCategoryName(name);
+    const categories = await this.categories.list();
+    const errors = validateCategoryName(name, categories.map((category) => category.name));
     if (errors.length > 0) {
       return { ok: false, errors };
     }
