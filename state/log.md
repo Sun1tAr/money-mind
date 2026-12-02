@@ -390,3 +390,4 @@
 | 2026-12-02T21:34:51Z | implementer | О приложении: диалог с версией сборки (App.getInfo) + доступность нативного моста; versionCode 2 / versionName 0.5.1; unit 265, e2e 95; commits 31fc92f, da54160 | `src/ui/screens/home.js`, `android/app/build.gradle` |
 | 2026-12-02T21:37:59Z | reviewer | О приложении: approve (O-01..O-03 Info) | `docs/reviews/ИН-006/ИК-044-about-version.md` |
 | 2026-12-02T21:39:14Z | project-manager | G6 pass (eb274c0, 9/9 approve); повторная публикация (state/releases/ИН-006-eb274c0.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-eb274c0.json` |
+| 2026-12-02T21:43:54Z | project-manager | Конфликты с main: слит origin/main в ветку (стратегия ours; на main была параллельная копия работы ИН-006 - коммит 0f87016, автор заказчик); origin/main теперь предок ветки - PR без конфликтов | `d8ae70d` |
