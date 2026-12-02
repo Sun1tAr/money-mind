@@ -243,3 +243,5 @@
 | 2026-12-02T07:00:00Z | project-manager | H4a зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, rev 1) | `customer/approvals/ИН-004-H4a.md` |
 | 2026-12-02T07:10:00Z | solution-ui | `solution_ui` r2: исправлены п.1 (подпись сегмента), п.3 (фильтр скрыт по умолчанию), п.4 (кружок-стрелка перехода); п.2 — сигнал `requirements` (выбор приложения вне ТЗ); Handoff принят | `docs/ui/ИН-004/`, `docs/tree.yaml` |
 | 2026-12-02T07:10:00Z | project-manager | Views перегенерированы (`--check`=0, 50 узлов); H4a-r2 поставлен + вопрос по режиму «Приложение» | `docs/views/ИН-004/` |
+| 2026-12-02T07:20:00Z | заказчик | H4a-r2 rejected: высота сегментов и подпись «Банк» (обе формы); стрелка перехода — размер галочки, кружок слева, синий. Решение: «нужен выбор» приложения → ИН-005 | `customer/approvals/ИН-004-H4a-r2.md`, `customer/decisions/ИН-004-app-selection-to-in-005.md` |
+| 2026-12-02T07:20:00Z | project-manager | H4a-r2 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, rev 2); выбор приложения → накопитель/ИН-005 | `customer/approvals/ИН-004-H4a-r2.md` |
