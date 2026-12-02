@@ -11,5 +11,6 @@
 | ИН-004-infra-unblock | Снятие инфраструктурного блокера: провайдер подключён, повторить шаг | 2026-12-02 | recorded | [ИН-004-infra-unblock.md](ИН-004-infra-unblock.md) |
 | ИН-004-H2-clarification | H2: уточнение §4.4 — скрытие способа оплаты у доходов в форме и карточке | 2026-12-02 | recorded | [ИН-004-H2-clarification.md](ИН-004-H2-clarification.md) |
 | ИН-004-app-selection-to-in-005 | Выбор приложения (режим «Приложение») помещён в ИН-005 | 2026-12-02 | recorded | [ИН-004-app-selection-to-in-005.md](ИН-004-app-selection-to-in-005.md) |
+| ИН-004-f1-f2-scope-to-in-005 | Замечания H4b F1/F2 (категории rename/remove; запуск приложения банка) — вне ИН-004, в ИН-005 | 2026-12-02 | recorded | [ИН-004-f1-f2-scope-to-in-005.md](ИН-004-f1-f2-scope-to-in-005.md) |
 
 > Решения по закрытым ИН-001 и ИН-003 перенесены в `archive/ИН-001/decisions/` и `archive/ИН-003/decisions/`.

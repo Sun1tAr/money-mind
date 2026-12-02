@@ -258,3 +258,5 @@
 | 2026-12-02T08:10:00Z | project-manager | H4b зафиксирован (Delivery Lead + Security Champion); прогон G4b | `state/run.json` |
 | 2026-12-02T08:10:00Z | project-manager | G4b machine-verdict: `pass` (commit 00ad4f8); `risk: high`; до G5 — закрыть F1 (управление категориями), оформить F2 (запуск приложения банка) | `state/gates/ИН-004/G4b-00ad4f8.json` |
 | 2026-12-02T08:15:00Z | project-manager | Вопрос заказчику по scope F1/F2 (в ИН-004 или в накопитель); `run.json` → waiting_human | `state/log.md` |
+| 2026-12-02T08:25:00Z | заказчик | Решение F1/F2: оба — в ИН-005 («Накопитель с привязкой к ИН-5»; «переносим в ИН-5») | `customer/decisions/ИН-004-f1-f2-scope-to-in-005.md` |
+| 2026-12-02T08:25:00Z | project-manager | Решения зафиксированы; запуск `accumulator` (НК → ИН-005) | `state/accumulator.yaml` |
