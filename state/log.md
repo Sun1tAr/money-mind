@@ -172,4 +172,16 @@
 | 2026-12-02T03:50:00Z | requirements | дельта: ТР-012/КП-012 (заголовок S1 «Money Mind»); Handoff принят | `docs/tree.yaml` |
 | 2026-12-02T03:52:00Z | decomposition | дельта: ЗД-018 (заголовок S1), depends_on ЗД-013; КП 12/12; Handoff принят | `docs/tree.yaml` |
 | 2026-12-02T03:52:00Z | project-manager | G5 повторно: `pass` (commit 2778ef3); запуск батча 2 (ЗД-012 ‖ ЗД-013) | `state/gates/ИН-003/G5-2778ef3.json` |
+| 2026-12-02T04:00:00Z | implementer | ЗД-012 (порядок в дне): 98/98, месячный сервис 100%; ИК-012 | `src/services/month-view-service.ts` |
+| 2026-12-02T04:00:00Z | implementer | ЗД-013 (заголовок дня): e2e 25/25; ИК-013 | `src/ui/screens/home.js` |
+| 2026-12-02T04:05:00Z | PO | Решение по ЗД-017: тосты — только копия приложения; источник ДС не меняем | `customer/decisions/ИН-003-zd017-ds-scope.md` |
+| 2026-12-02T04:10:00Z | implementer | ЗД-018 (заголовок S1): e2e 19/19; ИК-014 | `src/ui/screens/home.js` |
+| 2026-12-02T04:10:00Z | implementer | ЗД-015 (подписи дат): e2e 10/10; ИК-015 | `src/ui/screens/account-form.js` |
+| 2026-12-02T04:15:00Z | implementer | ЗД-014 (кнопка «назад»): e2e 6/6; ИК-017 | `src/ui/app.js` |
+| 2026-12-02T04:15:00Z | implementer | ЗД-016 (неизменность схемы): 101/101; ИК-016 | `tests/data/schema-diff.test.ts` |
+| 2026-12-02T04:20:00Z | implementer | ЗД-017 (тосты сверху, рантайм-копия): e2e 3/3; ИК-018 | `src/ui/ds/components.css` |
+| 2026-12-02T04:25:00Z | reviewer | `review`: 9/9 отчётов ЗД-010..018 — approve; 2 рекомендации без блокеров | `docs/reviews/ИН-003/` |
+| 2026-12-02T04:30:00Z | project-manager | G6 machine-verdict: `pass` (commit fe05b7a); ИН-003 → `acceptance`; H6 поставлен заказчику | `state/gates/ИН-003/G6-fe05b7a.json` |
+| 2026-12-02T04:40:00Z | заказчик | H6 approved: «да» (локальная приёмка) | чат |
+| 2026-12-02T04:40:00Z | project-manager | H6 зафиксирован; релиз записан; H6 machine-verdict `pass` (fe05b7a); ИН-003 → `stabilizing`; H7 поставлен | `customer/approvals/ИН-003-H6.md`, `state/releases/ИН-003-fe05b7a.yaml`, `state/gates/ИН-003/H6-fe05b7a.json` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |
