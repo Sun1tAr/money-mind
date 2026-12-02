@@ -250,3 +250,4 @@
 | 2026-12-02T07:30:00Z | project-manager | Views перегенерированы (`--check`=0, 50 узлов); H4a-r3 поставлен заказчику (последний цикл G4a, 3/3) | `docs/views/ИН-004/` |
 | 2026-12-02T07:40:00Z | заказчик | H4a approved: «принято» (прототип ИН-004 принят, ревизия 3) | `customer/approvals/ИН-004-H4a-r3.md` |
 | 2026-12-02T07:40:00Z | project-manager | H4a зафиксирован; `waiting_hitl` очищен; прогон G4a | `state/run.json` |
+| 2026-12-02T07:40:00Z | project-manager | G4a machine-verdict: `pass` (commit 3cd591f; H4a-r3); поток 2 → `solution_architecture` | `state/gates/ИН-004/G4a-3cd591f.json` |
