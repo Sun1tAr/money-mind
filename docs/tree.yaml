@@ -821,7 +821,7 @@ nodes:
 - id: ИК-017
   type: ИК
   parent: ЗД-014
-  commit: '1d4da24'
+  commit: 'ee85f13'
   test_refs:
   - tests/ui/navigation.e2e.spec.ts
   sbom_ref: null
