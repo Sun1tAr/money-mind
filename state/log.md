@@ -354,3 +354,5 @@
 | 2026-12-02T18:00:06Z | project-manager | Снятие паузы (/b4e-continue); продолжение с этапа review (G6 цикл 2) | `state/run.json` |
 | 2026-12-02T18:01:16Z | decomposition | ЗД-028 приведён к ADR-006 (write_files без choose-sheet.js; output_contract - системный chooser ОС); ЗД-022 формулировка | `docs/tree.yaml` |
 | 2026-12-02T18:04:50Z | reviewer | G6 цикл 2: approve по всем ЗД; DEF-01..05 закрыты; N-01..03 (не блокируют) | `docs/reviews/ИН-006/` |
+| 2026-12-02T18:06:12Z | delivery-lead | H4b рев.2: approve, risk high, Security Champion required (TM-N7); C-01..C-06 | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T18:06:12Z | project-manager | H4b-r2 поставлен: подпись Security Champion (TM-N7) | `docs/arch/ИН-006/H4b.md` |
