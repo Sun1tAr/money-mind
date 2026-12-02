@@ -924,3 +924,15 @@ nodes:
   - КП-022
   - КП-023
   sbom_ref: null
+- id: ИК-033
+  type: ИК
+  parent: ЗД-022
+  commit: 7b23593
+  test_refs:
+  - КП-016
+  - КП-017
+  - КП-018
+  - КП-019
+  - КП-022
+  - КП-023
+  sbom_ref: null
