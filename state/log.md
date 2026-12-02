@@ -279,3 +279,7 @@
 | 2026-12-02T09:35:00Z | implementer | ЗД-006: AccountService (category_id, способ оплаты, очистка у доходов); тесты 175/175; commit 0f4906c; Handoff принят | `src/services/`, `tests/services/` |
 | 2026-12-02T09:35:00Z | implementer | ЗД-007: MonthViewService (фильтр по категории); тесты 161/161, покрытие 100%; commit a006bde; Handoff принят | `src/services/`, `tests/services/` |
 | 2026-12-02T09:35:00Z | project-manager | Волна 4 завершена; запуск волны 5: ЗД-008 ‖ ЗД-009 (UI) | `state/run.json` |
+| 2026-12-02T09:50:00Z | implementer | ЗД-008: S1 (D2-диалог, чип категории, фильтр, кнопка-стрелка); e2e 58/58, unit 175/175; commit a1dce01; Handoff принят | `src/ui/`, `tests/ui/` |
+| 2026-12-02T09:50:00Z | implementer | ЗД-009: S2/S3 (категория+D3, переключатель способа оплаты, скрытие у доходов); e2e 20/20; commit aa50b5a; Handoff принят | `src/ui/`, `tests/ui/` |
+| 2026-12-02T09:50:00Z | project-manager | §11: дубль `ИК-027` (ЗД-008 и ЗД-009 писали `tree.yaml` параллельно) — узел ЗД-009 перенумерован в `ИК-028`; отклонение ЗД-008 (правка `tests/ui/toast.e2e.spec.ts` вне write_files, обоснована регрессией D2) — принято с фиксацией | `docs/tree.yaml` |
+| 2026-12-02T09:50:00Z | project-manager | Волна 5 завершена; запуск волны 6: ЗД-010 (интеграция) | `state/run.json` |
