@@ -370,3 +370,4 @@
 | 2026-12-02T20:17:11Z | solution-architecture | ДФ-003: ADR-007 - список всех банков в Android недоступен; варианты и рекомендация (best-effort в ИН-006, новая ИН на надёжный переход) | `docs/arch/ИН-006/adr/007-bank-app-enumeration.md` |
 | 2026-12-02T20:19:31Z | project-manager | Пересмотр Q002 (ИН-006): разрешён встроенный справочник банков; запущено проектирование (solution-architecture) | `customer/decisions/ИН-006-Q002-revision.md` |
 | 2026-12-02T20:25:03Z | solution-architecture | ДФ-003: справочник банков спроектирован (ADR-008 + ревизии ADR-001/002/006/007; bank-directory.json; CHOOSE из справочника); NEEDS_UI_CHANGE; нужен перечень банков от заказчика | `docs/arch/ИН-006/adr/008-bank-directory.md` |
+| 2026-12-02T20:26:47Z | solution-ui | ДФ-003: UI-спецификация ревизована (CHOOSE = лист из справочника банков; состояния/тексты; ADR-008) | `docs/ui/ИН-006/UI-спецификация.md` |
