@@ -342,3 +342,4 @@
 | 2026-12-02T12:53:22Z | implementer | ЗД-024: CategoryService (rename/remove с confirmed, listWithCounts); 244/244; commit 8a6f411; ИК-035 | `src/services/category-service.ts` |
 | 2026-12-02T12:56:15Z | implementer | ЗД-025: AccountService payment_value режима app (непрозрачный id/null); 250/250; commit d5b561d; ИК-036 | `src/services/account-service.ts` |
 | 2026-12-02T13:01:35Z | implementer | ЗД-026: UI S5 Категории + D4/D5; e2e 12/12 (ui 74), unit 250; commit 15fe680; ИК-037 | `src/ui/screens/categories.js` |
+| 2026-12-02T13:09:34Z | implementer | ЗД-027: UI S2/S3 поле «Приложение» + лист PICK; e2e 78/78, unit 250; commit bb8d4d1; ИК-038 | `src/ui/screens/account-form.js`, `src/ui/screens/pick-sheet.js` |
