@@ -267,6 +267,23 @@ test('S5: пустое состояние при отсутствии катег
   await expect(page.locator('.mm-cat-row')).toHaveCount(0);
 });
 
+// --- S5: создание категории (управление категориями — здесь; ДФ-005) -----------
+
+test('S5: создание категории через «Добавить категорию» добавляет её в список', async ({ page }) => {
+  await openCategories(page, { categories: [], accounts: [] });
+
+  await page.locator('#view-categories [data-add]').first().click();
+  const dialog = page.locator('dialog.b4-modal[open]');
+  await expect(dialog.locator('.b4-modal__title')).toHaveText('Новая категория');
+  await dialog.locator('#mm-cat-name').fill('Дом');
+  await dialog.locator('[data-category-ok]').click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(catRow(page, 'Дом')).toBeVisible();
+  const state = await catState(page);
+  expect(state.categories.map((category) => category.name)).toContain('Дом');
+});
+
 // --- КП-024: переименование категории ----------------------------------------
 
 test('КП-024: D4 предзаполнен текущим именем и сохраняет новое', async ({ page }) => {

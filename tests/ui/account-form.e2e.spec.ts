@@ -403,53 +403,36 @@ test('КП-005: назначение категории перезаписыва
   await expect(page.locator('#view-edit select[name="categoryId"]')).toHaveValue('cat2');
 });
 
-// --- КП-006: создание категории через D3 -------------------------------------
+// --- ДФ-005: в форме нет кнопки «Новая» (категории управляются на S5) ---------
 
-test('КП-006: D3 создаёт категорию, она появляется в селекте и назначается счёту', async ({ page }) => {
+test('ДФ-005: форма счёта не содержит кнопку «Новая»; категории только выбираются', async ({ page }) => {
   await openHome(page, { accounts: [] }, ['Дом']);
   await openCreate(page);
 
-  await page.locator('#view-create [data-new-category]').click();
-  const dialog = page.locator('dialog.b4-modal[open]');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.b4-modal__title')).toHaveText('Новая категория');
+  // Кнопки создания категории в форме больше нет (ДФ-005): управление — на S5.
+  await expect(page.locator('#view-create [data-new-category]')).toHaveCount(0);
+  await expect(page.locator('#view-create')).not.toContainText('Новая');
 
-  await dialog.locator('#mm-cat-name').fill('Работа');
-  await dialog.locator('[data-category-ok]').click();
-
-  await expect(page.locator('dialog.b4-modal[open]')).toHaveCount(0);
+  // Селект категории остаётся рабочим источником выбора существующих категорий.
   const select = page.locator('#view-create select[name="categoryId"]');
-  await expect(select.locator('option', { hasText: 'Работа' })).toHaveCount(1);
-  // Созданная категория сразу выбрана (id cat2 — вторая в списке).
-  await expect(select).toHaveValue('cat2');
+  await expect(select.locator('option', { hasText: 'Дом' })).toHaveCount(1);
 
-  // Назначение новой категории сохраняется.
-  await fillForm(page, { type: 'out', title: 'Связь', amount: '1200', planDay: '8', dueDay: '12' });
+  // Выбранная категория сохраняется у счёта.
+  await fillForm(page, {
+    type: 'out',
+    title: 'Аренда офиса',
+    amount: '45000',
+    planDay: '5',
+    dueDay: '10',
+    categoryId: 'cat1',
+  });
   await page.locator('#view-create [type="submit"]').click();
   await page.waitForSelector('#view-success');
   await page.locator('#view-success [data-go-home]').click();
   await page.waitForSelector('#view-home');
-  const id = await cardIdByTitle(page, 'Связь');
+  const id = await cardIdByTitle(page, 'Аренда офиса');
   await openEdit(page, id);
-  await expect(page.locator('#view-edit select[name="categoryId"]')).toHaveValue('cat2');
-});
-
-test('КП-006: пустое название категории не создаёт её и показывает ошибку', async ({ page }) => {
-  await openHome(page, { accounts: [] });
-  await openCreate(page);
-
-  await page.locator('#view-create [data-new-category]').click();
-  const dialog = page.locator('dialog.b4-modal[open]');
-  await dialog.locator('[data-category-ok]').click();
-
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.b4-field.is-error')).toBeVisible();
-  await expect(dialog.locator('[data-error]')).toHaveText('Укажите название категории');
-
-  // Отмена закрывает диалог без изменений.
-  await dialog.locator('[data-close]', { hasText: 'Отмена' }).click();
-  await expect(page.locator('dialog.b4-modal[open]')).toHaveCount(0);
-  await expect(page.locator('#view-create select[name="categoryId"] option')).toHaveCount(1);
+  await expect(page.locator('#view-edit select[name="categoryId"]')).toHaveValue('cat1');
 });
 
 // --- КП-010 (ИН-001): создание счёта -----------------------------------------

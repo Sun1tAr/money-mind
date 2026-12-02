@@ -392,24 +392,29 @@ test('ЗД-010: CategoryService создан композицией и пере�
   expect(pageErrors).toEqual([]);
 });
 
-test('ЗД-010: категория, созданная через D3, хранится CategoryService и доступна экранам S1/S2', async ({ page }) => {
+test('ЗД-010: категория, созданная через S5, хранится CategoryService и доступна экранам S1/S5', async ({ page }) => {
   await openHome(page, {
     accounts: [
       { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
     ],
   });
-  await openCreate(page);
+
+  // S5 «Категории»: управление категориями здесь (ДФ-005), а не в форме счёта.
+  await page.evaluate(() => {
+    (window as unknown as { mmApp: { navigate: (name: string) => void } }).mmApp.navigate('categories');
+  });
+  await page.waitForSelector('#view-categories');
 
   // D3 «Новая категория» → CategoryService приложения создаёт категорию.
-  await page.locator('#view-create [data-new-category]').click();
+  await page.locator('#view-categories [data-add]').first().click();
   const dialog = page.locator('dialog.b4-modal[open]');
   await expect(dialog).toBeVisible();
   await dialog.locator('#mm-cat-name').fill('Дом');
   await dialog.locator('[data-category-ok]').click();
 
-  // S2: категория появилась в селекте через тот же сервис.
+  // S5: категория появилась в списке через тот же сервис.
   await expect(
-    page.locator('#view-create select[name="categoryId"] option', { hasText: 'Дом' }),
+    page.locator('#view-categories .mm-cat-row__name', { hasText: 'Дом' }),
   ).toHaveCount(1);
 
   // S1: категория доступна фильтру (общий CategoryService).

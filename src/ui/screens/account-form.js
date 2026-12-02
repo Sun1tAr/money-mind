@@ -9,8 +9,9 @@
  * значения сохраняются.
  *
  * ИН-004 (ЗД-009):
- * - селект категории (единственный выбор, РШ-008/РШ-009) и кнопка «Новая»,
- *   открывающая диалог D3 «Новая категория» (`category-dialog.js`);
+ * - селект категории (единственный выбор, РШ-008/РШ-009); управление
+ *   категориями (создание, переименование, удаление) — на экране S5 (ЗД-026),
+ *   в форме кнопки «Новая» нет (ДФ-005);
  * - сегментированный переключатель «Способ оплаты» трёх режимов
  *   («Ссылка»/«Приложение»/«Банк», РШ-004/РШ-011/РШ-012) с полем реквизита
  *   под активный режим; выбранный режим сохраняется в `paymentMethod`, реквизит
@@ -33,7 +34,6 @@
  * префикса `mm-*`; цвета/шрифты — только токены ДС.
  */
 import { openDeleteDialog } from './delete-dialog.js';
-import { openCategoryDialog } from './category-dialog.js';
 import { openPickSheet } from './pick-sheet.js';
 
 /* =========================================================================
@@ -184,19 +184,16 @@ function categoryOptions(categories, selectedId) {
 }
 
 /**
- * Блок «Категория»: селект (одна категория на счёт) и кнопка «Новая» (D3).
- * Кнопка показывается только при доступном `CategoryService` (иначе список
- * пуст — экран не ломается до композиции сервиса в `app.js`, ЗД-010).
- * [РШ-008/РШ-009; КП-005, КП-006]
+ * Блок «Категория»: селект (одна категория на счёт).
+ *
+ * Кнопки «Новая» здесь нет (ДФ-005): категории создаются и управляются на
+ * отдельном экране S5 «Категории» (ЗД-026), а форма только выбирает
+ * существующую категорию. Список пуст, если `CategoryService` не скомпонован
+ * (`app.js`, ЗД-010) — экран остаётся рабочим.
+ * [РШ-008/РШ-009; КП-005]
  */
-function categoryField(account, categories, categoryAvailable) {
+function categoryField(account, categories) {
   const selectedId = account && account.categoryId ? account.categoryId : '';
-  const newButton = categoryAvailable
-    ? `
-                <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-new-category>
-                  <svg class="b4-icon"><use href="#i-plus"/></svg> Новая
-                </button>`
-    : '';
   return `
           <div class="b4-field" data-field="categoryId">
             <label class="b4-label" for="f-categoryId">Категория</label>
@@ -206,7 +203,7 @@ function categoryField(account, categories, categoryAvailable) {
                   ${categoryOptions(categories, selectedId)}
                 </select>
                 <svg class="b4-icon"><use href="#i-chevron-down"/></svg>
-              </span>${newButton}
+              </span>
             </div>
             <span class="b4-hint"><svg class="b4-icon"><use href="#i-info"/></svg> Одна категория на счёт. Список ведёте вы.</span>
             <span class="mm-field-error" data-error hidden role="alert"></span>
@@ -286,7 +283,7 @@ function paymentField(account) {
 }
 
 /** Полная разметка формы S2 (create) / S3 (edit). */
-function formMarkup(mode, account, categories = [], categoryAvailable = false) {
+function formMarkup(mode, account, categories = []) {
   const isEdit = mode === 'edit';
   const inChecked = !account || account.type === 'in' ? ' checked' : '';
   const outChecked = account && account.type === 'out' ? ' checked' : '';
@@ -341,7 +338,7 @@ function formMarkup(mode, account, categories = [], categoryAvailable = false) {
             hint: isEdit ? '' : 'Знак на карточке ставится автоматически: «−» для исходящих, «+» для входящих.',
           })}
 
-          ${categoryField(account, categories, categoryAvailable)}
+          ${categoryField(account, categories)}
 
           ${paymentField(account)}
 
@@ -407,19 +404,6 @@ function syncPayVisibility(form) {
   if (!field) return;
   const checked = form.querySelector('input[name="type"]:checked');
   field.hidden = checked ? checked.value === 'in' : false;
-}
-
-/** Добавляет категорию в селект формы, если её там ещё нет, и выбирает её. [КП-006] */
-function appendCategoryOption(form, category) {
-  const select = form.querySelector('[data-category-select]');
-  if (!select || !category) return;
-  if (!select.querySelector(`option[value="${CSS.escape(String(category.id))}"]`)) {
-    const option = document.createElement('option');
-    option.value = category.id;
-    option.textContent = category.name;
-    select.appendChild(option);
-  }
-  select.value = category.id;
 }
 
 /* =========================================================================
@@ -568,7 +552,7 @@ export async function mountAccountForm(root, ctx) {
     }
   }
 
-  root.innerHTML = formMarkup(isEdit ? 'edit' : 'create', account, categories, Boolean(categoryService));
+  root.innerHTML = formMarkup(isEdit ? 'edit' : 'create', account, categories);
   const view = root.querySelector(isEdit ? '#view-edit' : '#view-create');
   const form = view.querySelector('form');
 
@@ -638,17 +622,9 @@ export async function mountAccountForm(root, ctx) {
     }
   }
 
-  // D3 «Новая категория»: создание через CategoryService, категория сразу
-  // добавляется в селект и выбирается. [ТР-005, КП-006]
-  const newCategoryButton = view.querySelector('[data-new-category]');
-  if (newCategoryButton && categoryService && typeof categoryService.create === 'function') {
-    newCategoryButton.addEventListener('click', () => {
-      openCategoryDialog({
-        create: (name) => categoryService.create(name),
-        onCreated: (category) => appendCategoryOption(form, category),
-      });
-    });
-  }
+  // D3 «Новая категория» в форме не используется: категории создаются и
+  // управляются на экране S5 «Категории» (ЗД-026), форма только выбирает
+  // существующую категорию (ДФ-005).
 
   // Назад → главный экран. [S2/S3 «Назад»]
   for (const back of view.querySelectorAll('[data-back]')) {
