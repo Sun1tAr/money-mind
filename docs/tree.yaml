@@ -885,3 +885,11 @@ nodes:
   test_refs:
   - tests/device/security-config.test.ts
   sbom_ref: null
+- id: ИК-020
+  type: ИК
+  parent: ЗД-001
+  commit: a4698a7
+  test_refs:
+  - tests/data/migration-v2.test.ts
+  - tests/data/schema-diff.test.ts
+  sbom_ref: null
