@@ -260,3 +260,6 @@
 | 2026-12-02T08:15:00Z | project-manager | Вопрос заказчику по scope F1/F2 (в ИН-004 или в накопитель); `run.json` → waiting_human | `state/log.md` |
 | 2026-12-02T08:25:00Z | заказчик | Решение F1/F2: оба — в ИН-005 («Накопитель с привязкой к ИН-5»; «переносим в ИН-5») | `customer/decisions/ИН-004-f1-f2-scope-to-in-005.md` |
 | 2026-12-02T08:25:00Z | project-manager | Решения зафиксированы; запуск `accumulator` (НК → ИН-005) | `state/accumulator.yaml` |
+| 2026-12-02T08:30:00Z | accumulator | `intake`: `НК-012` (управление категориями), `НК-013` (запуск приложения банка) — related ИН-005; Handoff принят | `state/accumulator.yaml` |
+| 2026-12-02T08:30:00Z | solution-architecture | дельта F1/F2: помечены вне ИН-004 (arch, data-model, contracts, ADR-002/003, threat-model, РШ-009); Handoff принят | `docs/arch/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T08:35:00Z | project-manager | Views перегенерированы (`--check`=0, 61 узел); G4b (дельта) machine-verdict `pass` (607512e); поток 3 → `cicd ‖ decomposition` | `state/gates/ИН-004/G4b-607512e.json` |
