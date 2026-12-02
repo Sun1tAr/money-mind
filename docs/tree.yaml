@@ -915,7 +915,7 @@ nodes:
 - id: ИК-032
   type: ИК
   parent: ЗД-021
-  commit: 53630cf
+  commit: 7259a33
   test_refs:
   - КП-017
   - КП-018
@@ -927,7 +927,7 @@ nodes:
 - id: ИК-033
   type: ИК
   parent: ЗД-022
-  commit: 7b23593
+  commit: 74d8eaa
   test_refs:
   - КП-016
   - КП-017
@@ -948,7 +948,7 @@ nodes:
 - id: ИК-035
   type: ИК
   parent: ЗД-024
-  commit: 8a6f411
+  commit: 926a553
   test_refs:
   - КП-024
   - КП-025
@@ -981,7 +981,7 @@ nodes:
 - id: ИК-039
   type: ИК
   parent: ЗД-028
-  commit: d784d12
+  commit: f7d1de5
   test_refs:
   - КП-016
   - КП-017
