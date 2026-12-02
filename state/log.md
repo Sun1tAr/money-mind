@@ -358,3 +358,5 @@
 | 2026-12-02T18:06:12Z | project-manager | H4b-r2 поставлен: подпись Security Champion (TM-N7) | `docs/arch/ИН-006/H4b.md` |
 | 2026-12-02T18:25:53Z | project-manager | H4b-r2 approved (ИН-006): архитектура после правки G6 принята; TM-N7 принят (Security Champion + PO) | `customer/approvals/ИН-006-H4b-r2.md`, `customer/decisions/ИН-006-TM-N7-acceptance.md` |
 | 2026-12-02T18:27:58Z | solution-architecture | C-02/C-03: ADR-001/002/006 -> accepted; формулировки уникальности (name_key/ux_category_key) синхронизированы в arch | `docs/arch/ИН-006/` |
+| 2026-12-02T18:29:59Z | project-manager | G6 pass (commit 656f715); ИН-006 -> acceptance; H6 поставлен (локальная приёмка) | `state/gates/ИН-006/G6-656f715.json` |
+| 2026-12-02T18:36:49Z | project-manager | H6 pass (commit 656f715): локальная приёмка ИН-006; релиз state/releases/ИН-006-656f715.yaml; ИН -> stabilizing; H7 поставлен | `state/releases/ИН-006-656f715.yaml` |
