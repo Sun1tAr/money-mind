@@ -270,3 +270,6 @@
 | 2026-12-02T09:00:00Z | project-manager | Отклонение ЗД-001: механическая правка версии схемы в `tests/data/repositories.test.ts`, `tests/device/sqlite-driver.test.ts` вне write_files (следствие бампа schema_version; ЗД-002 зависит от ЗД-001, конфликта нет) — принято с фиксацией; `sqlite-driver.test.ts` не входит ни в одну ЗД (замечание к decomposition) | `state/run.json` |
 | 2026-12-02T09:05:00Z | implementer | ЗД-011: Android-оболочка (allow-list WebView, allowBackup=false, запрет логирования реквизитов); тесты 5/5; commit f2a9697; Handoff принят | `android/`, `tests/device/` |
 | 2026-12-02T09:05:00Z | project-manager | Views перегенерированы (`--check`=0, 74 узла); волна 1 завершена; запуск волны 2: ЗД-002 ‖ ЗД-003 | `docs/views/ИН-004/` |
+| 2026-12-02T09:15:00Z | implementer | ЗД-002: репозитории v2 (account/confirmation/category, device-storage); тесты 142/142, покрытие 100%; commit b216f74; Handoff принят | `src/data/`, `tests/data/` |
+| 2026-12-02T09:15:00Z | implementer | ЗД-003: валидация (сумма, категория, способ оплаты, allow-list http(s)); тесты 144/144; commit 477e083; Handoff принят | `src/domain/`, `tests/domain/` |
+| 2026-12-02T09:15:00Z | project-manager | Волна 2 завершена; запуск волны 3: ЗД-004 ‖ ЗД-005 | `state/run.json` |
