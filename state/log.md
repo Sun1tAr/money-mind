@@ -386,3 +386,4 @@
 | 2026-12-02T21:25:43Z | solution-architecture | ДФ-002/003/004: диагноз - тестировался APK без кода ИН-006 (устаревшие ассеты; cap sync/apk-job блокирован); не WebView | `docs/arch/ИН-006/mobile-bridge-diagnostics.md` |
 | 2026-12-02T21:28:37Z | cicd | ДФ-002/003/004: сборка APK исправлена (порядок build-cap sync-assemble; пост-проверка артефакта check-apk-assets.sh; инъекция versionCode/versionName; deploy.md) | `.github/workflows/ci.yml`, `infra/scripts/check-apk-assets.sh` |
 | 2026-12-02T21:31:12Z | project-manager | По запросу заказчика: О приложении - показ версии сборки + диагностика моста (запущено) | `state/packets/ИН-006-implementation-about-version.md` |
+| 2026-12-02T21:31:49Z | project-manager | Android-диагностика внесена в перечень инструкций заказчика (guides/README.md + customer/README.md) | `customer/guides/android-diagnostics.md` |
