@@ -387,3 +387,4 @@
 | 2026-12-02T21:28:37Z | cicd | ДФ-002/003/004: сборка APK исправлена (порядок build-cap sync-assemble; пост-проверка артефакта check-apk-assets.sh; инъекция versionCode/versionName; deploy.md) | `.github/workflows/ci.yml`, `infra/scripts/check-apk-assets.sh` |
 | 2026-12-02T21:31:12Z | project-manager | По запросу заказчика: О приложении - показ версии сборки + диагностика моста (запущено) | `state/packets/ИН-006-implementation-about-version.md` |
 | 2026-12-02T21:31:49Z | project-manager | Android-диагностика внесена в перечень инструкций заказчика (guides/README.md + customer/README.md) | `customer/guides/android-diagnostics.md` |
+| 2026-12-02T21:34:51Z | implementer | О приложении: диалог с версией сборки (App.getInfo) + доступность нативного моста; versionCode 2 / versionName 0.5.1; unit 265, e2e 95; commits 31fc92f, da54160 | `src/ui/screens/home.js`, `android/app/build.gradle` |
