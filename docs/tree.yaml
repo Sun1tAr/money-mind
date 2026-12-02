@@ -907,3 +907,10 @@ nodes:
   test_refs:
   - tests/domain/validation.test.ts
   sbom_ref: null
+- id: ИК-023
+  type: ИК
+  parent: ЗД-005
+  commit: "54fd7e5"
+  test_refs:
+  - tests/services/confirmation-service.test.ts
+  sbom_ref: null
