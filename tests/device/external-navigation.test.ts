@@ -1,25 +1,28 @@
 /**
- * Тесты нативного моста внешней навигации — ЗД-021 (ИН-006).
+ * Тесты нативного моста внешней навигации — ЗД-021 (ИН-006; пересмотр ADR-008).
  *
- * Трассировка КП (на уровне моста/диспетчеризации; полная проверка внешних переходов —
- * ЗД-022, F-02):
+ * Трассировка КП:
  *  - КП-017 — режим «Ссылка»: переход по URL во внешнее приложение (системный браузер);
  *  - КП-018 — режим «Приложение»: запуск приложения явным intent по идентификатору;
- *  - КП-019/КП-022 — режим «Банк»: неявный intent по реквизиту (deep link/intent);
- *  - КП-023 — приложение банка выбирается системным chooser (без своего справочника);
+ *  - КП-019/КП-023 — режим «Банк»: список банков из встроенного справочника (`listBanks`);
+ *  - КП-022 — режим «Банк»: явный intent по пакету выбранного банка (`openBank(bankId, value)`);
  *  - КП-020 — список приложений для листа PICK через `PackageManager`.
  *
- * Контроли (threat-model ИН-006 §5):
+ * Контроли (threat-model ИН-006 §5; ADR-008):
  *  - F-02 — интерфейс `ExternalNavigation` подменяется моком: сервисы (ЗД-022) зависят от
  *           порта, а не от нативного класса;
- *  - F-04 / TM-N8 — узкий `<queries>`, `QUERY_ALL_PACKAGES` не запрашивается;
+ *  - F-04 / TM-N8 — узкий `<queries>` (`<intent>` + `<package>` по банкам), `QUERY_ALL_PACKAGES`
+ *           не запрашивается;
  *  - TM-N2 — `android:allowBackup="false"` сохраняется;
  *  - TM-N3 — реквизиты не логируются (нет `Log.*`, `System.out/err`, `printStackTrace`, `Toast`);
- *  - F-08 — идентификатор приложения — имя пакета; запуск — явным intent (`getLaunchIntentForPackage`).
+ *  - F-08 — идентификатор приложения — имя пакета; запуск — явным intent (`getLaunchIntentForPackage`);
+ *  - TM-N7 — переход в банк — явный intent по пакету (`setPackage`), системный chooser не участвует;
+ *  - TM-N13 — справочник читается из ресурса поставки `assets/bank-directory.json`; нечитаемый
+ *           ресурс даёт пустой список без падения.
  *
  * Граница проверки. Android SDK/эмулятор/WebView в этой среде отсутствуют, поэтому фактический
- * запуск intent'ов и системный chooser здесь **не воспроизводятся** (см. Handoff). Проверяются:
- *  1) поведение TS-обёртки над подменяемым мостом (нормализация результата, `AppInfo`);
+ * запуск intent'ов и чтение assets здесь **не воспроизводятся** (см. Handoff). Проверяются:
+ *  1) поведение TS-обёртки над подменяемым мостом (нормализация результата, `AppInfo`, `BankInfo`);
  *  2) источники, задающие политику: манифест, `ExternalNavigationPlugin.java`, `MainActivity.java`.
  *
  * Запуск (из каталога projects/money-mind):
@@ -30,7 +33,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import type { AppInfo, OpenResult } from '../../src/domain/types.ts';
+import type { AppInfo, BankInfo, OpenResult } from '../../src/domain/types.ts';
 import type {
   ExternalNavigation,
   ExternalNavigationBridge,
@@ -70,6 +73,10 @@ function fakeBridge(overrides: Partial<ExternalNavigationBridge> = {}): {
       calls.push(['launchApp', options]);
       return { ok: true };
     },
+    async listBanks() {
+      calls.push(['listBanks']);
+      return { banks: [] };
+    },
     async openBank(options) {
       calls.push(['openBank', options]);
       return { ok: true };
@@ -101,12 +108,33 @@ test('launchApp вызывает мост с { appId } (КП-018)', async () => 
   assert.deepEqual(calls, [['launchApp', { appId: 'com.example.bank' }]]);
 });
 
-test('openBank вызывает мост с { value } (КП-019/КП-022)', async () => {
+test('КП-022: openBank вызывает мост с { bankId, value } (явный переход по пакету)', async () => {
   const { bridge, calls } = fakeBridge();
   const nav = new NativeExternalNavigation(bridge);
 
-  await nav.openBank('4111 1111 1111 1111');
-  assert.deepEqual(calls, [['openBank', { value: '4111 1111 1111 1111' }]]);
+  await nav.openBank('sberbank', '4111 1111 1111 1111');
+  assert.deepEqual(calls, [['openBank', { bankId: 'sberbank', value: '4111 1111 1111 1111' }]]);
+});
+
+test('КП-019/КП-023: listBanks возвращает BankInfo[] из ответа моста', async () => {
+  const { bridge, calls } = fakeBridge({
+    async listBanks() {
+      calls.push(['listBanks']);
+      return {
+        banks: [
+          { id: 'sberbank', name: 'Сбер', installed: true },
+          { id: 'vtb', name: 'ВТБ', installed: false },
+        ],
+      };
+    },
+  });
+  const nav = new NativeExternalNavigation(bridge);
+
+  assert.deepEqual(await nav.listBanks(), [
+    { id: 'sberbank', name: 'Сбер', installed: true },
+    { id: 'vtb', name: 'ВТБ', installed: false },
+  ]);
+  assert.deepEqual(calls, [['listBanks']]);
 });
 
 test('listInstalledApps возвращает AppInfo[] из ответа моста (КП-020)', async () => {
@@ -149,19 +177,28 @@ test('результат моста нормализуется в OpenResult (ok
   }
 });
 
-test('сбой моста не роняет приложение: open* → denied, listInstalledApps → []', async () => {
+test('сбой моста не роняет приложение: open* → denied, listInstalledApps/listBanks → []', async () => {
   const { bridge } = fakeBridge({
     async openUrl() {
       throw new Error('plugin unavailable');
     },
+    async openBank() {
+      throw new Error('plugin unavailable');
+    },
     async listInstalledApps() {
+      throw new Error('plugin unavailable');
+    },
+    async listBanks() {
       throw new Error('plugin unavailable');
     },
   });
   const nav = new NativeExternalNavigation(bridge);
 
   assert.deepEqual(await nav.openUrl('https://x.example'), { ok: false, reason: 'denied' });
+  assert.deepEqual(await nav.openBank('sberbank', '4111'), { ok: false, reason: 'denied' });
   assert.deepEqual(await nav.listInstalledApps(), []);
+  // TM-N13: нечитаемый справочник → пустой список (лист CHOOSE покажет пустое состояние).
+  assert.deepEqual(await nav.listBanks(), []);
 });
 
 test('listInstalledApps отбрасывает некорректные и дублирующиеся записи', async () => {
@@ -185,20 +222,49 @@ test('listInstalledApps отбрасывает некорректные и ду�
   assert.deepEqual(await nav.listInstalledApps(), [{ id: 'com.a', label: 'A' }]);
 });
 
+test('listBanks отбрасывает некорректные/дублирующиеся записи и не доверяет installed', async () => {
+  const { bridge } = fakeBridge({
+    async listBanks() {
+      return {
+        banks: [
+          { id: 'sberbank', name: 'Сбер', installed: true },
+          { id: '', name: 'пусто', installed: true },
+          { id: 'sberbank', name: 'дубль', installed: false },
+          { id: 'vtb', name: '', installed: true },
+          { id: 'tbank', name: 'Т-Банк' }, // installed отсутствует → false
+          { id: 'alfa', name: 'Альфа', installed: 'yes' }, // не boolean → false
+          'строка',
+          null,
+        ],
+      };
+    },
+  });
+  const nav = new NativeExternalNavigation(bridge);
+
+  assert.deepEqual(await nav.listBanks(), [
+    { id: 'sberbank', name: 'Сбер', installed: true },
+    { id: 'tbank', name: 'Т-Банк', installed: false },
+    { id: 'alfa', name: 'Альфа', installed: false },
+  ]);
+});
+
 // --- F-02: интерфейс подменяется моком ---------------------------------------
 
 test('F-02: ExternalNavigation подменяется моком (потребитель зависит от порта)', async () => {
   const mock: ExternalNavigation = {
     openUrl: async () => ({ ok: true }),
     launchApp: async () => ({ ok: false, reason: 'no-handler' }),
+    listBanks: async () => [{ id: 'sberbank', name: 'Сбер', installed: true }],
     openBank: async () => ({ ok: true }),
     listInstalledApps: async () => [{ id: 'com.example.bank', label: 'Банк' }],
   };
 
   // Потребитель (PaymentOpener, ЗД-022) принимает любой ExternalNavigation.
   const consumer = async (nav: ExternalNavigation): Promise<AppInfo[]> => nav.listInstalledApps();
+  const banksConsumer = async (nav: ExternalNavigation): Promise<BankInfo[]> => nav.listBanks();
 
   assert.deepEqual(await consumer(mock), [{ id: 'com.example.bank', label: 'Банк' }]);
+  assert.deepEqual(await banksConsumer(mock), [{ id: 'sberbank', name: 'Сбер', installed: true }]);
 });
 
 // --- TM-N3: реквизиты не логируются ------------------------------------------
@@ -224,13 +290,24 @@ test('F-04/TM-N8: манифест содержит узкий блок <queries
   );
 });
 
-test('DEF-02: манифест не объявляет ACTION_VIEW в <queries> (режим «Банк» не опирается на видимость)', () => {
-  // Системный chooser не ограничен package visibility, поэтому scheme bank в <queries> не нужна
-  // (ADR-006). Лишний ACTION_VIEW/https в <queries> — признак старого механизма (DEF-02).
+test('TM-N8/ADR-008: манифест объявляет <package> по каждому банку справочника', () => {
+  for (const pkg of [
+    'ru.sberbankmobile',
+    'ru.vtb24.mobilebanking.android',
+    'ru.alfabank.mobile.android',
+    'com.idamob.tinkoff.android',
+  ]) {
+    assert.match(
+      manifest,
+      new RegExp(`<package\\s+android:name="${pkg.replace(/\./g, '\\.')}"\\s*/>`),
+      `нет <package android:name="${pkg}" /> для режима «Банк»`,
+    );
+  }
+  // Точечная видимость: только пакеты справочника, не общий ACTION_VIEW (ADR-008).
   assert.doesNotMatch(
     manifest,
     /android\.intent\.action\.VIEW/,
-    'в манифесте остался ACTION_VIEW (режим «Банк» должен работать без предпроверки видимости)',
+    'ACTION_VIEW в <queries> не нужен — переход в банк идёт явным intent по пакету (ADR-008)',
   );
 });
 
@@ -250,8 +327,8 @@ test('плагин зарегистрирован как Capacitor-плагин 
   assert.match(pluginSource, /class\s+ExternalNavigationPlugin\s+extends\s+Plugin\b/, 'плагин не расширяет Plugin');
 });
 
-test('мост предоставляет ровно четыре операции (TM-N11)', () => {
-  for (const method of ['openUrl', 'launchApp', 'listInstalledApps', 'openBank']) {
+test('мост предоставляет ровно пять операций (TM-N11)', () => {
+  for (const method of ['openUrl', 'launchApp', 'listBanks', 'openBank', 'listInstalledApps']) {
     assert.match(
       pluginSource,
       new RegExp(`void\\s+${method}\\s*\\(\\s*PluginCall`),
@@ -277,6 +354,18 @@ test('КП-020: listInstalledApps перечисляет приложения ч
   );
 });
 
+test('КП-019/TM-N13: listBanks читает справочник из assets и определяет installed через PackageManager', () => {
+  assert.match(pluginSource, /bank-directory\.json/, 'listBanks не читает ресурс bank-directory.json');
+  assert.match(pluginSource, /getAssets\s*\(\s*\)/, 'справочник не читается из assets');
+  assert.match(
+    pluginSource,
+    /getPackageInfo\s*\(/,
+    'installed не вычисляется через PackageManager.getPackageInfo',
+  );
+  // Сортировка «установленные первыми» (contracts §2).
+  assert.match(pluginSource, /installed|others/, 'нет разделения установленных и остальных банков');
+});
+
 /** Тело метода `openBank` (до следующего приватного хелпера) — проверки без остальных методов. */
 const openBankBody = (() => {
   const start = pluginSource.indexOf('public void openBank(');
@@ -284,35 +373,50 @@ const openBankBody = (() => {
   return start >= 0 && end > start ? pluginSource.slice(start, end) : '';
 })();
 
-test('КП-019/КП-023: openBank строит неявный intent ACTION_VIEW и системный chooser', () => {
+test('КП-022/ADR-008: openBank строит явный intent по пакету выбранного банка', () => {
   assert.ok(openBankBody, 'не найден метод openBank');
-  assert.match(openBankBody, /Intent\.ACTION_VIEW/, 'openBank не строит ACTION_VIEW (F-03)');
-  assert.match(openBankBody, /Intent\.createChooser\s*\(/, 'нет системного chooser (КП-023)');
+  assert.match(openBankBody, /setPackage\s*\(/, 'openBank не привязывает intent к пакету (setPackage)');
+  assert.doesNotMatch(
+    openBankBody,
+    /createChooser\s*\(/,
+    'openBank не должен вызывать системный chooser (ADR-008, пересмотр ADR-006)',
+  );
+  // Формат открытия (ACTION_VIEW с реквизитом либо launch intent) — в хелпере buildBankIntent.
   assert.match(
-    openBankBody,
-    /createChooser\s*\([^)]*"Выберите приложение банка"/,
-    'chooser без заголовка «Выберите приложение банка»',
-  );
-  assert.doesNotMatch(
-    openBankBody,
-    /setPackage\s*\(/,
-    'неявный intent банка не должен быть привязан к пакету (setPackage)',
+    pluginSource,
+    /buildBankIntent\s*\(/,
+    'openBank не строит intent через buildBankIntent (deep link либо launch intent)',
   );
 });
 
-test('DEF-02: openBank не делает предпроверку queryIntentActivities (chooser не ограничен видимостью)', () => {
-  assert.ok(openBankBody, 'не найден метод openBank');
-  // На Android 11+ предпроверка фильтруется видимостью пакетов и даёт ложный no-handler (ADR-006).
-  assert.doesNotMatch(
-    openBankBody,
-    /queryIntentActivities\s*\(/,
-    'openBank вызывает queryIntentActivities — ложный no-handler на Android 11+ (DEF-02)',
+/** Тело хелпера `buildBankIntent` — формат открытия банка (deep link с реквизитом или launch intent). */
+const bankIntentBody = (() => {
+  const start = pluginSource.indexOf('private static Intent buildBankIntent(');
+  const end = pluginSource.indexOf('private static String withRequisite(', start);
+  return start >= 0 && end > start ? pluginSource.slice(start, end) : '';
+})();
+
+test('КП-022/ADR-008: buildBankIntent — deep link с реквизитом либо launch intent пакета', () => {
+  assert.ok(bankIntentBody, 'не найден хелпер buildBankIntent');
+  assert.match(bankIntentBody, /Intent\.ACTION_VIEW/, 'нет ACTION_VIEW для deep link банка');
+  assert.match(bankIntentBody, /deepLink/, 'не используется deepLink банка');
+  assert.match(
+    bankIntentBody,
+    /getLaunchIntentForPackage\s*\(/,
+    'не используется launch intent, если deep link не задан',
   );
 });
 
-test('DEF-02: openBank кладёт реквизит в ClipData/буфер обмена', () => {
+test('КП-022: openBank обрабатывает отсутствие обработчика (ActivityNotFoundException/SecurityException)', () => {
   assert.ok(openBankBody, 'не найден метод openBank');
-  assert.match(openBankBody, /ClipData/, 'реквизит не кладётся в ClipData/буфер обмена (ADR-006)');
+  assert.match(openBankBody, /ActivityNotFoundException/, 'нет обработки ActivityNotFoundException');
+  assert.match(openBankBody, /SecurityException/, 'нет обработки SecurityException');
+  assert.match(openBankBody, /no-handler/, 'нет безопасного результата no-handler');
+});
+
+test('КП-022: openBank кладёт реквизит в ClipData/буфер обмена', () => {
+  assert.ok(openBankBody, 'не найден метод openBank');
+  assert.match(openBankBody, /ClipData/, 'реквизит не кладётся в ClipData/буфер обмена');
 });
 
 test('TM-N3: Java-плагин не логирует реквизиты', () => {
