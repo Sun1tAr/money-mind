@@ -352,3 +352,4 @@
 | 2026-12-02T13:46:48Z | solution-ui | G6-правка: UI-спецификация синхронизирована (CHOOSE = системный chooser ОС, пустое состояние → тост no-handler) | `docs/ui/ИН-006/UI-спецификация.md` |
 | 2026-12-02T13:55:52Z | project-manager | ПАУЗА: «Пользователь просит остановиться»; resume_from review (G6 цикл 2); правки DEF-01/02/04/05 внесены (926a553..f7d1de5) | `state/run.json` |
 | 2026-12-02T18:00:06Z | project-manager | Снятие паузы (/b4e-continue); продолжение с этапа review (G6 цикл 2) | `state/run.json` |
+| 2026-12-02T18:01:16Z | decomposition | ЗД-028 приведён к ADR-006 (write_files без choose-sheet.js; output_contract - системный chooser ОС); ЗД-022 формулировка | `docs/tree.yaml` |

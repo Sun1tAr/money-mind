@@ -728,7 +728,7 @@ nodes:
   parent: РШ-001
   title: 'PaymentOpener — диспетчер открытия способа оплаты по типу'
   input_contract: 'ExternalNavigationPlugin (ЗД-021); типы OpenResult/AppInfo (ЗД-020); Validation; контракты contracts.md §3'
-  output_contract: 'PaymentOpener.open(method, value): link → openUrl абсолютного http(s); app → launchApp по идентификатору (явный intent); bank → openBank (неявный intent + chooser); OpenResult: ok, not-configured (способ не задан или пустое значение), no-handler; listInstalledApps(): AppInfo[] для листа PICK; действие однозначно определяется payment_method (КП-016); диспетчеризация и состояния not-configured/no-handler проверяются unit-тестами с моком моста (F-02), внешние переходы — инструктированной ручной проверкой intent-ов на устройстве; формат deep link/intent банка (action/URI) зафиксирован и покрыт тестом (F-03)'
+  output_contract: 'PaymentOpener.open(method, value): link → openUrl абсолютного http(s); app → launchApp по идентификатору (явный intent); bank → openBank (неявный intent + системный chooser ОС); OpenResult: ok, not-configured (способ не задан или пустое значение), no-handler; listInstalledApps(): AppInfo[] для листа PICK; действие однозначно определяется payment_method (КП-016); диспетчеризация и состояния not-configured/no-handler проверяются unit-тестами с моком моста (F-02), внешние переходы — инструктированной ручной проверкой intent-ов на устройстве; формат deep link/intent банка (action/URI) зафиксирован и покрыт тестом (F-03)'
   security: 'Явный intent для app (снижение перехвата, S1); allow-list http(s) для link (TM-N4); реквизиты не логируются'
   test_refs:
   - КП-016
@@ -839,9 +839,9 @@ nodes:
 - id: ЗД-028
   type: ЗД
   parent: РШ-004
-  title: 'UI S1 — кнопка-стрелка по типу, лист CHOOSE, кнопка «Категории», тост'
+  title: 'UI S1 — кнопка-стрелка по типу, системный chooser банка, кнопка «Категории», тост'
   input_contract: 'PaymentOpener.open (ЗД-022); экран S5 (ЗД-026); UI-спецификация §3 S1/CHOOSE/BR/AP/BA, §5'
-  output_contract: 'S1: кнопка-стрелка вызывает PaymentOpener.open по типу счёта (link → браузер, app → приложение, bank → CHOOSE); лист CHOOSE — системный выбор приложений банка, пустое состояние «Нет приложений банков, доступных системе» + «Повторить» (Q002); способ не настроен → тост «Способ оплаты не настроен» и переход к форме; кнопка «Категории» → S5; у дохода стрелки нет'
+  output_contract: 'S1: кнопка-стрелка вызывает PaymentOpener.open по типу счёта (link → браузер, app → приложение, bank → openBank — системный chooser ОС, без HTML-листа); нет обработчика → тост на S1 «Нет приложения, обрабатывающего переход. Реквизит скопирован — вставьте его в приложении банка.» (Q002, ADR-006 §5); способ не настроен → тост «Способ оплаты не настроен» и переход к форме; кнопка «Категории» → S5; у дохода стрелки нет'
   ui_refs:
   - screen:home
   - sheet:choose-bank
@@ -854,7 +854,6 @@ nodes:
   - КП-023
   write_files:
   - src/ui/screens/home.js
-  - src/ui/screens/choose-sheet.js
   - src/ui/styles/home.css
   - tests/ui/home.e2e.spec.ts
   parallel_group: pg-5
