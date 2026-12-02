@@ -1,0 +1,15 @@
+schema: b4e/evidence@1
+initiative: ИН-006
+commit: "fc2d19a"
+tests: pass
+lint: pass
+build: pass
+coverage: 98.95
+security:
+  high_critical: 0
+notes: >-
+  Стабилизация: снят отладочный блок из «О приложении» (оставлена версия). Ветка
+  feature/in-006-sposoby-oplaty-kategorii, commit fc2d19a.
+  unit 268/268 (coverage 98.95 % stmts, branch 94.17 %; порог 70); e2e 96/96; lint exit 0; build exit 0; audit exit 0.
+  Ревью: снятие отладки approve (docs/reviews/ИН-006/ИК-047-about-cleanup.md).
+  ДФ-001..005 fixed. Ограничение: Android SDK/эмулятор недоступны; внешние intent — ручная проверка на устройстве.

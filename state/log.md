@@ -398,3 +398,9 @@
 | 23:01:45 | implementer | ДФ-002/003 корень: thenable-прокси Capacitor (async возвращал прокси -> промис не завершался); wrapBridge в external-navigation.ts; unit 268, e2e 100; commit 3847458 | `src/native/external-navigation.ts` |
 | 23:04:17 | reviewer | карточка-стрелка: approve (3 Info); корень ДФ-002/003 подтверждён | `docs/reviews/ИН-006/ИК-046-card-arrow.md` |
 | 2026-12-02T23:05:38Z | project-manager | G6 pass (1424199, 11/11); ДФ-002/003/004 -> fixed (корень thenable-прокси); публикация (state/releases/ИН-006-1424199.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-1424199.json` |
+| 23:22:48 | implementer | О приложении: убран отладочный блок (Диагностика/Нативный мост), оставлена версия; мёртвый код/стили убраны; unit 268, e2e 96; commits c4c3850, 0d985b4 | `src/ui/screens/home.js` |
+| 23:25:18 | reviewer | снятие отладки: approve (4 Info) | `docs/reviews/ИН-006/ИК-047-about-cleanup.md` |
+| 2026-12-02T23:26:39Z | project-manager | G6 pass (fc2d19a, 12/12); публикация (state/releases/ИН-006-fc2d19a.yaml); H7 approved (заказчик: «всё отлично»); H7 verifier pass; запуск закрытия | `customer/approvals/ИН-006-H7.md` |
+| 23:27:06 | project-manager | Закрытие ИН-006 (G7): запущен cicd finalize (сверка guides с infra) | `state/packets/ИН-006-cicd-finalize.md` |
+| 23:28:48 | cicd | G7 finalize: guides сверены с infra (2 правки, commit 9bdbe7c); локальная эмуляция контура ok; stage-эмуляция n/a (github-release) | `customer/guides/deploy.md` |
+| 2026-12-02T23:46:36Z | project-manager | G7 pass: ИН-006 archived; снимок archive/ИН-006/ (~105 файлов), тонкая ссылка, docs/ и customer/ очищены; run.json -> idle | `archive/ИН-006/` |

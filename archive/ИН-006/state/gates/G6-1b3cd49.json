@@ -1,0 +1,63 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G6",
+  "initiative": "ИН-006",
+  "commit": "1b3cd49",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-006: status=active, ожидается ['active']"
+      },
+      {
+        "id": "g6_evidence",
+        "ok": true,
+        "detail": "state\\evidence\\ИН-006\\1b3cd49\\g6.yaml"
+      },
+      {
+        "id": "g6_commit",
+        "ok": true,
+        "detail": "1b3cd49"
+      },
+      {
+        "id": "g6_tests",
+        "ok": true,
+        "detail": "tests=pass"
+      },
+      {
+        "id": "g6_lint",
+        "ok": true,
+        "detail": "lint=pass"
+      },
+      {
+        "id": "g6_build",
+        "ok": true,
+        "detail": "build=pass"
+      },
+      {
+        "id": "g6_coverage",
+        "ok": true,
+        "detail": "coverage=98.82 (порог 70.0 %)"
+      },
+      {
+        "id": "g6_security",
+        "ok": true,
+        "detail": "security HIGH/CRITICAL=0"
+      },
+      {
+        "id": "g6_reviews",
+        "ok": true,
+        "detail": "7/7 отчётов с approve"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-02T18:51:24Z"
+}

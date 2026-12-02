@@ -1,0 +1,12 @@
+schema: b4e/release@1
+initiative: ИН-006
+commit: fc2d19a
+workflow: null
+contours:
+- stage
+published_at: null
+notes: >-
+  Финальная публикация цикла стабилизации: исправлен корень ДФ-002/003/004 (thenable-прокси -> wrapBridge),
+  снят отладочный блок из «О приложении». G6 pass на fc2d19a (unit 268, e2e 96, coverage 98.95%).
+  Сборка APK (GitHub Actions, тег v0.5.<номер>) — при слиянии feature/in-006-sposoby-oplaty-kategorii в main
+  (заказчик, «Create a merge commit»).

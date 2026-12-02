@@ -43,7 +43,7 @@ flowchart LR
 
 | Секрет (имя) | Что это | Как получить / сгенерировать | Пример | Где используется |
 |---|---|---|---|---|
-| `ANDROID_KEYSTORE_BASE64` | Хранилище ключа подписи в виде текста | Команда кодирования из раздела 4, шаг 4 | `MIIK...` | GitHub Actions, подпись release-APK |
+| `ANDROID_KEYSTORE_BASE64` | Хранилище ключа подписи в виде текста | Команда кодирования из раздела 4, Шаг 1, пункт 3 | `MIIK...` | GitHub Actions, подпись release-APK |
 | `ANDROID_KEYSTORE_PASSWORD` | Пароль хранилища ключей | Придумайте или выполните `openssl rand -base64 24` | — | GitHub Actions |
 | `ANDROID_KEY_ALIAS` | Псевдоним ключа | Задайте при создании ключа (`upload`) | `upload` | GitHub Actions |
 | `ANDROID_KEY_PASSWORD` | Пароль самого ключа | Придумайте или выполните `openssl rand -base64 24` | — | GitHub Actions |

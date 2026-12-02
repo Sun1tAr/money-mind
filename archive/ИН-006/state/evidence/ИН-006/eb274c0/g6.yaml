@@ -1,0 +1,19 @@
+schema: b4e/evidence@1
+initiative: ИН-006
+commit: eb274c0
+tests: pass
+lint: pass
+build: pass
+coverage: 98.76
+security:
+  high_critical: 0
+notes: >-
+  Короткий цикл стабилизации (ДФ-005 About-version + сборка). Ветка
+  feature/in-006-sposoby-oplaty-kategorii, commit eb274c0.
+  unit 265/265 (coverage 98.76 % stmts, branch 94.04 %; порог 70); e2e 95/95; lint exit 0; build exit 0;
+  npm audit --audit-level=high exit 0.
+  Ревью: банковский справочник approve; «О приложении» approve (docs/reviews/ИН-006/ИК-044-about-version.md).
+  Добавлено: «О приложении» — версия сборки (App.getInfo) + статус нативного моста; CI/сборка APK — гвард
+  от устаревших ассетов (infra/scripts/check-apk-assets.sh), инъекция versionCode/versionName.
+  Открыты ДФ-002/004 — проверка на свежем APK (устройство).
+  Ограничение: Android SDK/эмулятор недоступны — Java/манифест не компилировались; нативный путь подтверждён инъекцией.

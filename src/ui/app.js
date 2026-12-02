@@ -377,16 +377,14 @@ function selectNavigation() {
 }
 
 /* =========================================================================
-   Диагностика «О приложении» — версия сборки и доступность нативного моста.
+   «О приложении» — версия сборки.
    -------------------------------------------------------------------------
    По нажатию кнопки «О приложении» (S1) экран читает описание сборки через
    контекст (`aboutBuild`): `App.getInfo()` (@capacitor/app) → { name, version,
-   build } и признак присутствия нативного моста `ExternalNavigation` среди
-   `Capacitor.PluginHeaders` (диагностика ДФ-002/003/004). В веб-предпросмотре и
-   e2e плагин не реализован (`getInfo` отклоняется) — `info` = null без падения,
-   экран показывает fallback «версия недоступна (web)». Точки подстановки
-   `window.__MM_APP_INFO__` / `window.__MM_NATIVE_BRIDGE__` (как `__MM_EXIT__`)
-   позволяют сквозной проверке наблюдать нативный сценарий.
+   build }. В веб-предпросмотре и e2e плагин не реализован (`getInfo` отклоняется) —
+   `info` = null без падения, экран показывает fallback «версия недоступна (web)».
+   Точка подстановки `window.__MM_APP_INFO__` (как `__MM_EXIT__`) позволяет сквозной
+   проверке наблюдать нативный сценарий.
    ========================================================================= */
 
 /** Инфо о сборке через `App.getInfo()`; недоступность плагина (web) → null. */
@@ -404,101 +402,12 @@ async function readAppInfo() {
   return null;
 }
 
-/** Есть ли нативный мост `ExternalNavigation` среди заголовков плагинов Capacitor. */
-function hasNativeNavigationBridge() {
-  const injected = typeof window !== 'undefined' ? window.__MM_NATIVE_BRIDGE__ : undefined;
-  if (typeof injected === 'boolean') return injected;
-  try {
-    const headers = Capacitor && Array.isArray(Capacitor.PluginHeaders) ? Capacitor.PluginHeaders : [];
-    return headers.some((header) => header && header.name === 'ExternalNavigation');
-  } catch {
-    return false;
-  }
-}
-
 /**
- * Описание сборки для диалога «О приложении» — диагностика ДФ-002/003/004 (ИН-006).
- * @returns {Promise<{info: object|null, bridge: boolean}>} — данные версии и признак моста.
+ * Описание сборки для диалога «О приложении».
+ * @returns {Promise<{info: object|null}>} — данные версии.
  */
 export async function aboutBuild() {
-  return { info: await readAppInfo(), bridge: hasNativeNavigationBridge() };
-}
-
-/* =========================================================================
-   Самопроверка нативного моста для «О приложении» — ИН-006 (ДФ-002/003/004).
-   -------------------------------------------------------------------------
-   Диалог «О приложении» (S1) должен уметь вызвать Capacitor-плагин
-   `ExternalNavigation` напрямую (`Capacitor.Plugins.ExternalNavigation.*`), минуя
-   сервисный слой (`navigation`/`PaymentOpener`), и показать «сырой» ответ/ошибку
-   на экране — без adb и Chrome. Это позволяет прямо на устройстве увидеть, работает
-   ли мост в собранном APK (docs/arch/ИН-006/mobile-bridge-diagnostics.md §3).
-   Методы отдают данные без исключений: отсутствие плагина/метода или сбой вызова —
-   текстовое `error`; веб-предпросмотр не падает. Реквизиты здесь не передаются,
-   поэтому в логи ничего секретного не попадает (TM-N3).
-   ========================================================================= */
-
-/** Текст ошибки из произвольного исключения (без стека). */
-function errorText(error) {
-  if (error && typeof error.message === 'string' && error.message) return error.message;
-  return String(error);
-}
-
-/**
- * Создаёт объект самопроверки нативного моста для диалога «О приложении».
- *
- * @returns {{
- *   environment: () => {platform: string, native: boolean, available: boolean, pluginNames: string[]},
- *   call: (action: 'openUrl'|'listInstalledApps'|'listBanks') =>
- *     Promise<{ok: true, value: unknown}|{ok: false, error: string}>,
- * }}
- */
-export function createNativeDiagnostics() {
-  /** «Сырой» плагин `ExternalNavigation` из реестра Capacitor (или undefined). */
-  function rawPlugin() {
-    try {
-      const plugins = Capacitor && Capacitor.Plugins ? Capacitor.Plugins : null;
-      return plugins ? plugins.ExternalNavigation : undefined;
-    } catch {
-      return undefined;
-    }
-  }
-
-  return {
-    /** Снимок среды: платформа, признак нативной сборки, наличие моста, имена `PluginHeaders`. */
-    environment() {
-      let platform = 'неизвестно';
-      let native = false;
-      let pluginNames = [];
-      try { platform = String(Capacitor.getPlatform()); } catch { /* среда без Capacitor */ }
-      try { native = Capacitor.isNativePlatform() === true; } catch { /* среда без Capacitor */ }
-      try {
-        const headers = Array.isArray(Capacitor.PluginHeaders) ? Capacitor.PluginHeaders : [];
-        pluginNames = headers
-          .map((header) => (header && typeof header.name === 'string' ? header.name : null))
-          .filter((name) => Boolean(name));
-      } catch { /* PluginHeaders недоступны в web-предпросмотре */ }
-      return { platform, native, available: rawPlugin() !== undefined, pluginNames };
-    },
-
-    /** Прямой вызов метода плагина; результат/ошибка — данными, без проброса исключения. */
-    async call(action) {
-      const plugin = rawPlugin();
-      if (!plugin) {
-        return { ok: false, error: 'плагин ExternalNavigation недоступен (web-предпросмотр?)' };
-      }
-      if (typeof plugin[action] !== 'function') {
-        return { ok: false, error: `метод ${action} отсутствует в плагине` };
-      }
-      try {
-        const value = action === 'openUrl'
-          ? await plugin.openUrl({ url: 'https://example.com' })
-          : await plugin[action]();
-        return { ok: true, value };
-      } catch (error) {
-        return { ok: false, error: errorText(error) };
-      }
-    },
-  };
+  return { info: await readAppInfo() };
 }
 
 /* =========================================================================
@@ -576,8 +485,6 @@ export function createApp({ root, repositories, now = new Date() }) {
   // композиция для экранов S1 (стрелка/CHOOSE) и S2/S3 (PICK). [РШ-001, ЗД-029]
   const navigation = selectNavigation();
   const paymentOpener = new LocalPaymentOpener(navigation);
-  // Самопроверка нативного моста для диалога «О приложении» (ИН-006, ДФ-002/003/004).
-  const diagnostics = createNativeDiagnostics();
 
   const context = {
     period: periodOf(now),
@@ -592,10 +499,8 @@ export function createApp({ root, repositories, now = new Date() }) {
     // Диспетчер способа оплаты и порт нативного моста — для S1/S2/S3. [ЗД-022, ЗД-029]
     paymentOpener,
     navigation,
-    // Диагностика «О приложении» (S1): версия сборки и доступность моста. [ДФ-002/003/004]
+    // «О приложении» (S1): версия сборки. [ДФ-002/003/004]
     aboutBuild,
-    // Самопроверка моста (кнопки диалога «О приложении») — прямой вызов плагина. [ИН-006]
-    diagnostics,
     navigate,
   };
 

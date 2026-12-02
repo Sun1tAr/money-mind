@@ -1,0 +1,44 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "H6",
+  "initiative": "ИН-006",
+  "commit": "656f715",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-006: status=acceptance, ожидается ['acceptance']"
+      },
+      {
+        "id": "g6_verdict",
+        "ok": true,
+        "detail": "state/gates/ИН-006/G6-656f715.json"
+      },
+      {
+        "id": "g6_verdict_pass",
+        "ok": true,
+        "detail": "G6 verdict=pass"
+      },
+      {
+        "id": "release",
+        "ok": true,
+        "detail": "state/releases/<commit>.yaml"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": [
+      {
+        "id": "h6_approve",
+        "ok": true,
+        "detail": "customer\\approvals\\ИН-006-H6.md"
+      }
+    ]
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-02T18:36:23Z"
+}

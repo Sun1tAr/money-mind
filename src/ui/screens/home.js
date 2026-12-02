@@ -17,14 +17,9 @@
  * лист CHOOSE из встроенного справочника, ADR-008); выбор банка → внешний переход по пакету;
  * «Моего банка нет в списке»/пустой справочник → копирование реквизита и подсказка;
  * способ не настроен → тост и переход к форме; кнопка «Категории» ведёт к S5.
- * По нажатию кнопки «О приложении» (S1) открывается диалог с версией сборки
- * (`ctx.aboutBuild` → `App.getInfo()`) и строкой доступности нативного моста
- * `ExternalNavigation`; при недоступности нативного слоя (web) — fallback
- * «версия недоступна (web)» без падения (диагностика ДФ-002/003/004).
- * Диалог содержит блок «Диагностика» (`ctx.diagnostics` → `createNativeDiagnostics`):
- * `Capacitor.getPlatform()`/`isNativePlatform()`/`PluginHeaders` и кнопки, вызывающие
- * плагин `ExternalNavigation` напрямую (`openUrl`/`listInstalledApps`/`listBanks`) с показом
- * «сырого» результата/ошибки прямо на экране (самопроверка без adb/Chrome).
+ * По нажатию кнопки «О приложении» (S1) открывается диалог с названием и версией
+ * сборки (`ctx.aboutBuild` → `App.getInfo()`); при недоступности нативного слоя
+ * (web) — fallback «версия недоступна (web)» без падения.
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации). Цвета/шрифты — только токены ДС.
@@ -326,109 +321,19 @@ function openBankSheet({ banks = [], onPick, onMissing } = {}) {
   return dialog;
 }
 
-/** Подписи кнопок самопроверки нативного моста. [ИН-006, ДФ-002/003/004] */
-const DIAG_LABELS = {
-  openUrl: 'Переход',
-  listInstalledApps: 'Список приложений',
-  listBanks: 'Банки',
-};
-
-/** Текст ошибки из произвольного исключения (без стека). */
-function errorText(error) {
-  if (error && typeof error.message === 'string' && error.message) return error.message;
-  return String(error);
-}
-
-/** «Сырое» значение для показа: JSON или строка, усечённая до разумной длины. */
-function stringifyRaw(value) {
-  let text;
-  if (typeof value === 'string') {
-    text = value;
-  } else {
-    try {
-      text = JSON.stringify(value);
-    } catch {
-      text = String(value);
-    }
-  }
-  if (typeof text !== 'string') text = String(value);
-  return text.length > 800 ? `${text.slice(0, 800)}…` : text;
-}
-
-/** Краткое «N шт · » для списков `.apps`/`.banks`/массива — чтобы видеть количество. */
-function rawSummary(value) {
-  const list = value && typeof value === 'object'
-    ? (Array.isArray(value) ? value : value.apps || value.banks || null)
-    : null;
-  return Array.isArray(list) ? `${list.length} шт · ` : '';
-}
-
-/** Разметка снимка среды (`getPlatform`, `isNativePlatform`, `PluginHeaders`) для блока «Диагностика». */
-function diagnosticsEnvMarkup(diagnostics) {
-  let env = null;
-  try {
-    if (diagnostics && typeof diagnostics.environment === 'function') {
-      env = diagnostics.environment();
-    }
-  } catch {
-    env = null;
-  }
-  if (!env) return '<p class="b4-small b4-muted">Среда недоступна.</p>';
-  const plugins = Array.isArray(env.pluginNames) && env.pluginNames.length
-    ? env.pluginNames.join(', ')
-    : '(нет)';
-  return `
-        <p class="mm-diag__line">платформа: <b data-diag-platform>${escapeHtml(String(env.platform))}</b></p>
-        <p class="mm-diag__line">нативная платформа: <b data-diag-native>${env.native ? 'да' : 'нет'}</b></p>
-        <p class="mm-diag__line">мост ExternalNavigation: <b data-diag-available>${env.available ? 'есть' : 'нет'}</b></p>
-        <p class="mm-diag__line">PluginHeaders: <b data-diag-plugins>${escapeHtml(plugins)}</b></p>`;
-}
-
 /**
- * Выполняет выбранную самопроверку и пишет результат/ошибку в область вывода.
- * Любой сбой (в т.ч. самого объекта диагностики) остаётся текстом, без падения. [КП-шаг: самопроверка]
- */
-async function runDiagnostic(diagnostics, action, output) {
-  const label = DIAG_LABELS[action] || action;
-  if (!output) return;
-  if (!diagnostics || typeof diagnostics.call !== 'function') {
-    output.textContent = `${label}: диагностика недоступна в этой сборке`;
-    return;
-  }
-  output.textContent = `${label}: …выполняется…`;
-  try {
-    const result = await diagnostics.call(action);
-    if (result && result.ok === true) {
-      output.textContent = `${label}: ${rawSummary(result.value)}${stringifyRaw(result.value)}`;
-    } else {
-      output.textContent = `${label}: ошибка — ${(result && result.error) || 'неизвестная'}`;
-    }
-  } catch (error) {
-    output.textContent = `${label}: ошибка — ${errorText(error)}`;
-  }
-}
-
-/**
- * Открывает диалог «О приложении» (S1) с версией сборки и доступностью нативного моста.
+ * Открывает диалог «О приложении» (S1) с названием и версией сборки.
  *
  * Версия/сборка приходят из композиции (`ctx.aboutBuild` → `App.getInfo()`); если нативный
  * слой недоступен (веб/предпросмотр), `info` = `null` и показывается fallback
- * «версия недоступна (web)» без падения. Строка диагностики моста — из
- * `Capacitor.PluginHeaders` (есть ли `ExternalNavigation`, ДФ-002/003/004).
- *
- * Блок «Диагностика» (ИН-006) даёт самопроверку прямо на устройстве без adb/Chrome:
- * показывает `platform`/`isNativePlatform`/`PluginHeaders` и кнопки, которые вызывают плагин
- * `ExternalNavigation` напрямую (`ctx.diagnostics`, `Capacitor.Plugins.*`) и выводят «сырой»
- * результат/ошибку. В web-предпросмотре плагина нет — показывается понятное сообщение.
+ * «версия недоступна (web)» без падения.
  * Диалог — тот же компонент `b4-modal`, что и лист CHOOSE. [UI §3 S1]
  *
  * @param {object} [about]
  * @param {{name?: string, version?: string, build?: string}|null} [about.info] — данные сборки.
- * @param {boolean} [about.bridge] — доступен ли нативный мост `ExternalNavigation`.
- * @param {object|null} [about.diagnostics] — самопроверка (`createNativeDiagnostics()`).
  * @returns {HTMLDialogElement} созданный диалог.
  */
-function openAboutDialog({ info = null, bridge = false, diagnostics = null } = {}) {
+function openAboutDialog({ info = null } = {}) {
   const name = info && info.name ? String(info.name) : 'Money Mind';
   const versionLine = info && info.version
     ? `Версия ${escapeHtml(String(info.version))}`
@@ -448,20 +353,6 @@ function openAboutDialog({ info = null, bridge = false, diagnostics = null } = {
     <div class="b4-modal__body">
       <p class="mm-about__name">${escapeHtml(name)}</p>
       <p class="mm-about__version" data-about-version>${versionLine}</p>
-      <p class="b4-small b4-muted mm-about__bridge" data-about-bridge>Нативный мост: ${bridge ? 'есть' : 'нет'}</p>
-
-      <!-- Самопроверка нативного моста прямо на устройстве (ИН-006, ДФ-002/003/004) -->
-      <section class="mm-diag" aria-labelledby="mm-diag-title">
-        <h3 class="mm-diag__title" id="mm-diag-title">Диагностика</h3>
-        <p class="b4-small b4-muted">Проверка моста без adb и Chrome: кнопки вызывают плагин напрямую и показывают «сырой» ответ.</p>
-        ${diagnosticsEnvMarkup(diagnostics)}
-        <div class="mm-diag__actions">
-          <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-diag="openUrl">Проверить переход</button>
-          <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-diag="listInstalledApps">Проверить список приложений</button>
-          <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-diag="listBanks">Проверить банки</button>
-        </div>
-        <pre class="mm-diag__output" data-diag-output aria-live="polite"></pre>
-      </section>
     </div>
     <div class="b4-modal__foot">
       <button class="b4-btn b4-btn--secondary" type="button" data-close>Закрыть</button>
@@ -469,14 +360,7 @@ function openAboutDialog({ info = null, bridge = false, diagnostics = null } = {
   document.body.appendChild(dialog);
 
   const close = () => dialog.close();
-  const output = dialog.querySelector('[data-diag-output]');
-  dialog.addEventListener('click', async (event) => {
-    const diagButton = event.target.closest('[data-diag]');
-    if (diagButton) {
-      event.preventDefault();
-      await runDiagnostic(diagnostics, diagButton.dataset.diag, output);
-      return;
-    }
+  dialog.addEventListener('click', (event) => {
     if (event.target === dialog || event.target.closest('[data-close]')) close();
   });
   dialog.addEventListener('cancel', (event) => {
@@ -822,13 +706,16 @@ export async function mountHome(root, ctx) {
   view.addEventListener('click', async (event) => {
     if (event.target.closest('[data-about]')) {
       event.preventDefault();
-      let about = { info: null, bridge: false };
+      let info = null;
       try {
-        if (typeof ctx.aboutBuild === 'function') about = await ctx.aboutBuild();
+        if (typeof ctx.aboutBuild === 'function') {
+          const about = await ctx.aboutBuild();
+          info = about && about.info ? about.info : null;
+        }
       } catch {
-        about = { info: null, bridge: false };
+        info = null;
       }
-      openAboutDialog({ ...about, diagnostics: ctx.diagnostics });
+      openAboutDialog({ info });
       return;
     }
 

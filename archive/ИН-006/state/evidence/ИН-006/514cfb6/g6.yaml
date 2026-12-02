@@ -1,0 +1,16 @@
+schema: b4e/evidence@1
+initiative: ИН-006
+commit: 514cfb6
+tests: pass
+lint: pass
+build: pass
+coverage: 98.76
+security:
+  high_critical: 0
+notes: >-
+  Цикл стабилизации (ДФ-002/003/004 — диагностика). Ветка feature/in-006-sposoby-oplaty-kategorii, commit 514cfb6.
+  unit 265/265 (coverage 98.76 % stmts, branch 94.06 %; порог 70); e2e 99/99; lint exit 0; build exit 0; audit exit 0.
+  Ревью: самопроверка моста approve (docs/reviews/ИН-006/ИК-045-about-selftest.md).
+  Добавлено: «О приложении» → блок «Диагностика» (platform/isNativePlatform/PluginHeaders; кнопки openUrl/listInstalledApps/listBanks,
+  сырой ответ/ошибка) — для снятия данных на устройстве. Открыты ДФ-002/004 (тихий отказ при нажатии стрелки на сборке 0.5.47).
+  Ограничение: Android SDK/эмулятор недоступны; нативный путь подтверждён подменой; снятие данных — на устройстве заказчиком.

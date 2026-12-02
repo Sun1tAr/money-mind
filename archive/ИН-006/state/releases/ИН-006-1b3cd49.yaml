@@ -1,0 +1,12 @@
+schema: b4e/release@1
+initiative: ИН-006
+commit: 1b3cd49
+workflow: null
+contours:
+- stage
+published_at: null
+notes: >-
+  Повторная публикация после исправления ДФ-001 (e2e не переносим в CI; fix commit 24765e4,
+  G6 pass на 1b3cd49). Сборка APK (GitHub Actions, тег v0.5.<номер>) и проверка на stage —
+  при слиянии ветки feature/in-006-sposoby-oplaty-kategorii в main (заказчик, customer/guides/deploy.md).
+  Предыдущая запись state/releases/ИН-006-656f715.yaml — приёмка H6 до правки; CI на 656f715 упал (ДФ-001).
