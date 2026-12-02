@@ -1,9 +1,11 @@
 /**
- * Реализация `ConfirmationRepository` на драйвере `Db` — ЗД-002.
+ * Реализация `ConfirmationRepository` на драйвере `Db` — ЗД-002 (v1), ЗД-002 ИН-004 (v2).
  *
- * Источник: docs/arch/ИН-001/api/contracts.md §4; data-model.md §3, §4.
+ * Источник: docs/arch/ИН-001/api/contracts.md §4; data-model.md §3, §4;
+ *           docs/arch/ИН-004/api/contracts.md §1, §2; data-model.md §3.3 (фактическая сумма).
  * `confirm` — идемпотентный upsert по (`account_id`, `period`): повторный вызов
- * обновляет `confirmed_at` и не создаёт дубль.
+ * обновляет `confirmed_at` и не создаёт дубль. Схема v2 добавляет `actual_amount_minor`
+ * (фактическая сумма закрытия периода); у строк v1 она `NULL`. [РШ-007; ADR-001]
  */
 import { randomUUID } from 'node:crypto';
 
@@ -14,29 +16,38 @@ import type { Db } from './db.ts';
 export interface ConfirmationRepository {
   listByPeriod(period: string): Promise<Confirmation[]>;
   isConfirmed(accountId: string, period: string): Promise<boolean>;
-  /** Идемпотентный upsert. */
-  confirm(accountId: string, period: string): Promise<Confirmation>;
+  /**
+   * Идемпотентный upsert. `actualAmountMinor` — фактическая сумма закрытия периода
+   * (копейки, целое ≥ 0); если не передана, прежнее значение сохраняется, а новая запись
+   * остаётся без фактической суммы (совместимость со строками v1). [КП-002, КП-003]
+   */
+  confirm(accountId: string, period: string, actualAmountMinor?: number): Promise<Confirmation>;
   clearForAccount(accountId: string): Promise<void>;
 }
 
-/** Строка таблицы `CONFIRMATION`. */
+/** Строка таблицы `CONFIRMATION` (схема v2). */
 interface ConfirmationRow {
   id: string;
   account_id: string;
   period: string;
+  actual_amount_minor: number | null;
   confirmed_at: number;
 }
 
-const SELECT_COLUMNS = 'id, account_id, period, confirmed_at';
+const SELECT_COLUMNS = 'id, account_id, period, actual_amount_minor, confirmed_at';
 
-/** Преобразует строку БД в доменный `Confirmation`. */
+/** Преобразует строку БД в доменный `Confirmation`; `NULL` фактической суммы → `undefined`. */
 function toConfirmation(row: ConfirmationRow): Confirmation {
-  return {
+  const confirmation: Confirmation = {
     id: row.id,
     accountId: row.account_id,
     period: row.period,
     confirmedAt: row.confirmed_at,
   };
+  if (row.actual_amount_minor != null) {
+    confirmation.actualAmountMinor = row.actual_amount_minor;
+  }
+  return confirmation;
 }
 
 /** Подтверждения периодов в локальном SQLite-хранилище. */
@@ -63,12 +74,19 @@ export class SqliteConfirmationRepository implements ConfirmationRepository {
     return rows.length > 0;
   }
 
-  async confirm(accountId: string, period: string): Promise<Confirmation> {
+  async confirm(
+    accountId: string,
+    period: string,
+    actualAmountMinor?: number,
+  ): Promise<Confirmation> {
     const confirmedAt = Date.now();
     await this.db.run(
-      `INSERT INTO CONFIRMATION (${SELECT_COLUMNS}) VALUES (?, ?, ?, ?)
-         ON CONFLICT (account_id, period) DO UPDATE SET confirmed_at = excluded.confirmed_at`,
-      [randomUUID(), accountId, period, confirmedAt],
+      `INSERT INTO CONFIRMATION (${SELECT_COLUMNS}) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (account_id, period) DO UPDATE SET
+           confirmed_at = excluded.confirmed_at,
+           actual_amount_minor =
+             COALESCE(excluded.actual_amount_minor, CONFIRMATION.actual_amount_minor)`,
+      [randomUUID(), accountId, period, actualAmountMinor ?? null, confirmedAt],
     );
 
     const rows = await this.db.all<ConfirmationRow>(
