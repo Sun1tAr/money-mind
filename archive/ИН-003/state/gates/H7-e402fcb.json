@@ -1,0 +1,34 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "H7",
+  "initiative": "ИН-003",
+  "commit": "e402fcb",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-003: status=stabilizing, ожидается ['stabilizing']"
+      },
+      {
+        "id": "no_open_defects",
+        "ok": true,
+        "detail": "открытых дефектов КП/UI: 0"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": [
+      {
+        "id": "h7_approve",
+        "ok": true,
+        "detail": "customer\\approvals\\ИН-003-H7.md"
+      }
+    ]
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-02T05:07:29Z"
+}

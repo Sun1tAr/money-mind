@@ -1,12 +1,16 @@
 /**
- * Реализация `AccountRepository` на драйвере `Db` — ЗД-002.
+ * Реализация `AccountRepository` на драйвере `Db` — ЗД-002 (v1), ЗД-002 ИН-004 (v2).
  *
- * Источник: docs/arch/ИН-001/api/contracts.md §4; data-model.md §1..§4.
+ * Источник: docs/arch/ИН-001/api/contracts.md §4; data-model.md §1..§4;
+ *           docs/arch/ИН-004/api/contracts.md §2; data-model.md §2, §3.2.
  * Строки преобразуются между `snake_case` (БД) и доменной моделью (`camelCase`).
+ *
+ * Схема v2 добавляет `category_id`, `payment_method`, `payment_value`; прежнее поле `link`
+ * читается (deprecated) для строк v1, но приложением v2 не пишется. [РШ-014, РШ-017]
  */
 import { randomUUID } from 'node:crypto';
 
-import type { Account, AccountType } from '../domain/types.ts';
+import type { Account, AccountType, PaymentMethod } from '../domain/types.ts';
 import type { Db, SqlValue } from './db.ts';
 
 /** Контракт доступа к счетам (api/contracts.md §4). */
@@ -19,13 +23,16 @@ export interface AccountRepository {
   delete(id: string): Promise<void>;
 }
 
-/** Строка таблицы `ACCOUNT`. */
+/** Строка таблицы `ACCOUNT` (схема v2). */
 interface AccountRow {
   id: string;
   type: string;
   title: string;
   amount_minor: number;
   link: string | null;
+  category_id: string | null;
+  payment_method: string | null;
+  payment_value: string | null;
   description: string | null;
   plan_day: number;
   due_day: number;
@@ -34,7 +41,8 @@ interface AccountRow {
 }
 
 const SELECT_COLUMNS =
-  'id, type, title, amount_minor, link, description, plan_day, due_day, created_at, updated_at';
+  'id, type, title, amount_minor, link, category_id, payment_method, payment_value, ' +
+  'description, plan_day, due_day, created_at, updated_at';
 
 /** Преобразует строку БД в доменный `Account`; `null`-поля становятся `undefined`. */
 function toAccount(row: AccountRow): Account {
@@ -49,6 +57,9 @@ function toAccount(row: AccountRow): Account {
     updatedAt: row.updated_at,
   };
   if (row.link != null) account.link = row.link;
+  if (row.category_id != null) account.categoryId = row.category_id;
+  if (row.payment_method != null) account.paymentMethod = row.payment_method as PaymentMethod;
+  if (row.payment_value != null) account.paymentValue = row.payment_value;
   if (row.description != null) account.description = row.description;
   return account;
 }
@@ -73,6 +84,17 @@ function merge(existing: Account, patch: Partial<Account>): Account {
 
   const link = patch.link !== undefined ? patch.link : existing.link;
   if (link != null && link !== '') next.link = link;
+
+  const categoryId = patch.categoryId !== undefined ? patch.categoryId : existing.categoryId;
+  if (categoryId != null && categoryId !== '') next.categoryId = categoryId;
+
+  const paymentMethod =
+    patch.paymentMethod !== undefined ? patch.paymentMethod : existing.paymentMethod;
+  if (paymentMethod != null) next.paymentMethod = paymentMethod;
+
+  const paymentValue =
+    patch.paymentValue !== undefined ? patch.paymentValue : existing.paymentValue;
+  if (paymentValue != null && paymentValue !== '') next.paymentValue = paymentValue;
 
   const description = patch.description !== undefined ? patch.description : existing.description;
   if (description != null) next.description = description;
@@ -116,16 +138,22 @@ export class SqliteAccountRepository implements AccountRepository {
       updatedAt: now,
     };
     if (input.link != null) account.link = input.link;
+    if (input.categoryId != null) account.categoryId = input.categoryId;
+    if (input.paymentMethod != null) account.paymentMethod = input.paymentMethod;
+    if (input.paymentValue != null) account.paymentValue = input.paymentValue;
     if (input.description != null) account.description = input.description;
 
     await this.db.run(
-      `INSERT INTO ACCOUNT (${SELECT_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO ACCOUNT (${SELECT_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         account.id,
         account.type,
         account.title,
         account.amountMinor,
         optional(account.link),
+        optional(account.categoryId),
+        optional(account.paymentMethod),
+        optional(account.paymentValue),
         optional(account.description),
         account.planDay,
         account.dueDay,
@@ -145,7 +173,8 @@ export class SqliteAccountRepository implements AccountRepository {
     const updated = merge(existing, patch);
     await this.db.run(
       `UPDATE ACCOUNT
-         SET type = ?, title = ?, amount_minor = ?, link = ?, description = ?,
+         SET type = ?, title = ?, amount_minor = ?, link = ?, category_id = ?,
+             payment_method = ?, payment_value = ?, description = ?,
              plan_day = ?, due_day = ?, updated_at = ?
        WHERE id = ?`,
       [
@@ -153,6 +182,9 @@ export class SqliteAccountRepository implements AccountRepository {
         updated.title,
         updated.amountMinor,
         optional(updated.link),
+        optional(updated.categoryId),
+        optional(updated.paymentMethod),
+        optional(updated.paymentValue),
         optional(updated.description),
         updated.planDay,
         updated.dueDay,

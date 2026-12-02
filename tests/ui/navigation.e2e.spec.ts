@@ -1,7 +1,12 @@
 /**
- * Сквозная проверка системной кнопки «назад» (S1–S4, D1) — ЗД-014.
+ * Сквозная проверка системной кнопки «назад» (S1–S4, D1) — ЗД-014; интеграции
+ * композиции `CategoryService`, диалогов и роутера — ЗД-010 (ИН-004).
  *
- * Покрывает КП-004…КП-007, ТР-004…ТР-007, РШ-012…РШ-015 (docs/tree.yaml).
+ * Покрывает КП-004…КП-007 (кнопка «назад», ИН-003), а также КП-004 (подтверждение
+ * переводит счёт в «оплачено» и скрывает его) и КП-015 (регресс S1–S4: создание,
+ * отображение и подтверждение счёта) из docs/tree.yaml ИН-004. Проверяется, что
+ * `createApp` создаёт `CategoryService` и передаёт его в контекст экранов
+ * (`ctx.category`/`ctx.categories`), а `index.html` подключает сборку.
  * Проверка выполняется в реальном браузере (Playwright/Chromium): приложение
  * `src/ui/` загружается по HTTP, разметка и обработчики работают без подмены DOM.
  * Сервисы — реальные модули `src/services/*.ts`; статический сервер отдаёт их,
@@ -348,5 +353,119 @@ test('инвариант: выход запрашивается только н�
   expect(await exitCalls(page)).toBe(1);
 
   await expectStillInApp(page);
+  expect(pageErrors).toEqual([]);
+});
+
+// --- ЗД-010: композиция CategoryService, диалогов и роутера -------------------
+
+/** Ссылка на приложение из страницы: сервисы, контекст и роутер. */
+interface AppHandle {
+  services: Record<string, { list?: unknown; create?: unknown } | undefined>;
+  context: Record<string, { list?: unknown; create?: unknown } | undefined>;
+  navigate: (name: string, params?: { id?: string }) => unknown;
+}
+
+test('ЗД-010: CategoryService создан композицией и передан в контекст экранов S1–S4', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+
+  const info = await page.evaluate(() => {
+    const app = (window as unknown as { mmApp: AppHandle }).mmApp;
+    const service = app.services.category;
+    return {
+      serviceList: typeof service?.list === 'function',
+      serviceCreate: typeof service?.create === 'function',
+      contextCategory: typeof app.context.category?.list === 'function',
+      contextCategories: typeof app.context.categories?.list === 'function',
+    };
+  });
+
+  expect(info.serviceList).toBe(true);
+  expect(info.serviceCreate).toBe(true);
+  expect(info.contextCategory).toBe(true);
+  expect(info.contextCategories).toBe(true);
+  expect(pageErrors).toEqual([]);
+});
+
+test('ЗД-010: категория, созданная через D3, хранится CategoryService и доступна экранам S1/S2', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+    ],
+  });
+  await openCreate(page);
+
+  // D3 «Новая категория» → CategoryService приложения создаёт категорию.
+  await page.locator('#view-create [data-new-category]').click();
+  const dialog = page.locator('dialog.b4-modal[open]');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('#mm-cat-name').fill('Дом');
+  await dialog.locator('[data-category-ok]').click();
+
+  // S2: категория появилась в селекте через тот же сервис.
+  await expect(
+    page.locator('#view-create select[name="categoryId"] option', { hasText: 'Дом' }),
+  ).toHaveCount(1);
+
+  // S1: категория доступна фильтру (общий CategoryService).
+  await page.evaluate(() => {
+    (window as unknown as { mmApp: { navigate: (name: string) => void } }).mmApp.navigate('home');
+  });
+  await page.waitForSelector('[data-block="list"]:not([hidden])');
+  await page.locator('[data-filter-toggle]').click();
+  await expect(
+    page.locator('[data-filter-chips] .mm-chip', { hasText: 'Дом' }),
+  ).toHaveCount(1);
+  expect(pageErrors).toEqual([]);
+});
+
+// --- КП-004 (ИН-004): подтверждение переводит счёт в «оплачено» и скрывает -----
+
+test('КП-004: подтверждение через D2 переводит счёт в «оплачено» и скрывает его по умолчанию', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 100000, planDay: 5, dueDay: 10 },
+      { id: 'a2', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12 },
+    ],
+  });
+
+  await card(page, 'a1').locator('.mm-confirm').click();
+  const dialog = page.locator('dialog.mm-confirm-dialog[open]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-confirm-amount]')).toHaveValue('1000');
+  await dialog.locator('[data-confirm-ok]').click();
+
+  // Подтверждённый счёт скрыт по умолчанию, остальные остаются видимыми.
+  await expect(card(page, 'a1')).toBeHidden();
+  await expect(card(page, 'a2')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+// --- КП-015 (ИН-004): регресс S1–S4 — создание, отображение и подтверждение ----
+
+test('КП-015: создание счёта, отображение на S1 и подтверждение работают как прежде', async ({ page }) => {
+  await installExitSpy(page);
+  await openHome(page, { accounts: [] });
+
+  // S2: создание счёта.
+  await openCreate(page);
+  await page.locator('#view-create input[name="title"]').fill('Интернет');
+  await page.locator('#view-create input[name="amount"]').fill('1200');
+  await page.locator('#view-create input[name="planDay"]').fill('8');
+  await page.locator('#view-create input[name="dueDay"]').fill('12');
+  await page.locator('#view-create [type="submit"]').click();
+  await page.waitForSelector('#view-success');
+
+  // S4 → S1: счёт показан на главном экране.
+  await systemBack(page);
+  await page.waitForSelector('[data-block="list"]:not([hidden])');
+  const created = page.locator('.mm-card[data-id]');
+  await expect(created).toHaveCount(1);
+  await expect(created.locator('.mm-card__title')).toHaveText('Интернет');
+
+  // Подтверждение переводит счёт в «оплачено»/«получено» и скрывает его.
+  await created.locator('.mm-confirm').click();
+  await page.locator('dialog.mm-confirm-dialog[open] [data-confirm-ok]').click();
+  await page.waitForSelector('[data-block="all-done"]:not([hidden])');
+  expect(await exitCalls(page)).toBe(0);
   expect(pageErrors).toEqual([]);
 });

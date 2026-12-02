@@ -199,4 +199,104 @@
 | 2026-12-02T05:50:00Z | implementer | ЗД-014 fix: S1 «назад» → `App.exitApp()`, без тоста; nav 7/7, ui 39/39; commit ee85f13 | `src/ui/app.js`, `tests/ui/navigation.e2e.spec.ts` |
 | 2026-12-02T05:55:00Z | reviewer | ДФ-002: **approve** (S1 выход, прочие экраны без изменений) | `docs/reviews/ИН-003/ДФ-002.md` |
 | 2026-12-02T05:55:00Z | project-manager | ДФ-002 → fixed; запуск повторного G6 | `state/stability/ИН-003.yaml` |
+| 2026-12-02T05:10:00Z | project-manager | G6 (повторный) machine-verdict: `pass` (commit f7559cf, 10/10 approve, security 0); ИН-003 → `acceptance`; H6-r2 поставлен | `state/gates/ИН-003/G6-f7559cf.json` |
+| 2026-12-02T05:20:00Z | заказчик | H6-r2: дефект на stage — на S1 «назад» должен закрывать приложение, без тоста | чат |
+| 2026-12-02T05:20:00Z | project-manager | ДФ-002 записан (high, open); решение зафиксировано; ИН-003 → `active`; запуск `requirements` | `state/stability/ИН-003.yaml`, `customer/decisions/ИН-003-s1-back-close.md` |
+| 2026-12-02T05:30:00Z | requirements | дельта: ТР-007/КП-007 (S1 закрывает), БЦ-003/СЦ-003 согласованы | `docs/tree.yaml` |
+| 2026-12-02T05:35:00Z | solution-ui | дельта: UI-спецификация/прототип S1 закрытие (без тоста), РШ-007 | `docs/ui/ИН-003/` |
+| 2026-12-02T05:40:00Z | solution-architecture | дельта: ADR-001/architecture §5 S1 → exitApp, РШ-015 | `docs/arch/ИН-003/` |
+| 2026-12-02T05:45:00Z | decomposition | дельта: контракт ЗД-014 (S1 exit) | `docs/tree.yaml` |
+| 2026-12-02T05:50:00Z | implementer | ЗД-014 fix: S1 «назад» → `App.exitApp()`, без тоста; nav 7/7, ui 39/39; commit ee85f13 | `src/ui/app.js`, `tests/ui/navigation.e2e.spec.ts` |
+| 2026-12-02T05:55:00Z | reviewer | ДФ-002: **approve** (S1 выход, прочие экраны без изменений) | `docs/reviews/ИН-003/ДФ-002.md` |
+| 2026-12-02T05:55:00Z | project-manager | ДФ-002 → fixed; запуск повторного G6 | `state/stability/ИН-003.yaml` |
+| 2026-12-02T06:00:00Z | project-manager | G6 (повторный) machine-verdict: `pass` (commit e402fcb, 11/11 approve); ИН-003 → `acceptance`; H6-r3 поставлен | `state/gates/ИН-003/G6-e402fcb.json` |
+| 2026-12-02T06:10:00Z | заказчик | H6-r3/H7: «Закрывай инициативу» | чат |
+| 2026-12-02T06:10:00Z | project-manager | H6-r3 зафиксирован; релиз `e402fcb`; H6 machine-verdict `pass`; ИН-003 → `stabilizing` | `customer/approvals/ИН-003-H6-r3.md`, `state/releases/ИН-003-e402fcb.yaml` |
+| 2026-12-02T06:15:00Z | project-manager | H7 зафиксирован; H7 machine-verdict `pass` (e402fcb); ИН-003 → `closing` | `customer/approvals/ИН-003-H7.md` |
+| 2026-12-02T06:20:00Z | project-manager | G7: снимок `archive/ИН-003/` (docs/customer/state/infra, meta, accumulator-snapshot), тонкая ссылка; индексы очищены; machine-verdict `pass` | `archive/ИН-003/`, `state/gates/ИН-003/G7-e402fcb.json` |
+| 2026-12-02T06:20:00Z | cicd | `finalize`: guides↔infra без расхождений; `STAGE_EMULATION: n/a` | `customer/guides/` |
+| 2026-12-02T06:20:00Z | project-manager | ИН-003 → `archived`; `run.json` → `idle` | `state/run.json`, `docs/tree.yaml` |
+| 2026-12-02T06:30:00Z | accumulator | `intake`: создана `НК-010` (enhancement/nfr, related ИН-003) — «CI не запускает Playwright e2e»; решение `ACCUMULATE` | `state/accumulator.yaml` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |
+| 2026-12-02T05:21:10Z | project-manager | `/b4e-start`: ИН-004 → `active` (явное подтверждение старта в чате); вход сохранён; ветка создана от `6a4331c` (main не содержит ИН-003, merge — человек); поток 1, stage `understanding` | `state/input/ИН-004.md`, `state/run.json`, `docs/tree.yaml` |
+| 2026-12-02T05:25:56Z | understanding | `tz`: ТЗ ИН-004 (draft), 4 направления НК-002/003/006/007; 4 вопроса заказчику (Q001–Q003 medium, Q004 low) | `docs/initiatives/ИН-004/ТЗ.md`, `customer/inbox.md` |
+| 2026-12-02T05:25:56Z | project-manager | G1 machine-verdict: `pass` (cfcdb99); H1 поставлен: ответы на ИН-004-Q001…Q004 | `state/gates/ИН-004/G1-cfcdb99.json` |
+| 2026-12-02T05:35:00Z | заказчик | H1: ответы на ИН-004-Q001…Q004 (сумма: фактическая в снепшоте закрытия; категория: одна из списка пользователя + фильтр; способ оплаты: переключатель трёх режимов; доходы = входящие) | чат |
+| 2026-12-02T05:35:00Z | project-manager | H1 зафиксирован; вопросы сняты из `inbox.md`; передача `understanding` на доработку ТЗ | `customer/decisions/ИН-004-H1-answers.md` |
+| 2026-12-02T05:44:00Z | understanding | ТЗ по ответам H1: §4.1 фактическая сумма, §4.2 одна категория + фильтр, §4.3 переключатель трёх режимов, §4.4 входящие; новый вопрос Q005 (medium) | `docs/initiatives/ИН-004/ТЗ.md`, `customer/inbox.md`, `docs/tree.yaml` |
+| 2026-12-02T05:44:00Z | project-manager | G1 machine-verdict: `pass` (f50f510); H1 (Q005) поставлен заказчику | `state/gates/ИН-004/G1-f50f510.json` |
+| 2026-12-02T05:50:00Z | заказчик | H1 (Q005): прежняя ссылка «где оплачивать» убирается; на карточке главного экрана — убрать или кнопка перехода | чат |
+| 2026-12-02T05:50:00Z | project-manager | Q005 зафиксирован; запись снята из `inbox.md`; передача `understanding` (r3) | `customer/decisions/ИН-004-H1-Q005.md` |
+| 2026-12-02T05:53:00Z | project-manager | `understanding` (r3) прервался до Handoff дважды: ошибка провайдера «Free usage limit reached»; рабочее дерево чистое; §10.3 — инфраструктурная ошибка, операция остановлена, эскалация | `state/packets/ИН-004-understanding-r3.md` |
+| 2026-12-02T06:00:00Z | project-manager | `/b4e-continue` money-mind: активная ИН-004 в `blocked` (§10.3, инфраструктура); `waiting_hitl` пуст, решения заказчика нет — рабочие агенты не запускались; эскалация заказчику/PO: подключить провайдера/подписку, сменить модель или приостановить | `state/run.json`, `customer/README.md` |
+| 2026-12-02T06:05:00Z | заказчик | Решение по блокеру: «Провайдер/подписка подключены — повторить» | `customer/decisions/ИН-004-infra-unblock.md` |
+| 2026-12-02T06:05:00Z | project-manager | Блокер снят; ИН-004 → `in_progress`; повторный запуск `understanding` (r3) с исходным Task Packet | `state/run.json`, `state/packets/ИН-004-understanding-r3.md` |
+| 2026-12-02T06:10:00Z | understanding | `understanding` r3: Q005 закрыт в ТЗ (§2, §3, §4.3, §7, §8), scope узла ИН-004 уточнён; Handoff принят | `docs/initiatives/ИН-004/ТЗ.md`, `docs/tree.yaml` |
+| 2026-12-02T06:10:00Z | project-manager | G1 machine-verdict: `pass` (commit e5c7d38); H2 поставлен заказчику (согласование ТЗ) | `state/gates/ИН-004/G1-e5c7d38.json` |
+| 2026-12-02T06:15:00Z | заказчик | H2 (уточнение): §4.4 — скрытие способа оплаты у доходов в форме создания, редактирования и карточке | `customer/decisions/ИН-004-H2-clarification.md` |
+| 2026-12-02T06:15:00Z | project-manager | Уточнение зафиксировано (не согласие H2); запуск `understanding` (r4) на правку §4.4 | `state/packets/ИН-004-understanding-r4.md` |
+| 2026-12-02T06:20:00Z | understanding | `understanding` r4: §4.4 — скрытие способа оплаты у доходов в форме создания, редактирования и карточке; §2/§3/§8/§9 обновлены; Handoff принят | `docs/initiatives/ИН-004/ТЗ.md` |
+| 2026-12-02T06:20:00Z | project-manager | G1 machine-verdict: `pass` (commit c79156d); H2-r2 поставлен заказчику (повторное согласование ТЗ) | `state/gates/ИН-004/G1-c79156d.json` |
+| 2026-12-02T06:25:00Z | заказчик | H2 approved: «yes» (ТЗ ИН-004 согласовано, ревизия 2) | `customer/approvals/ИН-004-H2-r2.md` |
+| 2026-12-02T06:25:00Z | project-manager | H2 зафиксирован; `waiting_hitl` очищен; прогон G2 | `state/run.json` |
+| 2026-12-02T06:25:00Z | project-manager | G2 machine-verdict: `pass` (commit d396496); поток 1 → `back_translation` | `state/gates/ИН-004/G2-d396496.json` |
+| 2026-12-02T06:30:00Z | back-translation | `back_translation`: `readers.md` (24 утверждения, 9 added_by_tz, расхождение R1); Handoff принят | `docs/initiatives/ИН-004/readers.md` |
+| 2026-12-02T06:35:00Z | project-manager | H3 поставлен заказчику: подтверждение обратного перевода + расхождение R1 | `docs/initiatives/ИН-004/readers.md` |
+| 2026-12-02T06:40:00Z | заказчик | H3 approved: обратный перевод верен; R1 — фактическую сумму хранить, поле добавить | `customer/approvals/ИН-004-H3.md` |
+| 2026-12-02T06:40:00Z | project-manager | H3 зафиксирован; прогон G3 | `state/run.json` |
+| 2026-12-02T06:40:00Z | project-manager | G3 machine-verdict: `pass` (commit f4a5985); поток 1 → `requirements` | `state/gates/ИН-004/G3-f4a5985.json` |
+| 2026-12-02T06:45:00Z | requirements | `requirements`: дерево ИН-004 — БЦ 5, СЦ 5, ТР 14, КП 15; R1 отражён (ТР-002/КП-002); Handoff принят | `docs/tree.yaml` |
+| 2026-12-02T06:50:00Z | project-manager | Views перегенерированы (`--check`=0, 44 узла); поток 2 → `solution_ui` | `docs/views/ИН-004/` |
+| 2026-12-02T06:55:00Z | solution-ui | `solution_ui`: UI-спецификация + прототип (7 экранов, 29 состояний), РШ-001…006 `kind: ui`; Handoff принят; прототип HTTP 200 в compose | `docs/ui/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T06:55:00Z | project-manager | Views перегенерированы (`--check`=0, 50 узлов); H4a поставлен заказчику. Замечание контекста: чтение шага ~1950 строк (номинал 1500), 1 проход, внешних чтений нет | `docs/views/ИН-004/` |
+| 2026-12-02T07:00:00Z | заказчик | H4a rejected: 4 замечания (подпись «Карта/телефон», выбор приложений, фильтр скрывать по умолчанию, переход к оплате на карточке) | `customer/approvals/ИН-004-H4a.md` |
+| 2026-12-02T07:00:00Z | project-manager | H4a зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, rev 1) | `customer/approvals/ИН-004-H4a.md` |
+| 2026-12-02T07:10:00Z | solution-ui | `solution_ui` r2: исправлены п.1 (подпись сегмента), п.3 (фильтр скрыт по умолчанию), п.4 (кружок-стрелка перехода); п.2 — сигнал `requirements` (выбор приложения вне ТЗ); Handoff принят | `docs/ui/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T07:10:00Z | project-manager | Views перегенерированы (`--check`=0, 50 узлов); H4a-r2 поставлен + вопрос по режиму «Приложение» | `docs/views/ИН-004/` |
+| 2026-12-02T07:20:00Z | заказчик | H4a-r2 rejected: высота сегментов и подпись «Банк» (обе формы); стрелка перехода — размер галочки, кружок слева, синий. Решение: «нужен выбор» приложения → ИН-005 | `customer/approvals/ИН-004-H4a-r2.md`, `customer/decisions/ИН-004-app-selection-to-in-005.md` |
+| 2026-12-02T07:20:00Z | project-manager | H4a-r2 зафиксирован как rejected; возврат в `solution-ui` (цикл G4a, rev 2); выбор приложения → накопитель/ИН-005 | `customer/approvals/ИН-004-H4a-r2.md` |
+| 2026-12-02T07:25:00Z | accumulator | `intake`: `НК-011` (enhancement/ui, related ИН-005) — выбор приложения в режиме «Приложение»; Handoff принят | `state/accumulator.yaml` |
+| 2026-12-02T07:30:00Z | solution-ui | `solution_ui` r3: подпись «Банк» в S2/S3, выравнивание высоты сегментов, синяя стрелка слева от галочки; Handoff принят | `docs/ui/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T07:30:00Z | project-manager | Views перегенерированы (`--check`=0, 50 узлов); H4a-r3 поставлен заказчику (последний цикл G4a, 3/3) | `docs/views/ИН-004/` |
+| 2026-12-02T07:40:00Z | заказчик | H4a approved: «принято» (прототип ИН-004 принят, ревизия 3) | `customer/approvals/ИН-004-H4a-r3.md` |
+| 2026-12-02T07:40:00Z | project-manager | H4a зафиксирован; `waiting_hitl` очищен; прогон G4a | `state/run.json` |
+| 2026-12-02T07:40:00Z | project-manager | G4a machine-verdict: `pass` (commit 3cd591f; H4a-r3); поток 2 → `solution_architecture` | `state/gates/ИН-004/G4a-3cd591f.json` |
+| 2026-12-02T07:50:00Z | solution-architecture | `solution_architecture`: arch, data-model v2 (actual_amount, CATEGORY, payment_method), ADR×4, STRIDE; РШ-007…017; `risk: high` (ПДн); Handoff принят | `docs/arch/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T08:00:00Z | delivery-lead | H4b: `approve` (рекомендация), `risk: high`, Security Champion required; замечания F1–F4 (условия до G5/G6) | `docs/arch/ИН-004/H4b.md` |
+| 2026-12-02T08:00:00Z | project-manager | Views перегенерированы (`--check`=0, 61 узел); H4b поставлен: нужна подпись Security Champion (risk high) | `docs/arch/ИН-004/H4b.md` |
+| 2026-12-02T08:10:00Z | Security Champion | H4b approved: «подтверждаю» (risk high, меры защиты приняты) | `customer/approvals/ИН-004-H4b.md` |
+| 2026-12-02T08:10:00Z | project-manager | H4b зафиксирован (Delivery Lead + Security Champion); прогон G4b | `state/run.json` |
+| 2026-12-02T08:10:00Z | project-manager | G4b machine-verdict: `pass` (commit 00ad4f8); `risk: high`; до G5 — закрыть F1 (управление категориями), оформить F2 (запуск приложения банка) | `state/gates/ИН-004/G4b-00ad4f8.json` |
+| 2026-12-02T08:15:00Z | project-manager | Вопрос заказчику по scope F1/F2 (в ИН-004 или в накопитель); `run.json` → waiting_human | `state/log.md` |
+| 2026-12-02T08:25:00Z | заказчик | Решение F1/F2: оба — в ИН-005 («Накопитель с привязкой к ИН-5»; «переносим в ИН-5») | `customer/decisions/ИН-004-f1-f2-scope-to-in-005.md` |
+| 2026-12-02T08:25:00Z | project-manager | Решения зафиксированы; запуск `accumulator` (НК → ИН-005) | `state/accumulator.yaml` |
+| 2026-12-02T08:30:00Z | accumulator | `intake`: `НК-012` (управление категориями), `НК-013` (запуск приложения банка) — related ИН-005; Handoff принят | `state/accumulator.yaml` |
+| 2026-12-02T08:30:00Z | solution-architecture | дельта F1/F2: помечены вне ИН-004 (arch, data-model, contracts, ADR-002/003, threat-model, РШ-009); Handoff принят | `docs/arch/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T08:35:00Z | project-manager | Views перегенерированы (`--check`=0, 61 узел); G4b (дельта) machine-verdict `pass` (607512e); поток 3 → `cicd ‖ decomposition` | `state/gates/ИН-004/G4b-607512e.json` |
+| 2026-12-02T08:45:00Z | decomposition | `decomposition`: 11 ЗД (ЗД-001…011), DAG ацикличен, КП 15/15, parallel_group pg-1…pg-6; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-004/` |
+| 2026-12-02T08:45:00Z | cicd | `cicd`: скрипт security-контролей, CI-шаги, дельта `deploy.md`; серверного контура нет (N/A); Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
+| 2026-12-02T08:45:00Z | project-manager | G5 machine-verdict: `pass` (commit eff8e9b); поток 3 → `implementation`; волна 1: ЗД-001 ‖ ЗД-011 | `state/gates/ИН-004/G5-eff8e9b.json` |
+| 2026-12-02T09:00:00Z | implementer | ЗД-001: схема v2, типы, миграция v1→v2 (транзакционная); тесты 115/115, покрытие 99.32%; commit a4698a7; Handoff принят с замечанием | `src/data/`, `src/domain/`, `tests/data/` |
+| 2026-12-02T09:00:00Z | project-manager | Отклонение ЗД-001: механическая правка версии схемы в `tests/data/repositories.test.ts`, `tests/device/sqlite-driver.test.ts` вне write_files (следствие бампа schema_version; ЗД-002 зависит от ЗД-001, конфликта нет) — принято с фиксацией; `sqlite-driver.test.ts` не входит ни в одну ЗД (замечание к decomposition) | `state/run.json` |
+| 2026-12-02T09:05:00Z | implementer | ЗД-011: Android-оболочка (allow-list WebView, allowBackup=false, запрет логирования реквизитов); тесты 5/5; commit f2a9697; Handoff принят | `android/`, `tests/device/` |
+| 2026-12-02T09:05:00Z | project-manager | Views перегенерированы (`--check`=0, 74 узла); волна 1 завершена; запуск волны 2: ЗД-002 ‖ ЗД-003 | `docs/views/ИН-004/` |
+| 2026-12-02T09:15:00Z | implementer | ЗД-002: репозитории v2 (account/confirmation/category, device-storage); тесты 142/142, покрытие 100%; commit b216f74; Handoff принят | `src/data/`, `tests/data/` |
+| 2026-12-02T09:15:00Z | implementer | ЗД-003: валидация (сумма, категория, способ оплаты, allow-list http(s)); тесты 144/144; commit 477e083; Handoff принят | `src/domain/`, `tests/domain/` |
+| 2026-12-02T09:15:00Z | project-manager | Волна 2 завершена; запуск волны 3: ЗД-004 ‖ ЗД-005 | `state/run.json` |
+| 2026-12-02T09:25:00Z | implementer | ЗД-004: CategoryService (list/create); тесты 156/156; commit c92331a; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:25:00Z | implementer | ЗД-005: ConfirmationService (фактическая сумма, F4); тесты 11/11; commit 54fd7e5; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:25:00Z | project-manager | Волна 3 завершена; запуск волны 4: ЗД-006 ‖ ЗД-007 | `state/run.json` |
+| 2026-12-02T09:35:00Z | implementer | ЗД-006: AccountService (category_id, способ оплаты, очистка у доходов); тесты 175/175; commit 0f4906c; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:35:00Z | implementer | ЗД-007: MonthViewService (фильтр по категории); тесты 161/161, покрытие 100%; commit a006bde; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:35:00Z | project-manager | Волна 4 завершена; запуск волны 5: ЗД-008 ‖ ЗД-009 (UI) | `state/run.json` |
+| 2026-12-02T09:50:00Z | implementer | ЗД-008: S1 (D2-диалог, чип категории, фильтр, кнопка-стрелка); e2e 58/58, unit 175/175; commit a1dce01; Handoff принят | `src/ui/`, `tests/ui/` |
+| 2026-12-02T09:50:00Z | implementer | ЗД-009: S2/S3 (категория+D3, переключатель способа оплаты, скрытие у доходов); e2e 20/20; commit aa50b5a; Handoff принят | `src/ui/`, `tests/ui/` |
+| 2026-12-02T09:50:00Z | project-manager | §11: дубль `ИК-027` (ЗД-008 и ЗД-009 писали `tree.yaml` параллельно) — узел ЗД-009 перенумерован в `ИК-028`; отклонение ЗД-008 (правка `tests/ui/toast.e2e.spec.ts` вне write_files, обоснована регрессией D2) — принято с фиксацией | `docs/tree.yaml` |
+| 2026-12-02T09:50:00Z | project-manager | Волна 5 завершена; запуск волны 6: ЗД-010 (интеграция) | `state/run.json` |
+| 2026-12-02T10:00:00Z | implementer | ЗД-010: интеграция CategoryService в композицию (ctx.category/ctx.categories); e2e 62/62, unit 175/175; commit a277571; Handoff принят | `src/ui/`, `tests/ui/` |
+| 2026-12-02T10:00:00Z | project-manager | Views перегенерированы (`--check`=0, 82 узла); реализация (11 ЗД) завершена; запуск `reviewer` (G6) | `docs/views/ИН-004/` |
+| 2026-12-02T10:10:00Z | reviewer | `review`: 11/11 отчётов ЗД-001…011 — approve (0 блокеров); покрытие 99.13%; security-контроли подтверждены; Handoff принят | `docs/reviews/ИН-004/` |
+| 2026-12-02T10:10:00Z | project-manager | G6 machine-verdict: `pass` (commit c74e1a3); ИН-004 → `acceptance`; H6 поставлен заказчику | `state/gates/ИН-004/G6-c74e1a3.json` |
+| 2026-12-02T10:20:00Z | заказчик | H6 approved: «тогда подтверждаю локально и идем в сборку» (локальная приёмка принята) | `customer/approvals/ИН-004-H6.md` |
+| 2026-12-02T10:25:00Z | project-manager | H6 machine-verdict: `pass` (commit c74e1a3); релиз зафиксирован; ИН-004 → `stabilizing`; публикация — за человеком (слияние в main → GitHub Actions) | `state/releases/ИН-004-c74e1a3.yaml`, `state/run.json` |
+| 2026-12-02T10:30:00Z | project-manager | H7 поставлен заказчику: сборка релиза (слияние в main) и проверка на устройстве | `state/run.json` |

@@ -1,0 +1,3 @@
+# Промежуточные PNG, сгенерированные infra/scripts/gen-launcher-icons.sh
+# (вход для @capacitor/assets); в репозиторий не коммитятся.
+assets/.gen/

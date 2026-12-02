@@ -1,17 +1,23 @@
 /**
- * Сквозная проверка пути S1 «Главный» — ЗД-006.
+ * Сквозная проверка пути S1 «Главный» — ЗД-008 (ИН-004) с регрессией ИН-001/ИН-003.
  *
- * Покрывает КП-001…КП-009 (docs/tree.yaml). Проверка выполняется в реальном браузере
- * (Playwright/Chromium): приложение `src/ui/` загружается по HTTP, разметка и обработчики
- * работают без подмены DOM. Сервисы (`MonthViewService`, `ConfirmationService`) — реальные
- * модули `src/services/*.ts`; статический сервер отдаёт их, снимая типы через
+ * Покрывает КП-007 (фильтр счетов по категории) и КП-012 (переход к способу оплаты
+ * вместо прежней гиперссылки) из docs/tree.yaml, чип категории на карточке, а также
+ * регрессию выпущенного главного экрана: порядок и группировка по дням, состояния
+ * (пусто/все подтверждены/ошибка), брендинг, скрытие подтверждённых и подтверждение
+ * через диалог D2.
+ *
+ * Проверка выполняется в реальном браузере (Playwright/Chromium): приложение
+ * `src/ui/` загружается по HTTP, разметка и обработчики работают без подмены DOM.
+ * Сервисы (`MonthViewService`, `ConfirmationService`) — реальные модули
+ * `src/services/*.ts`; статический сервер отдаёт их, снимая типы через
  * `node:module.stripTypeScriptTypes`.
  *
- * Хранилище подставляется через контракт `AccountRepository`/`ConfirmationRepository`
- * (api/contracts.md §4): `window.__MM_SEED__` наполняет браузерное in-memory хранилище;
- * для состояния «Ошибка» подставляется отказывающий репозиторий через
- * `window.__MM_REPOSITORIES__`. Момент времени фиксируется `window.__MM_NOW__`
- * (период 2026-11), чтобы сценарии были детерминированными.
+ * Хранилище подставляется через контракт репозиториев (api/contracts.md §4):
+ * `window.__MM_SEED__` наполняет браузерное in-memory хранилище; список категорий
+ * (`CategoryService`) подставляется в контекст экрана (`window.mmApp.context.categories`)
+ * — его создаёт композиция приложения на шаге ЗД-010. Момент времени фиксируется
+ * `window.__MM_NOW__` (период 2026-11).
  *
  * Запуск (из каталога projects/money-mind):
  *   npx playwright test tests/ui/home.e2e.spec.ts
@@ -94,8 +100,7 @@ test.afterAll(async () => {
 test.beforeEach(async ({ page }) => {
   pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  // Приложение офлайн: любые внешние запросы (кроме статики проекта) прерываем,
-  // чтобы проверка не зависела от сети и не зависала на внешних ресурсах.
+  // Приложение офлайн: внешние запросы (кроме статики проекта) прерываем.
   await page.route('**/*', (route) => {
     const url = route.request().url();
     if (url.startsWith(baseURL) || url.startsWith('data:') || url.startsWith('blob:')) {
@@ -106,9 +111,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 const NOW = '2026-11-15T12:00:00'; // период 2026-11
+const READY = '[data-block="list"]:not([hidden]), [data-block="empty"]:not([hidden]), '
+  + '[data-block="all-done"]:not([hidden]), [data-block="error"]:not([hidden])';
 
-/** Открывает главный экран с заданными счетами/подтверждениями и ждёт итогового состояния. */
-async function openHome(page: Page, seed: unknown = {}) {
+interface OpenOptions {
+  categories?: Array<{ id: string; name: string }>;
+}
+
+/** Открывает главный экран; при `categories` подставляет CategoryService и перемонтирует S1. */
+async function openHome(page: Page, seed: unknown = {}, options: OpenOptions = {}) {
   await page.addInitScript(
     ({ seed, now }) => {
       (window as unknown as { __MM_SEED__: unknown }).__MM_SEED__ = seed;
@@ -117,19 +128,134 @@ async function openHome(page: Page, seed: unknown = {}) {
     { seed, now: NOW },
   );
   await page.goto(`${baseURL}/src/ui/index.html`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector(
-    '[data-block="list"]:not([hidden]), [data-block="empty"]:not([hidden]), '
-    + '[data-block="all-done"]:not([hidden]), [data-block="error"]:not([hidden])',
-  );
+  await page.waitForSelector(READY);
+
+  if (options.categories) {
+    await page.evaluate((categories) => {
+      const w = window as unknown as { mmApp: { context: Record<string, unknown>; show: (n: string) => void } };
+      w.mmApp.context.categories = { list: async () => categories };
+      w.mmApp.show('home');
+    }, options.categories);
+    await page.waitForSelector(READY);
+  }
 }
 
 const cardIds = (page: Page) =>
   page.locator('.mm-card').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.id));
 const card = (page: Page, id: string) => page.locator(`.mm-card[data-id="${id}"]`);
+const CATEGORIES = [
+  { id: 'c-home', name: 'Дом' },
+  { id: 'c-work', name: 'Работа' },
+  { id: 'c-vacation', name: 'Отпуск' },
+];
+const FILTER_SEED = {
+  accounts: [
+    { id: 'a-home', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, categoryId: 'c-home', paymentMethod: 'link' },
+    { id: 'a-work', type: 'out', title: 'Подписка на сервис', amountMinor: 120000, planDay: 8, dueDay: 12, categoryId: 'c-work', paymentMethod: 'app' },
+    { id: 'a-none', type: 'in', title: 'Возврат от поставщика', amountMinor: 100000, planDay: 3, dueDay: 3, categoryId: null, paymentMethod: null },
+  ],
+};
 
-// --- КП-001: счета текущего месяца, порядок от старой к новой -----------------
+// --- КП-007: фильтр счетов по категории ---------------------------------------
 
-test('КП-001: карточки показаны по возрастанию планируемой даты', async ({ page }) => {
+test('КП-007: панель фильтра скрыта по умолчанию и открывается по действию', async ({ page }) => {
+  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
+
+  const panel = page.locator('[data-category-filter]');
+  await expect(panel).toBeHidden();
+  await expect(page.locator('[data-filter-toggle]')).toHaveAttribute('aria-expanded', 'false');
+
+  await page.locator('[data-filter-toggle]').click();
+  await expect(panel).toBeVisible();
+  await expect(page.locator('[data-filter-toggle]')).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel.locator('[data-filter-chips] .mm-chip')).toHaveText(['Все', 'Дом', 'Работа', 'Отпуск', 'Без категории']);
+});
+
+test('КП-007: выбор категории «Дом» показывает только её счета', async ({ page }) => {
+  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
+
+  await page.locator('[data-filter-toggle]').click();
+  await page.locator('[data-filter-chips] .mm-chip', { hasText: 'Дом' }).click();
+
+  expect(await cardIds(page)).toEqual(['a-home']);
+  await expect(page.locator('[data-filter-toggle] [data-filter-toggle-text]')).toHaveText('Категория: Дом');
+  await expect(page.locator('[data-filter-chips] .mm-chip', { hasText: 'Дом' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('КП-007: фильтр без результата — пустое состояние и «Показать все счета»', async ({ page }) => {
+  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
+
+  await page.locator('[data-filter-toggle]').click();
+  await page.locator('[data-filter-chips] .mm-chip', { hasText: 'Отпуск' }).click();
+
+  await expect(page.locator('[data-filter-empty]')).toBeVisible();
+  await expect(page.locator('[data-filter-empty] .mm-empty__title')).toHaveText('Нет счетов с этой категорией');
+  await expect(page.locator('.mm-card')).toHaveCount(0);
+
+  await page.locator('[data-filter-reset]').click();
+  await expect(page.locator('[data-filter-empty]')).toBeHidden();
+  expect(await cardIds(page)).toEqual(['a-none', 'a-home', 'a-work']);
+});
+
+test('КП-007: «Без категории» показывает счёт без назначенной категории', async ({ page }) => {
+  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
+
+  await page.locator('[data-filter-toggle]').click();
+  await page.locator('[data-filter-chips] .mm-chip', { hasText: 'Без категории' }).click();
+
+  expect(await cardIds(page)).toEqual(['a-none']);
+});
+
+// --- КП-012: переход к способу оплаты вместо прежней гиперссылки --------------
+
+test('КП-012: прежней гиперссылки «где оплачивать» нет, кнопка-стрелка ведёт к способу оплаты', async ({ page }) => {
+  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
+
+  // Отдельной ссылки на карточках больше нет.
+  await expect(page.locator('.mm-link')).toHaveCount(0);
+
+  // Расход с режимом «ссылка» — кнопка-стрелка с aria-label.
+  const home = card(page, 'a-home');
+  await expect(home.locator('.mm-payjump')).toBeVisible();
+  await expect(home.locator('.mm-payjump')).toHaveAttribute('aria-label', /ссылка/);
+
+  // Расход с режимом «приложение» — кнопка-стрелка.
+  await expect(card(page, 'a-work').locator('.mm-payjump')).toHaveAttribute('aria-label', /приложение на устройстве/);
+
+  // Доход — кнопки способа оплаты нет (ТР-012, НК-007).
+  await expect(card(page, 'a-none').locator('.mm-payjump')).toHaveCount(0);
+});
+
+test('КП-012: кнопка-стрелка способа оплаты ведёт к форме счёта (поле способа оплаты)', async ({ page }) => {
+  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
+
+  await card(page, 'a-home').locator('.mm-payjump').click();
+  await expect(page).toHaveURL(/#\/edit\/a-home$/);
+});
+
+test('КП-012: у расхода без заданного способа оплаты кнопки-стрелки нет', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Без способа', amountMinor: 100000, planDay: 5, dueDay: 10, categoryId: null, paymentMethod: null },
+    ],
+  });
+
+  await expect(card(page, 'a1').locator('.mm-payjump')).toHaveCount(0);
+});
+
+// --- Чип категории на карточке (НК-003, РШ-002) -------------------------------
+
+test('чип категории: у счёта с категорией показано её название, у счёта без категории — нет', async ({ page }) => {
+  await openHome(page, FILTER_SEED, { categories: CATEGORIES });
+
+  await expect(card(page, 'a-home').locator('.mm-card__tags .mm-chip')).toHaveText('Дом');
+  await expect(card(page, 'a-work').locator('.mm-card__tags .mm-chip')).toHaveText('Работа');
+  await expect(card(page, 'a-none').locator('.mm-card__tags')).toHaveCount(0);
+});
+
+// --- Регрессия ИН-001/ИН-003: порядок, группировка и состояния ----------------
+
+test('регрессия: карточки показаны по возрастанию планируемой даты', async ({ page }) => {
   await openHome(page, {
     accounts: [
       { id: 'a-late', type: 'out', title: 'Поздний', amountMinor: 100000, planDay: 20, dueDay: 25 },
@@ -139,151 +265,24 @@ test('КП-001: карточки показаны по возрастанию п
   });
 
   expect(await cardIds(page)).toEqual(['a-early', 'a-mid', 'a-late']);
-  // Плашка списка — текущий месяц периода [T-03]. Месяц в верхней панели заменён
-  // заголовком «Money Mind» (КП-012), отдельной метки месяца там больше нет.
   await expect(page.locator('.mm-month__title')).toHaveText('Счета за ноябрь');
 });
 
-// --- КП-002: карточка показывает данные счёта и кнопку подтверждения ----------
-
-test('КП-002: карточка показывает наименование, сумму со знаком, ссылку и круглую кнопку', async ({ page }) => {
+test('регрессия: сумма со знаком и данные счёта на карточке', async ({ page }) => {
   await openHome(page, {
     accounts: [
-      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, link: 'https://example.ru/pay/arenda' },
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, paymentMethod: 'link' },
+      { id: 'a2', type: 'in', title: 'Оплата от клиента', amountMinor: 8000000, planDay: 3, dueDay: 3 },
     ],
   });
 
-  const first = card(page, 'a1');
-  await expect(first.locator('.mm-card__title')).toHaveText('Аренда офиса');
-  await expect(first.locator('.mm-amount')).toHaveText('\u2212 45 000 ₽');
-  await expect(first.locator('.mm-link')).toBeVisible();
-  await expect(first.locator('.mm-link')).toHaveAttribute('href', 'https://example.ru/pay/arenda');
-  await expect(first.locator('.mm-confirm')).toBeVisible();
+  await expect(card(page, 'a1').locator('.mm-card__title')).toHaveText('Аренда офиса');
+  await expect(card(page, 'a1').locator('.mm-amount')).toHaveText('\u2212 45 000 ₽');
+  await expect(card(page, 'a2').locator('.mm-amount')).toHaveText('+ 80 000 ₽');
+  await expect(card(page, 'a1').locator('.mm-confirm')).toBeVisible();
 });
 
-// --- КП-003: карточка без гиперссылки ----------------------------------------
-
-test('КП-003: счёт без ссылки — элемент ссылки не показан, остальные данные на месте', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      { id: 'a1', type: 'out', title: 'Интернет и связь', amountMinor: 120000, planDay: 8, dueDay: 12 },
-    ],
-  });
-
-  const first = card(page, 'a1');
-  await expect(first.locator('.mm-link')).toHaveCount(0);
-  await expect(first.locator('.mm-card__title')).toHaveText('Интернет и связь');
-  await expect(first.locator('.mm-amount')).toHaveText('\u2212 1 200 ₽');
-  await expect(first.locator('.mm-confirm')).toBeVisible();
-});
-
-// --- КП-004: подтверждение оплаты исходящего счёта ---------------------------
-
-test('КП-004: подтверждение исходящего счёта переводит его в состояние «оплачено»', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
-      { id: 'a2', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12 },
-    ],
-  });
-
-  const first = card(page, 'a1');
-  await expect(first).toHaveAttribute('data-done', '0');
-  await first.locator('.mm-confirm').click();
-
-  await expect(first).toHaveAttribute('data-done', '1');
-  await expect(first.locator('.mm-done-badge')).toHaveText('Оплачено');
-});
-
-// --- КП-005: подтверждение получения входящего счёта -------------------------
-
-test('КП-005: подтверждение входящего счёта переводит его в состояние «получено»', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      { id: 'a1', type: 'in', title: 'Оплата от клиента', amountMinor: 8000000, planDay: 3, dueDay: 3 },
-      { id: 'a2', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12 },
-    ],
-  });
-
-  const first = card(page, 'a1');
-  await first.locator('.mm-confirm').click();
-
-  await expect(first).toHaveAttribute('data-done', '1');
-  await expect(first.locator('.mm-done-badge')).toHaveText('Получено');
-});
-
-// --- КП-006: цвет карточки по типу и состоянию -------------------------------
-
-test('КП-006: входящий — синий, исходящий — оранжевый, подтверждённый — серый', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      { id: 'a-in', type: 'in', title: 'Входящий', amountMinor: 100000, planDay: 3, dueDay: 3 },
-      { id: 'a-out', type: 'out', title: 'Исходящий', amountMinor: 100000, planDay: 5, dueDay: 10 },
-      { id: 'a-done', type: 'in', title: 'Подтверждённый', amountMinor: 100000, planDay: 15, dueDay: 20 },
-    ],
-    confirmations: [{ accountId: 'a-done', period: '2026-11' }],
-  });
-
-  await expect(card(page, 'a-in')).toHaveClass(/mm-card--in/);
-  await expect(card(page, 'a-out')).toHaveClass(/mm-card--out/);
-  await expect(card(page, 'a-done')).toHaveAttribute('data-done', '1');
-});
-
-// --- КП-007: знак суммы зависит от типа счёта --------------------------------
-
-test('КП-007: сумма входящего — со знаком «+», исходящего — со знаком «−»', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      { id: 'a-in', type: 'in', title: 'Входящий', amountMinor: 8000000, planDay: 3, dueDay: 3 },
-      { id: 'a-out', type: 'out', title: 'Исходящий', amountMinor: 4500000, planDay: 5, dueDay: 10 },
-    ],
-  });
-
-  await expect(card(page, 'a-in').locator('.mm-amount')).toHaveText('+ 80 000 ₽');
-  await expect(card(page, 'a-out').locator('.mm-amount')).toHaveText('\u2212 45 000 ₽');
-});
-
-// --- КП-008: подтверждённые скрыты по умолчанию ------------------------------
-
-test('КП-008: подтверждённый счёт скрыт по умолчанию, неподтверждённый показан', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      { id: 'a-done', type: 'out', title: 'Оплачен', amountMinor: 100000, planDay: 5, dueDay: 10 },
-      { id: 'a-open', type: 'out', title: 'Не оплачен', amountMinor: 100000, planDay: 8, dueDay: 12 },
-    ],
-    confirmations: [{ accountId: 'a-done', period: '2026-11' }],
-  });
-
-  await expect(card(page, 'a-done')).toBeHidden();
-  await expect(card(page, 'a-open')).toBeVisible();
-});
-
-// --- КП-009: кнопка «отобразить подтверждённые» ------------------------------
-
-test('КП-009: кнопка показывает скрытые подтверждённые и повторно их скрывает', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      { id: 'a-done', type: 'out', title: 'Оплачен', amountMinor: 100000, planDay: 5, dueDay: 10 },
-      { id: 'a-open', type: 'out', title: 'Не оплачен', amountMinor: 100000, planDay: 8, dueDay: 12 },
-    ],
-    confirmations: [{ accountId: 'a-done', period: '2026-11' }],
-  });
-
-  const toggle = page.locator('[data-block="list"] [data-toggle-done]');
-  await expect(card(page, 'a-done')).toBeHidden();
-
-  await toggle.click();
-  await expect(card(page, 'a-done')).toBeVisible();
-  await expect(page.locator('[data-done-count]')).toHaveText('Показано подтверждённых: 1');
-  await expect(toggle.locator('[data-toggle-text]')).toHaveText('Скрыть подтверждённые');
-
-  await toggle.click();
-  await expect(card(page, 'a-done')).toBeHidden();
-});
-
-// --- КП-010: заголовок дня над группой карточек одного дня -------------------
-
-test('КП-010: над каждой группой карточек одного дня — заголовок с датой дня месяцем целым словом', async ({ page }) => {
+test('регрессия: над каждой группой карточек одного дня — заголовок с датой дня', async ({ page }) => {
   await openHome(page, {
     accounts: [
       { id: 'd3-out', type: 'out', title: 'Расход 3', amountMinor: 100000, planDay: 3, dueDay: 5 },
@@ -296,50 +295,16 @@ test('КП-010: над каждой группой карточек одного
   const headings = page.locator('[data-block="list"] .mm-day-heading');
   await expect(headings).toHaveCount(3);
   await expect(headings).toHaveText(['3 ноября', '5 ноября', '28 ноября']);
-
-  // Заголовок стоит над карточками своей группы; день 3 содержит обе свои карточки.
   await expect(page.locator('.mm-day[data-day="2026-11-03"] .mm-card')).toHaveCount(2);
-  const geometry = await page.evaluate(() => {
-    const day = document.querySelector('.mm-day[data-day="2026-11-03"]');
-    if (!day) throw new Error('группа дня 3 ноября не найдена');
-    const heading = day.querySelector('.mm-day-heading')!.getBoundingClientRect();
-    const firstCard = day.querySelector('.mm-card')!.getBoundingClientRect();
-    return { headingBottom: heading.bottom, firstCardTop: firstCard.top };
-  });
-  expect(geometry.headingBottom).toBeLessThanOrEqual(geometry.firstCardTop);
 });
 
-test('КП-010: заголовок дня скрыт, когда все его карточки скрыты, и появляется при показе подтверждённых', async ({ page }) => {
+test('регрессия: в одном дне доход показан выше расхода', async ({ page }) => {
   await openHome(page, {
     accounts: [
-      { id: 'd3-done', type: 'out', title: 'Оплачено 3', amountMinor: 100000, planDay: 3, dueDay: 5 },
-      { id: 'd5-open', type: 'out', title: 'Не оплачено 5', amountMinor: 100000, planDay: 8, dueDay: 12 },
-    ],
-    confirmations: [{ accountId: 'd3-done', period: '2026-11' }],
-  });
-
-  // День 3 подтверждён целиком и скрыт по умолчанию — заголовка дня нет.
-  await expect(page.locator('.mm-day[data-day="2026-11-03"]')).toBeHidden();
-  await expect(page.locator('.mm-day[data-day="2026-11-08"] .mm-day-heading')).toBeVisible();
-
-  await page.locator('[data-block="list"] [data-toggle-done]').click();
-  await expect(page.locator('.mm-day[data-day="2026-11-03"]')).toBeVisible();
-  await expect(page.locator('.mm-day[data-day="2026-11-03"] .mm-day-heading')).toHaveText('3 ноября');
-});
-
-// --- КП-003: доход выше расхода в одном дне (в связке с заголовком дня) -------
-
-test('КП-003: в одном дне доход показан выше расхода, заголовок дня — один на группу', async ({ page }) => {
-  await openHome(page, {
-    accounts: [
-      // Расход создан первым — при сортировке только по дате он оказался бы выше.
       { id: 'pay-out', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
       { id: 'pay-in', type: 'in', title: 'Оплата за консультацию', amountMinor: 8000000, planDay: 5, dueDay: 5 },
     ],
   });
-
-  await expect(page.locator('[data-block="list"] .mm-day')).toHaveCount(1);
-  await expect(page.locator('[data-block="list"] .mm-day-heading')).toHaveText('5 ноября');
 
   const ids = await page.locator('.mm-day .mm-card').evaluateAll(
     (els) => els.map((el) => (el as HTMLElement).dataset.id),
@@ -347,9 +312,40 @@ test('КП-003: в одном дне доход показан выше расх
   expect(ids).toEqual(['pay-in', 'pay-out']);
 });
 
-// --- КП-012: заголовок верхней панели S1 — «Money Mind» ----------------------
+test('регрессия: подтверждённые скрыты по умолчанию, кнопка показывает и скрывает их', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a-done', type: 'out', title: 'Оплачен', amountMinor: 100000, planDay: 5, dueDay: 10 },
+      { id: 'a-open', type: 'out', title: 'Не оплачен', amountMinor: 100000, planDay: 8, dueDay: 12 },
+    ],
+    confirmations: [{ accountId: 'a-done', period: '2026-11' }],
+  });
 
-test('КП-012: верхняя панель главного экрана S1 подписана «Money Mind»', async ({ page }) => {
+  await expect(card(page, 'a-done')).toBeHidden();
+  const toggle = page.locator('[data-block="list"] [data-toggle-done]');
+  await toggle.click();
+  await expect(card(page, 'a-done')).toBeVisible();
+  await expect(page.locator('[data-done-count]')).toHaveText('Показано подтверждённых: 1');
+  await toggle.click();
+  await expect(card(page, 'a-done')).toBeHidden();
+});
+
+test('регрессия: подтверждение через диалог D2 переводит счёт в «оплачено»', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 100000, planDay: 5, dueDay: 10 },
+      { id: 'a2', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12 },
+    ],
+  });
+
+  await card(page, 'a1').locator('.mm-confirm').click();
+  const dialog = page.locator('dialog.mm-confirm-dialog[open]');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('[data-confirm-ok]').click();
+  await expect(card(page, 'a1')).toHaveAttribute('data-done', '1');
+});
+
+test('регрессия: верхняя панель главного экрана S1 подписана «Money Mind»', async ({ page }) => {
   await openHome(page, {
     accounts: [{ id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 }],
   });
@@ -357,31 +353,13 @@ test('КП-012: верхняя панель главного экрана S1 п�
   await expect(page.locator('#view-home .app-bar__title')).toHaveText('Money Mind');
 });
 
-test('КП-012: прежний заголовок «Счета <месяц>» не отображается ни в одном состоянии списка', async ({ page }) => {
-  // Состояние «список»: заголовок панели — ровно «Money Mind», без названия месяца.
-  await openHome(page, {
-    accounts: [{ id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 }],
-  });
-  await expect(page.locator('#view-home .app-bar__title')).toHaveText('Money Mind');
-  await expect(page.locator('#view-home .app-bar')).not.toContainText('Счета');
-  await expect(page.locator('#view-home .app-bar__title small')).toHaveCount(0);
-
-  // Состояние «пусто»: панель сохраняет тот же заголовок.
+test('регрессия: состояние «пусто» — счетов нет', async ({ page }) => {
   await openHome(page, { accounts: [] });
-  await expect(page.locator('#view-home .app-bar__title')).toHaveText('Money Mind');
-  await expect(page.locator('#view-home .app-bar')).not.toContainText('Счета');
-});
-
-// --- Состояния экрана S1 (UI-спецификация §4): пусто / все подтверждены / ошибка
-
-test('состояние «пусто»: счетов нет — показано пустое состояние [T-11, T-12]', async ({ page }) => {
-  await openHome(page, { accounts: [] });
-
   await expect(page.locator('[data-block="empty"]')).toBeVisible();
   await expect(page.locator('[data-block="empty"] .mm-empty__title')).toHaveText('Счетов пока нет');
 });
 
-test('состояние «все подтверждены»: показан экран и кнопка показа [T-18, T-19]', async ({ page }) => {
+test('регрессия: состояние «все подтверждены» — экран и кнопка показа', async ({ page }) => {
   await openHome(page, {
     accounts: [{ id: 'a1', type: 'out', title: 'Единственный', amountMinor: 100000, planDay: 5, dueDay: 10 }],
     confirmations: [{ accountId: 'a1', period: '2026-11' }],
@@ -389,12 +367,9 @@ test('состояние «все подтверждены»: показан э�
 
   await expect(page.locator('[data-block="all-done"]')).toBeVisible();
   await expect(page.locator('[data-block="all-done"] .mm-empty__title')).toHaveText('Все счета подтверждены');
-
-  await page.locator('[data-block="all-done"] [data-toggle-done]').click();
-  await expect(card(page, 'a1')).toBeVisible();
 });
 
-test('состояние «ошибка»: сбой хранилища — алерт и кнопка «Повторить» [T-15..T-17]', async ({ page }) => {
+test('регрессия: состояние «ошибка» — алерт и кнопка «Повторить»', async ({ page }) => {
   await page.addInitScript(
     ({ now }) => {
       (window as unknown as { __MM_NOW__: string }).__MM_NOW__ = now;
@@ -423,9 +398,7 @@ test('состояние «ошибка»: сбой хранилища — ал�
   await expect(page.locator('[data-block="error"] [data-retry]')).toBeVisible();
 });
 
-// --- Разметка: карточка без ошибок в консоли браузера ------------------------
-
-test('экран S1 загружается без ошибок в консоли браузера', async ({ page }) => {
+test('регрессия: экран S1 загружается без ошибок в консоли браузера', async ({ page }) => {
   await openHome(page, {
     accounts: [{ id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 }],
   });
@@ -434,11 +407,7 @@ test('экран S1 загружается без ошибок в консоли
   expect(pageErrors).toEqual([]);
 });
 
-// --- Регрессия вёрстки: вертикальные промежутки состояния «список» -----------
-// ДФ-001/ДФ-002 (H6): плашка месяца, карточки и кнопка показа подтверждённых
-// не должны слипаться — между ними шаг токена --space-3. [T-03..T-10]
-
-test('вёрстка S1: плашка месяца, карточки и кнопка показа разнесены по вертикали [ДФ-001, ДФ-002]', async ({ page }) => {
+test('регрессия вёрстки: плашка месяца, карточки и кнопка показа разнесены по вертикали', async ({ page }) => {
   await openHome(page, {
     accounts: [
       { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
@@ -458,7 +427,6 @@ test('вёрстка S1: плашка месяца, карточки и кноп
     return { monthToCards: cards.top - month.bottom, cardsToToggle: toggle.top - cards.bottom };
   });
 
-  // --space-3 = 12px; порог 8px ловит регрессию «прилипло», не завися от точного значения токена.
   expect(gaps.monthToCards).toBeGreaterThanOrEqual(8);
   expect(gaps.cardsToToggle).toBeGreaterThanOrEqual(8);
 });

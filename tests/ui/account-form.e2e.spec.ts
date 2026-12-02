@@ -1,17 +1,23 @@
 /**
- * Сквозная проверка пути S2/S3/S4/D1 «Создание, правка, удаление счёта» — ЗД-007.
+ * Сквозная проверка пути S2/S3/S4/D1/D3 «Создание, правка, удаление счёта,
+ * новая категория» — ЗД-007, ЗД-009.
  *
- * Покрывает КП-010 (создание счёта с полями), КП-012 (редактирование) и
- * КП-013 (удаление) из docs/tree.yaml. Проверка выполняется в реальном браузере
- * (Playwright/Chromium): приложение `src/ui/` загружается по HTTP, разметка,
- * форма и обработчики работают без подмены DOM. Сервисы (`AccountService`,
- * `MonthViewService`) — реальные модули `src/services/*.ts`; статический сервер
- * отдаёт их, снимая типы через `node:module.stripTypeScriptTypes`.
+ * Покрывает КП-010 (создание счёта), КП-012 (редактирование), КП-013 ИН-001
+ * (удаление) и КП-005, КП-006, КП-008, КП-009, КП-010, КП-011, КП-013, КП-014
+ * ИН-004 (категория и D3, переключатель способа оплаты, скрытие у доходов).
  *
- * Хранилище подставляется через контракт `AccountRepository`/`ConfirmationRepository`
- * (api/contracts.md §4): `window.__MM_SEED__` наполняет браузерное in-memory
- * хранилище. Момент времени фиксируется `window.__MM_NOW__` (период 2026-11),
- * чтобы сценарии были детерминированными.
+ * Проверка выполняется в реальном браузере (Playwright/Chromium): приложение
+ * `src/ui/` загружается по HTTP, разметка, форма и обработчики работают без
+ * подмены DOM. Сервисы (`AccountService`, `MonthViewService`, `CategoryService`) —
+ * реальные модули `src/services/*.ts`; статический сервер отдаёт их, снимая типы
+ * через `node:module.stripTypeScriptTypes`.
+ *
+ * Хранилище подставляется через контракт репозиториев: `window.__MM_SEED__`
+ * наполняет браузерное in-memory хранилище. `CategoryService` собирается в
+ * браузере из реального `LocalCategoryService` и in-memory репозитория категорий
+ * и помещается в контекст приложения (`window.mmApp.context.category`) — до
+ * композиции сервиса в `app.js` (ЗД-010). Момент времени фиксируется
+ * `window.__MM_NOW__` (период 2026-11), чтобы сценарии были детерминированными.
  *
  * Запуск (из каталога projects/money-mind):
  *   npx playwright test tests/ui/account-form.e2e.spec.ts
@@ -107,8 +113,11 @@ test.beforeEach(async ({ page }) => {
 
 const NOW = '2026-11-15T12:00:00'; // период 2026-11
 
-/** Открывает приложение с заданными счетами/подтверждениями и ждёт главный экран. */
-async function openHome(page: Page, seed: unknown = {}) {
+/**
+ * Открывает приложение с заданными счетами/подтверждениями и категориями.
+ * Категории `cat1`, `cat2`, … создаются реальным `LocalCategoryService`.
+ */
+async function openHome(page: Page, seed: unknown = {}, categories: string[] = []) {
   await page.addInitScript(
     ({ seed, now }) => {
       (window as unknown as { __MM_SEED__: unknown }).__MM_SEED__ = seed;
@@ -121,6 +130,35 @@ async function openHome(page: Page, seed: unknown = {}) {
     '[data-block="list"]:not([hidden]), [data-block="empty"]:not([hidden]), '
     + '[data-block="all-done"]:not([hidden]), [data-block="error"]:not([hidden])',
   );
+
+  // CategoryService — реальный модуль поверх in-memory репозитория категорий.
+  await page.evaluate(async (names: string[]) => {
+    const modulePath = '/src/services/category-service.ts';
+    const { LocalCategoryService } = await import(modulePath);
+    const list = names.map((name, index) => ({
+      id: `cat${index + 1}`,
+      name,
+      createdAt: 0,
+      updatedAt: 0,
+    }));
+    const repository = {
+      async list() {
+        return list.map((category) => ({ ...category }));
+      },
+      async create({ name }: { name: string }) {
+        const category = {
+          id: `cat${list.length + 1}`,
+          name,
+          createdAt: 0,
+          updatedAt: 0,
+        };
+        list.push(category);
+        return { ...category };
+      },
+    };
+    const context = (window as unknown as { mmApp: { context: { category?: unknown } } }).mmApp.context;
+    context.category = new LocalCategoryService(repository);
+  }, categories);
 }
 
 const card = (page: Page, id: string) => page.locator(`.mm-card[data-id="${id}"]`);
@@ -149,7 +187,17 @@ async function revealCard(page: Page, id: string) {
 /** Заполняет форму счёта в S2/S3. */
 async function fillForm(
   page: Page,
-  values: { title?: string; amount?: string; link?: string; description?: string; planDay?: string; dueDay?: string; type?: 'in' | 'out' },
+  values: {
+    title?: string;
+    amount?: string;
+    description?: string;
+    planDay?: string;
+    dueDay?: string;
+    type?: 'in' | 'out';
+    categoryId?: string;
+    pay?: 'link' | 'app' | 'bank';
+    payValue?: string;
+  },
 ) {
   const view = page.locator('#view-create, #view-edit').first();
   if (values.type) {
@@ -158,13 +206,213 @@ async function fillForm(
   }
   if (values.title !== undefined) await view.locator('input[name="title"]').fill(values.title);
   if (values.amount !== undefined) await view.locator('input[name="amount"]').fill(values.amount);
-  if (values.link !== undefined) await view.locator('input[name="link"]').fill(values.link);
   if (values.description !== undefined) await view.locator('textarea[name="description"]').fill(values.description);
   if (values.planDay !== undefined) await view.locator('input[name="planDay"]').fill(values.planDay);
   if (values.dueDay !== undefined) await view.locator('input[name="dueDay"]').fill(values.dueDay);
+  if (values.categoryId !== undefined) await view.locator('select[name="categoryId"]').selectOption(values.categoryId);
+  if (values.pay !== undefined) {
+    await view.locator(`.mm-pay-seg label:has(input[value="${values.pay}"])`).click();
+  }
+  if (values.payValue !== undefined) {
+    const method = values.pay ?? 'link';
+    if (method === 'link') await view.locator('input[name="paymentValueLink"]').fill(values.payValue);
+    if (method === 'bank') await view.locator('input[name="paymentValueBank"]').fill(values.payValue);
+  }
 }
 
-// --- КП-010: создание счёта со всеми полями ----------------------------------
+/** id карточки, найденной по заголовку. */
+async function cardIdByTitle(page: Page, title: string): Promise<string> {
+  const created = page.locator('.mm-card', { hasText: title }).first();
+  await expect(created).toBeVisible();
+  const id = await created.getAttribute('data-id');
+  if (!id) throw new Error(`У карточки «${title}» нет data-id`);
+  return id;
+}
+
+// --- КП-009: доступны три режима способа оплаты ------------------------------
+
+test('КП-009: переключатель способа оплаты содержит три режима', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  const segments = page.locator('#view-create .mm-pay-seg label');
+  await expect(segments).toHaveCount(3);
+  await expect(page.locator('#view-create .mm-pay-seg label:has(input[value="link"])')).toContainText('Ссылка');
+  await expect(page.locator('#view-create .mm-pay-seg label:has(input[value="app"])')).toContainText('Приложение');
+  await expect(page.locator('#view-create .mm-pay-seg label:has(input[value="bank"])')).toContainText('Банк');
+});
+
+// --- КП-010: у счёта один способ оплаты --------------------------------------
+
+test('КП-010: активен ровно один режим — выбор «Банк» снимает «Ссылка»', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+  await page.locator('#view-create .mm-segmented label:has(input[value="out"])').click();
+
+  await page.locator('#view-create .mm-pay-seg label:has(input[value="link"])').click();
+  await expect(page.locator('#view-create [data-pay-input="link"]')).toBeVisible();
+
+  await page.locator('#view-create .mm-pay-seg label:has(input[value="bank"])').click();
+  await expect(page.locator('#view-create input[name="paymentMethod"][value="bank"]')).toBeChecked();
+  await expect(page.locator('#view-create input[name="paymentMethod"][value="link"]')).not.toBeChecked();
+  await expect(page.locator('#view-create [data-pay-input="bank"]')).toBeVisible();
+  await expect(page.locator('#view-create [data-pay-input="link"]')).toBeHidden();
+});
+
+// --- КП-011: прежнее поле-гиперссылка убрано --------------------------------
+
+test('КП-011: поля «Где оплачивать» (гиперссылки) в форме нет', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  await expect(page.locator('#view-create input[name="link"]')).toHaveCount(0);
+  await expect(page.locator('#view-create')).not.toContainText('Где оплачивать');
+});
+
+// --- КП-013 / КП-014: скрытие способа оплаты у доходов -----------------------
+
+test('КП-013: у дохода блок способа оплаты не отображается, у расхода — виден', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  // Тип по умолчанию — доход: блок скрыт.
+  await expect(page.locator('#view-create [data-pay-field]')).toBeHidden();
+
+  // Расход: блок появляется.
+  await page.locator('#view-create .mm-segmented label:has(input[value="out"])').click();
+  await expect(page.locator('#view-create [data-pay-field]')).toBeVisible();
+
+  // Возврат к доходу: снова скрыт.
+  await page.locator('#view-create .mm-segmented label:has(input[value="in"])').click();
+  await expect(page.locator('#view-create [data-pay-field]')).toBeHidden();
+});
+
+test('КП-014: в S3 у входящего счёта блок способа оплаты скрыт', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'in', title: 'Зарплата', amountMinor: 8000000, planDay: 5, dueDay: 5 },
+    ],
+    confirmations: [{ accountId: 'a1', period: '2026-11' }],
+  });
+  await openEdit(page, 'a1');
+
+  await expect(page.locator('#view-edit input[name="type"][value="in"]')).toBeChecked();
+  await expect(page.locator('#view-edit [data-pay-field]')).toBeHidden();
+
+  // Смена типа на расход показывает блок.
+  await page.locator('#view-edit .mm-segmented label:has(input[value="out"])').click();
+  await expect(page.locator('#view-edit [data-pay-field]')).toBeVisible();
+});
+
+// --- КП-008: выбранный режим способа оплаты сохраняется ----------------------
+
+test('КП-008: режим «Приложение» сохраняется и восстанавливается при переоткрытии', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  await fillForm(page, {
+    type: 'out',
+    title: 'Подписка',
+    amount: '990',
+    planDay: '5',
+    dueDay: '10',
+    pay: 'app',
+  });
+  await page.locator('#view-create [type="submit"]').click();
+  await page.waitForSelector('#view-success');
+  await page.locator('#view-success [data-go-home]').click();
+  await page.waitForSelector('#view-home');
+
+  const id = await cardIdByTitle(page, 'Подписка');
+  await openEdit(page, id);
+  await expect(page.locator('#view-edit input[name="paymentMethod"][value="app"]')).toBeChecked();
+  await expect(page.locator('#view-edit [data-pay-input="app"]')).toBeVisible();
+});
+
+// --- КП-005: у счёта одна категория ------------------------------------------
+
+test('КП-005: назначение категории перезаписывает прежнюю — у счёта одна категория', async ({ page }) => {
+  await openHome(page, { accounts: [] }, ['Дом', 'Работа']);
+  await openCreate(page);
+
+  await expect(page.locator('#view-create select[name="categoryId"]')).toHaveCount(1);
+  await expect(page.locator('#view-create select[name="categoryId"]')).not.toHaveAttribute('multiple', '');
+
+  await fillForm(page, {
+    type: 'out',
+    title: 'Аренда офиса',
+    amount: '45000',
+    planDay: '5',
+    dueDay: '10',
+    categoryId: 'cat1',
+  });
+  await page.locator('#view-create [type="submit"]').click();
+  await page.waitForSelector('#view-success');
+  await page.locator('#view-success [data-go-home]').click();
+  await page.waitForSelector('#view-home');
+
+  const id = await cardIdByTitle(page, 'Аренда офиса');
+  await openEdit(page, id);
+  await expect(page.locator('#view-edit select[name="categoryId"]')).toHaveValue('cat1');
+
+  // Перезапись: «Работа» вместо «Дом» — счёт не принадлежит двум категориям.
+  await page.locator('#view-edit select[name="categoryId"]').selectOption('cat2');
+  await page.locator('#view-edit [type="submit"]').click();
+  await page.waitForSelector('#view-home');
+  await openEdit(page, id);
+  await expect(page.locator('#view-edit select[name="categoryId"]')).toHaveValue('cat2');
+});
+
+// --- КП-006: создание категории через D3 -------------------------------------
+
+test('КП-006: D3 создаёт категорию, она появляется в селекте и назначается счёту', async ({ page }) => {
+  await openHome(page, { accounts: [] }, ['Дом']);
+  await openCreate(page);
+
+  await page.locator('#view-create [data-new-category]').click();
+  const dialog = page.locator('dialog.b4-modal[open]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.b4-modal__title')).toHaveText('Новая категория');
+
+  await dialog.locator('#mm-cat-name').fill('Работа');
+  await dialog.locator('[data-category-ok]').click();
+
+  await expect(page.locator('dialog.b4-modal[open]')).toHaveCount(0);
+  const select = page.locator('#view-create select[name="categoryId"]');
+  await expect(select.locator('option', { hasText: 'Работа' })).toHaveCount(1);
+  // Созданная категория сразу выбрана (id cat2 — вторая в списке).
+  await expect(select).toHaveValue('cat2');
+
+  // Назначение новой категории сохраняется.
+  await fillForm(page, { type: 'out', title: 'Связь', amount: '1200', planDay: '8', dueDay: '12' });
+  await page.locator('#view-create [type="submit"]').click();
+  await page.waitForSelector('#view-success');
+  await page.locator('#view-success [data-go-home]').click();
+  await page.waitForSelector('#view-home');
+  const id = await cardIdByTitle(page, 'Связь');
+  await openEdit(page, id);
+  await expect(page.locator('#view-edit select[name="categoryId"]')).toHaveValue('cat2');
+});
+
+test('КП-006: пустое название категории не создаёт её и показывает ошибку', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  await page.locator('#view-create [data-new-category]').click();
+  const dialog = page.locator('dialog.b4-modal[open]');
+  await dialog.locator('[data-category-ok]').click();
+
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.b4-field.is-error')).toBeVisible();
+  await expect(dialog.locator('[data-error]')).toHaveText('Укажите название категории');
+
+  // Отмена закрывает диалог без изменений.
+  await dialog.locator('[data-close]', { hasText: 'Отмена' }).click();
+  await expect(page.locator('dialog.b4-modal[open]')).toHaveCount(0);
+  await expect(page.locator('#view-create select[name="categoryId"] option')).toHaveCount(1);
+});
+
+// --- КП-010 (ИН-001): создание счёта -----------------------------------------
 
 test('КП-010: создание счёта — форма S2, успех S4, карточка на главном', async ({ page }) => {
   await openHome(page, { accounts: [] });
@@ -175,7 +423,6 @@ test('КП-010: создание счёта — форма S2, успех S4, к
     type: 'out',
     title: 'Аренда офиса',
     amount: '45000',
-    link: 'https://example.ru/pay/arenda',
     description: 'Ежемесячная аренда',
     planDay: '5',
     dueDay: '10',
@@ -192,11 +439,10 @@ test('КП-010: создание счёта — форма S2, успех S4, к
   const created = page.locator('.mm-card', { hasText: 'Аренда офиса' });
   await expect(created).toBeVisible();
   await expect(created.locator('.mm-amount')).toHaveText('\u2212 45 000 ₽');
-  await expect(created.locator('.mm-link')).toHaveAttribute('href', 'https://example.ru/pay/arenda');
   await expect(created).toHaveClass(/mm-card--out/);
 });
 
-test('КП-010: необязательные поля (ссылка, описание) не блокируют сохранение', async ({ page }) => {
+test('КП-010: необязательное описание не блокирует сохранение', async ({ page }) => {
   await openHome(page, { accounts: [] });
   await openCreate(page);
 
@@ -210,7 +456,6 @@ test('КП-010: необязательные поля (ссылка, описа�
   const created = page.locator('.mm-card', { hasText: 'Оплата от клиента' });
   await expect(created).toBeVisible();
   await expect(created.locator('.mm-amount')).toHaveText('+ 80 000 ₽');
-  await expect(created.locator('.mm-link')).toHaveCount(0); // [КП-003]
 });
 
 // --- S2: валидация и сохранение введённого -----------------------------------
@@ -231,6 +476,27 @@ test('S2: пустое обязательное поле даёт ошибку, 
   // Введённое значение не потеряно [UI §8]
   await expect(page.locator('#view-create input[name="title"]')).toHaveValue('Интернет и связь');
   await expect(page.locator('#view-create input[name="planDay"]')).toHaveValue('8');
+});
+
+test('S2: неверное значение способа оплаты даёт ошибку, счёт не сохраняется', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await openCreate(page);
+
+  // Режим «Ссылка», но реквизит не URL → ошибка поля способа оплаты.
+  await fillForm(page, {
+    type: 'out',
+    title: 'Сервис',
+    amount: '500',
+    planDay: '5',
+    dueDay: '10',
+    pay: 'link',
+    payValue: 'не ссылка',
+  });
+  await page.locator('#view-create [type="submit"]').click();
+
+  await expect(page.locator('#view-create')).toBeVisible();
+  await expect(page.locator('#view-create [data-field="paymentValue"].is-error')).toBeVisible();
+  await expect(page.locator('#view-create [data-field="paymentValue"] [data-error]')).toHaveText('Укажите корректное значение способа оплаты');
 });
 
 test('S2: число месяца строго 1..31 — значение больше 31 обрезается [T-57, UI §11 r2]', async ({ page }) => {
@@ -298,7 +564,7 @@ test('КП-008: в S3 подписи от типа счёта; id/for полей
 test('КП-012: правка счёта — предзаполнение S3, сохранение, обновлённая карточка', async ({ page }) => {
   await openHome(page, {
     accounts: [
-      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, link: 'https://example.ru/pay/arenda' },
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
     ],
     confirmations: [{ accountId: 'a1', period: '2026-11' }],
   });
@@ -324,7 +590,7 @@ test('КП-012: правка счёта — предзаполнение S3, с�
   await expect(updated).toHaveAttribute('data-done', '1');
 });
 
-// --- КП-013: удаление счёта и диалог подтверждения D1 ------------------------
+// --- КП-013 (ИН-001): удаление счёта и диалог D1 -----------------------------
 
 test('КП-013: диалог D1 — отмена сохраняет счёт, подтверждение удаляет', async ({ page }) => {
   await openHome(page, {
@@ -385,9 +651,9 @@ test('КП-013: Escape закрывает D1 без удаления счёта'
   await expect(card(page, 'a1')).toBeVisible();
 });
 
-// --- Разметка: путь S2/S3/S4/D1 без ошибок в консоли браузера ----------------
+// --- Разметка: путь S2/S3/S4/D1/D3 без ошибок в консоли браузера -------------
 
-test('путь S2/S3/S4/D1 загружается без ошибок в консоли браузера', async ({ page }) => {
+test('путь S2/S3/S4/D1/D3 загружается без ошибок в консоли браузера', async ({ page }) => {
   await openHome(page, {
     accounts: [
       { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },

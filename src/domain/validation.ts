@@ -1,27 +1,42 @@
 /**
- * Правила валидации полей счёта (ЗД-001).
+ * Правила валидации доменных вводов (ИН-001, ЗД-001; ИН-004, ЗД-003).
  *
- * Источник: docs/arch/ИН-001/api/contracts.md §3; data-model.md §2, §6; threat-model TM-I4.
+ * Источник: docs/arch/ИН-001/api/contracts.md §3; docs/arch/ИН-004/api/contracts.md §3;
+ * data-model.md (инварианты 5–7); threat-model TM-I4/TM-N4.
  *
  * Свойства контракта:
- * - валидация общая для создания и правки счёта;
- * - необязательные поля (`link`, `description`) не блокируют сохранение;
- * - собираются все ошибки сразу (порядок полей стабилен), значения формы не теряются;
- * - принимаются «сырые» значения формы: числовые поля допускают строку с числом.
+ * - валидация общая для создания и правки счёта; собираются все ошибки сразу
+ *   (порядок полей стабилен), значения формы не теряются;
+ * - принимаются «сырые» значения формы: числовые поля допускают строку с числом;
+ * - правила ИН-001 наследуются без изменения [ТР-014];
+ * - пара `paymentMethod`/`paymentValue` проверяется согласованно (инвариант 6), схема
+ *   ссылки ограничена allow-list `http(s)` (TM-N4);
+ * - у дохода (`type=in`) способ оплаты принудительно `null`: пара не проверяется и не
+ *   применяется (инвариант 5, ТР-012, КП-013).
  *
- * Тексты сообщений соответствуют UI-спецификации §5 (T-55, T-56, T-57) и contracts §3.
- * Длины `title` и `description` (≤ 80 / ≤ 300) ограничены в форме атрибутом `maxlength`;
- * `description` по contracts §3 не имеет поля-сообщения («—») и потому ошибок не порождает.
+ * Тексты сообщений соответствуют UI-спецификации §5 (T-55, T-56, T-57, D2, D3) и
+ * contracts §3. Длины `title` и `name` (≤ 80 / ≤ 40) ограничены и в форме атрибутом
+ * `maxlength`; `description` по contracts §3 не имеет поля-сообщения («—») и потому
+ * ошибок не порождает.
  */
-import type { FieldError } from './types.ts';
+import type { AccountType, FieldError, PaymentMethod } from './types.ts';
 
 const MSG_TITLE = 'Укажите наименование счёта';
 const MSG_AMOUNT = 'Укажите сумму в рублях';
 const MSG_LINK = 'Укажите корректную ссылку';
 const MSG_DAY = 'Укажите число от 1 до 31';
+const MSG_CATEGORY_NAME = 'Укажите название категории';
+const MSG_PAYMENT_METHOD = 'Выберите способ оплаты';
+const MSG_PAYMENT_VALUE = 'Укажите корректное значение способа оплаты';
 
-/** Верхняя граница длины наименования. [contracts §2, data-model §2] */
+/** Верхняя граница длины наименования счёта. [contracts §2, data-model §2] */
 export const TITLE_MAX_LENGTH = 80;
+
+/** Верхняя граница длины названия категории. [data-model §3.1] */
+export const CATEGORY_NAME_MAX_LENGTH = 40;
+
+/** Допустимые режимы способа оплаты. [РШ-012; contracts §3] */
+const PAYMENT_METHODS: readonly PaymentMethod[] = ['link', 'app', 'bank'];
 
 /** Приводит произвольный ввод к объекту-источнику полей; не-объект — как пустая форма. */
 function asRecord(input: unknown): Record<string, unknown> {
@@ -47,7 +62,7 @@ function toInteger(value: unknown): number | null {
   return null;
 }
 
-/** Проверяет абсолютный http(s)-URL. [contracts §3, TM-I4] */
+/** Проверяет абсолютный http(s)-URL. [contracts §3, TM-I4/TM-N4] */
 function isHttpUrl(value: string): boolean {
   let url: URL;
   try {
@@ -65,6 +80,81 @@ function isAcceptableLink(value: unknown): boolean {
   return s === '' || isHttpUrl(s);
 }
 
+/** Тип счёта: `out` только при явном `out`, иначе `in` (значение по умолчанию). [contracts §2] */
+function toType(value: unknown): AccountType {
+  return value === 'out' ? 'out' : 'in';
+}
+
+/** Пусто ли значение поля: `undefined`/`null`/пустая строка после обрезки. */
+function isBlank(value: unknown): boolean {
+  if (value === undefined || value === null) return true;
+  if (typeof value === 'string') return value.trim() === '';
+  return false;
+}
+
+/**
+ * Режим способа оплаты из «сырого» значения: режим, `null` (пусто) или `undefined`
+ * (значение недопустимо и должно дать ошибку поля).
+ */
+function toPaymentMethod(value: unknown): PaymentMethod | null | undefined {
+  if (isBlank(value)) return null;
+  if (typeof value !== 'string') return undefined;
+  const s = value.trim();
+  return (PAYMENT_METHODS as readonly string[]).includes(s) ? (s as PaymentMethod) : undefined;
+}
+
+/**
+ * Валидирует сумму (целое ≥ 0, копейки): плановую (`amountMinor`) или фактическую
+ * (`actualAmountMinor`). Позволяет задать имя поля для разных вводов. [КП-001; contracts §3]
+ */
+export function validateAmount(value: unknown, field = 'amountMinor'): FieldError[] {
+  const n = toInteger(value);
+  if (n === null || n < 0) return [{ field, message: MSG_AMOUNT }];
+  return [];
+}
+
+/** Валидирует название категории: непустое, ≤ 40 (уникальность — вне ИН-004). [ТР-005; КП-006] */
+export function validateCategoryName(name: unknown): FieldError[] {
+  const value = toTrimmedString(name);
+  if (value.length === 0 || value.length > CATEGORY_NAME_MAX_LENGTH) {
+    return [{ field: 'name', message: MSG_CATEGORY_NAME }];
+  }
+  return [];
+}
+
+/**
+ * Проверяет согласованную пару «способ оплаты» у расхода. [contracts §3; data-model инвариант 6]
+ * - `link` — непустой абсолютный `http(s)` URL (allow-list схем, TM-N4);
+ * - `bank` — непустая строка (номер карты или телефона);
+ * - `app` — значение пусто;
+ * - способ не задан (`null`) — значение также должно быть пустым;
+ * - недопустимый режим — ошибка поля `paymentMethod` (UI задаёт режим радиогруппой).
+ */
+function validatePayment(src: Record<string, unknown>, errors: FieldError[]): void {
+  const method = toPaymentMethod(src.paymentMethod);
+  if (method === undefined) {
+    errors.push({ field: 'paymentMethod', message: MSG_PAYMENT_METHOD });
+    return;
+  }
+
+  const value = src.paymentValue;
+  let ok: boolean;
+  if (method === null) {
+    ok = isBlank(value);
+  } else if (method === 'link') {
+    ok = typeof value === 'string' && value.trim() !== '' && isHttpUrl(value.trim());
+  } else if (method === 'bank') {
+    ok = typeof value === 'string' && value.trim() !== '';
+  } else {
+    // method === 'app'
+    ok = isBlank(value);
+  }
+
+  if (!ok) {
+    errors.push({ field: 'paymentValue', message: MSG_PAYMENT_VALUE });
+  }
+}
+
 /**
  * Валидирует значения формы счёта и возвращает список ошибок полей.
  * Пустой массив означает, что ввод корректен. [contracts §3, §5]
@@ -80,12 +170,9 @@ export function validate(input: unknown): FieldError[] {
   }
 
   // amountMinor — целое, >= 0 (копейки) [T-56]
-  const amount = toInteger(src.amountMinor);
-  if (amount === null || amount < 0) {
-    errors.push({ field: 'amountMinor', message: MSG_AMOUNT });
-  }
+  errors.push(...validateAmount(src.amountMinor, 'amountMinor'));
 
-  // link — необязательное: пусто ИЛИ абсолютный http(s); ошибка не блокирует прочие поля
+  // link — необязательное (deprecated в v2): пусто ИЛИ абсолютный http(s); не блокирует прочие поля
   if (src.link != null && !isAcceptableLink(src.link)) {
     errors.push({ field: 'link', message: MSG_LINK });
   }
@@ -96,6 +183,11 @@ export function validate(input: unknown): FieldError[] {
     if (day === null || day < 1 || day > 31) {
       errors.push({ field, message: MSG_DAY });
     }
+  }
+
+  // способ оплаты — только у расходов; у доходов (type=in) пара принудительно null [инвариант 5]
+  if (toType(src.type) !== 'in') {
+    validatePayment(src, errors);
   }
 
   return errors;

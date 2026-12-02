@@ -17,6 +17,7 @@
 | `nginx/local-prototype.conf` | Конфигурация nginx для локальных превью (`/healthz`) |
 | `assets/app-icon.svg` | Утверждённый исходник иконки приложения (копия `Brand/Icons/B⁴e Money Mind Icon.svg`); вход генерации launcher-ресурсов |
 | `scripts/gen-launcher-icons.sh` | Генерация launcher-ресурсов Android (`res/mipmap-*`) из `assets/app-icon.svg`; вызывается в CI и вручную (ИН-003, ТР-002) |
+| `scripts/check-security-controls.sh` | Проверка обязательных security-контролей ИН-004 (`allowBackup=false`, `usesCleartextTraffic=false`, запрет логирования реквизитов); вызывается в CI и вручную |
 
 ## Схема
 
@@ -44,3 +45,17 @@ bash infra/scripts/gen-launcher-icons.sh
 обновляет `android/app/src/main/res/mipmap-*`. Требуется конвертер SVG→PNG —
 `rsvg-convert` (пакет `librsvg2-bin`) или ImageMagick. Тот же шаг выполняется в CI
 (`.github/workflows/ci.yml`, задание `apk`).
+
+## Security-контроли ИН-004 (risk: high)
+
+Проверка обязательных контролей из `docs/arch/ИН-004/threat-model.md` §5:
+
+```bash
+# из корня репозитория money-mind
+bash infra/scripts/check-security-controls.sh
+```
+
+Скрипт статически проверяет: `android:allowBackup="false"` (PII не уходит в облачный
+бэкап, TM-N2), `android:usesCleartextTraffic="false"` (TM-N4) и отсутствие логирования
+полей способа оплаты (TM-N3). Контроли allow-list схем `http(s)` и транзакционной миграции
+v1→v2 доказываются unit-тестами. Тот же шаг выполняется в CI (задание `quality`).

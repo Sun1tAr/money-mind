@@ -268,7 +268,8 @@ test('migrate идемпотентна на драйвере устройств�
   await migrate(db);
 
   const rows = await db.all<{ version: number }>('SELECT version FROM schema_version');
-  assert.deepEqual(rows.map((r) => r.version), [1]);
+  // Схема v2 (ИН-004): применяются миграции v1 и v2; повторный запуск ничего не добавляет.
+  assert.deepEqual(rows.map((r) => r.version), [1, 2]);
 });
 
 test('КП-001: вхождения месяца отсортированы от старой к новой по планируемой дате', async (t) => {

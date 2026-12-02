@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИН-004 «Money Mind» — кликабельный прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/components.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="proto-shell">
+
+  <!-- ======================= Навигация и легенда ======================= -->
+  <aside class="proto-nav">
+    <div>
+      <p class="b4-overline b4-muted">B⁴e Старт · ИН-004</p>
+      <h1 class="b4-title" style="margin-top:6px">Money Mind</h1>
+      <p class="b4-small b4-muted" style="margin-top:6px">Четыре правки к ИН-001/ИН-003: подтверждение счёта с суммой (НК-002), категории и фильтр (НК-003), поле «способ оплаты» с тремя режимами (НК-006), скрытие способа оплаты у доходов (НК-007). Цвета и шрифты — только токены дизайн-системы.</p>
+    </div>
+
+    <div class="proto-nav__group">
+      <span class="proto-nav__label">Брендинг (НК-001)</span>
+      <a class="proto-nav__link" href="#branding">
+        <img class="mm-launcher__icon" src="assets/money-mind-icon.svg" alt="Иконка Money Mind" width="20" height="20"> Money Mind
+      </a>
+      <span class="b4-small b4-muted">Иконка и название на устройстве.</span>
+    </div>
+
+    <div class="proto-nav__group">
+      <span class="proto-nav__label">Экраны</span>
+      <button class="proto-nav__link is-active" data-nav="view-home">
+        <svg class="b4-icon"><use href="#i-home"/></svg> S1. Главный
+      </button>
+      <button class="proto-nav__link" data-nav="view-create">
+        <svg class="b4-icon"><use href="#i-plus"/></svg> S2. Создание счёта
+      </button>
+      <button class="proto-nav__link" data-nav="view-edit">
+        <svg class="b4-icon"><use href="#i-edit"/></svg> S3. Редактирование
+      </button>
+      <button class="proto-nav__link" data-nav="view-success-create">
+        <svg class="b4-icon"><use href="#i-check-circle"/></svg> S4. Успех
+      </button>
+    </div>
+
+    <div class="proto-nav__group">
+      <span class="proto-nav__label">Системная «назад» (НК-005)</span>
+      <button class="b4-btn b4-btn--soft b4-btn--s" id="nav-sys-back">
+        <svg class="b4-icon"><use href="#i-arrow-left"/></svg> Нажать системную «назад»
+      </button>
+      <span class="b4-small b4-muted">Кнопка в нижней системной панели телефона и аппаратная кнопка устройства ведут себя одинаково. Ход: <span id="back-log">S1</span></span>
+    </div>
+
+    <div class="proto-nav__group">
+      <span class="proto-nav__label">Цвета карточек</span>
+      <span class="b4-small b4-secondary"><span class="b4-badge b4-badge--primary b4-badge--dot">Доход</span></span>
+      <span class="b4-small b4-secondary"><span class="b4-badge b4-badge--accent b4-badge--dot">Расход</span></span>
+      <span class="b4-small b4-secondary"><span class="b4-badge b4-badge--dot">Подтверждён</span></span>
+    </div>
+
+    <div class="proto-nav__group">
+      <span class="proto-nav__label">Способ оплаты (НК-006)</span>
+      <span class="b4-small b4-muted">Три режима, сохраняется выбранный:</span>
+      <span class="b4-small b4-secondary"><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span>
+      <span class="b4-small b4-secondary"><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение на устройстве</span>
+      <span class="b4-small b4-secondary"><svg class="b4-icon"><use href="#i-wallet"/></svg> Данные карты или телефона</span>
+    </div>
+
+    <div class="proto-nav__group">
+      <span class="proto-nav__label">Категории (НК-003)</span>
+      <span class="b4-small b4-muted">Одна категория на счёт; список ведёт пользователь; фильтр на главном экране.</span>
+      <span class="b4-small b4-secondary"><span class="mm-chip">Дом</span> <span class="mm-chip">Работа</span> <span class="mm-chip mm-chip--none">Без категории</span></span>
+    </div>
+
+    <div class="proto-nav__group">
+      <span class="proto-nav__label">Подтверждение (НК-002)</span>
+      <span class="b4-small b4-muted">Круглая кнопка на карточке открывает диалог с полем суммы, предзаполненным плановой суммой.</span>
+    </div>
+  </aside>
+
+  <!-- ======================= Сцена ======================= -->
+  <main class="proto-stage">
+
+    <!-- Брендинг -->
+    <section class="proto-panel" id="branding" aria-label="Брендинг приложения">
+      <p class="state-bar__label">Брендинг (НК-001) — как приложение видно на устройстве</p>
+      <div class="launcher">
+        <div class="launcher__icon">
+          <img class="mm-launcher__icon" src="assets/money-mind-icon.svg" alt="Иконка приложения Money Mind" width="64" height="64">
+          <span class="launcher__label">Money Mind</span>
+        </div>
+        <ul class="launcher__list">
+          <li><b>Название:</b> «Money Mind» — ярлык на домашнем экране и в списке приложений.</li>
+          <li><b>Иконка launcher:</b> файл <code>Brand/Icons/B⁴e Money Mind Icon.svg</code> (копия в <code>assets/money-mind-icon.svg</code>).</li>
+          <li>Прежние иконка и название не отображаются.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Тулбар состояний главного экрана -->
+    <div class="state-bar" role="group" aria-label="Состояния главного экрана">
+      <span class="state-bar__label">Состояние главного экрана</span>
+      <button class="b4-btn b4-btn--soft b4-btn--s" data-state-btn="list">Список</button>
+      <button class="b4-btn b4-btn--soft b4-btn--s" data-state-btn="loading">Загрузка</button>
+      <button class="b4-btn b4-btn--soft b4-btn--s" data-state-btn="empty">Пусто</button>
+      <button class="b4-btn b4-btn--soft b4-btn--s" data-state-btn="error">Ошибка</button>
+      <button class="b4-btn b4-btn--soft b4-btn--s" data-state-btn="all-done">Все подтверждены</button>
+    </div>
+
+    <!-- Телефон -->
+    <div class="phone" role="region" aria-label="Макет приложения">
+      <div class="phone__notch" aria-hidden="true"></div>
+      <div class="phone__status"><span>9:41</span><span>4G · 100 %</span></div>
+
+      <div class="phone__viewport">
+
+        <!-- ============ ЭКРАН S1: ГЛАВНЫЙ ============ -->
+        <section class="view" id="view-home" data-state="list" data-hide-done="1" aria-label="Главный экран">
+          <header class="app-bar">
+            <span class="app-bar__title">Money Mind</span>
+            <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" data-tooltip="О приложении" aria-label="О приложении">
+              <svg class="b4-icon"><use href="#i-info"/></svg>
+            </button>
+          </header>
+
+          <div class="app-content">
+
+            <!-- Состояние: загрузка -->
+            <div data-block="loading" hidden>
+              <p class="b4-small b4-muted" role="status">Загрузка счетов…</p>
+              <div class="mm-skel-card" style="margin-top:12px">
+                <span class="b4-skeleton b4-skeleton--circle" style="width:40px;height:40px"></span>
+                <span class="mm-skel-card__main">
+                  <span class="b4-skeleton" style="width:60%"></span>
+                  <span class="b4-skeleton" style="width:35%"></span>
+                </span>
+              </div>
+              <div class="mm-skel-card" style="margin-top:12px">
+                <span class="b4-skeleton b4-skeleton--circle" style="width:40px;height:40px"></span>
+                <span class="mm-skel-card__main">
+                  <span class="b4-skeleton" style="width:70%"></span>
+                  <span class="b4-skeleton" style="width:30%"></span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Состояние: пусто -->
+            <div data-block="empty" hidden>
+              <div class="mm-empty">
+                <span class="b4-icon-tile"><svg class="b4-icon b4-icon--24"><use href="#i-file"/></svg></span>
+                <p class="mm-empty__title">Счетов пока нет</p>
+                <p class="mm-empty__text">Добавьте первый счёт — он будет повторяться каждый месяц в указанное число.</p>
+                <button class="b4-btn b4-btn--primary" data-go="view-create">
+                  <svg class="b4-icon"><use href="#i-plus"/></svg> Создать счёт
+                </button>
+              </div>
+            </div>
+
+            <!-- Состояние: ошибка -->
+            <div data-block="error" hidden>
+              <div class="b4-alert b4-alert--error" role="alert">
+                <svg class="b4-icon"><use href="#i-s-error"/></svg>
+                <div class="b4-alert__body">
+                  <div class="b4-alert__title">Не удалось загрузить счета</div>
+                  <div class="b4-alert__text">Данные хранятся на устройстве. Проверьте свободное место и повторите попытку.</div>
+                </div>
+              </div>
+              <div style="margin-top:16px;display:flex;gap:12px">
+                <button class="b4-btn b4-btn--secondary" data-state-btn="list">
+                  <svg class="b4-icon"><use href="#i-loader"/></svg> Повторить
+                </button>
+              </div>
+            </div>
+
+            <!-- Состояние: все подтверждены -->
+            <div data-block="all-done" hidden>
+              <div class="mm-success">
+                <span class="mm-success__icon"><svg class="b4-icon"><use href="#i-check-circle"/></svg></span>
+                <p class="mm-empty__title">Все счета подтверждены</p>
+                <p class="mm-empty__text">За текущий месяц счета оплачены и получены. Подтверждённые можно посмотреть кнопкой ниже.</p>
+              </div>
+              <button class="b4-btn b4-btn--soft b4-btn--block" data-toggle-done>
+                <svg class="b4-icon"><use href="#i-check-circle"/></svg> <span data-toggle-text>Отобразить подтверждённые</span>
+              </button>
+            </div>
+
+            <!-- Состояние: список. Единый список от старой к новой по планируемой дате; внутри одного дня — доход выше расхода (НК-004); подтверждённые скрыты по умолчанию и при показе встают в общий порядок. -->
+            <div data-block="list" style="display:grid;gap:12px">
+              <div class="mm-month">
+                <span class="mm-month__title">Счета за ноябрь</span>
+                <span class="mm-month__count" data-month-count>6 счетов</span>
+              </div>
+
+              <!-- Фильтр по категориям (НК-003; ТР-006, КП-007). По умолчанию скрыт,
+                   открывается по действию — кнопкой «Фильтр по категориям» (правка H4a-r2 №3). -->
+              <button class="b4-btn b4-btn--soft b4-btn--s mm-filter-toggle" type="button" data-filter-toggle aria-expanded="false" aria-controls="category-filter">
+                <svg class="b4-icon"><use href="#i-funnel"/></svg> <span data-filter-toggle-text>Фильтр по категориям</span>
+              </button>
+              <div class="mm-filter" id="category-filter" data-category-filter hidden role="group" aria-label="Фильтр счетов по категории">
+                <span class="mm-filter__label"><svg class="b4-icon"><use href="#i-funnel"/></svg> Категория</span>
+                <div class="mm-filter__chips">
+                  <button class="mm-chip is-active" data-filter="all" aria-pressed="true">Все</button>
+                  <button class="mm-chip" data-filter="Дом" aria-pressed="false">Дом</button>
+                  <button class="mm-chip" data-filter="Работа" aria-pressed="false">Работа</button>
+                  <button class="mm-chip" data-filter="none" aria-pressed="false">Без категории</button>
+                </div>
+              </div>
+
+              <!-- 3 ноября · доход, не подтверждён (синяя) -->
+              <h2 class="mm-day-heading" data-day-heading="3">3 ноября</h2>
+              <article class="mm-card mm-card--in" data-type="in" data-done="0" data-day="3" data-category="Работа" data-amount="80000">
+                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Оплата от клиента «Ромашка»»">
+                  <span class="mm-card__title">Оплата от клиента «Ромашка»</span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="3">3 ноя</span></span>
+                    <span>Крайняя: <span data-date="3" data-plan="3">3 ноя</span></span>
+                    <span class="mm-card__tags"><span class="mm-chip mm-chip--sm">Работа</span></span>
+                  </span>
+                </button>
+                <span class="mm-card__side">
+                  <span class="mm-amount">+ 80 000 ₽</span>
+                  <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить получение по счёту «Оплата от клиента «Ромашка»»">
+                    <svg class="b4-icon"><use href="#i-check"/></svg>
+                  </button>
+                  <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
+                </span>
+              </article>
+
+              <!-- 5 ноября · ОДИН ДЕНЬ: доход (вверху) + расход (внизу) — демонстрация НК-004 -->
+              <h2 class="mm-day-heading" data-day-heading="5">5 ноября</h2>
+
+              <!-- 5 ноября · доход, не подтверждён (синяя) -->
+              <article class="mm-card mm-card--in" data-type="in" data-done="0" data-day="5" data-order="1" data-category="Работа" data-amount="25000">
+                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Оплата за консультацию»">
+                  <span class="mm-card__title">Оплата за консультацию</span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="5">5 ноя</span></span>
+                    <span>Крайняя: <span data-date="9" data-plan="5">9 ноя</span></span>
+                    <span class="mm-card__tags"><span class="mm-chip mm-chip--sm">Работа</span></span>
+                  </span>
+                </button>
+                <span class="mm-card__side">
+                  <span class="mm-amount">+ 25 000 ₽</span>
+                  <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить получение по счёту «Оплата за консультацию»">
+                    <svg class="b4-icon"><use href="#i-check"/></svg>
+                  </button>
+                  <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
+                </span>
+              </article>
+
+              <!-- 5 ноя · расход, не подтверждён (оранжевая); способ оплаты — ссылка (НК-006) -->
+              <article class="mm-card mm-card--out" data-type="out" data-done="0" data-day="5" data-order="2" data-category="Дом" data-amount="45000" data-pay="link">
+                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Аренда офиса»">
+                  <span class="mm-card__title">Аренда офиса</span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="5">5 ноя</span></span>
+                    <span>Крайняя: <span data-date="10" data-plan="5">10 ноя</span></span>
+                    <span class="mm-card__tags"><span class="mm-chip mm-chip--sm">Дом</span></span>
+                  </span>
+                </button>
+                <span class="mm-card__side">
+                  <span class="mm-amount">− 45 000 ₽</span>
+                  <span class="mm-card__actions">
+                    <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Аренда офиса»: ссылка. Перейти к способу оплаты">
+                      <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
+                    </button>
+                    <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Аренда офиса»">
+                      <svg class="b4-icon"><use href="#i-check"/></svg>
+                    </button>
+                  </span>
+                  <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
+                </span>
+              </article>
+
+              <!-- 8 ноября · расход, не подтверждён, без ссылки (краевой) -->
+              <h2 class="mm-day-heading" data-day-heading="8">8 ноября</h2>
+              <article class="mm-card mm-card--out" data-type="out" data-done="0" data-day="8" data-order="2" data-category="Дом" data-amount="1200" data-pay="bank">
+                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Интернет и связь»">
+                  <span class="mm-card__title">Интернет и связь</span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="8">8 ноя</span></span>
+                    <span>Крайняя: <span data-date="12" data-plan="8">12 ноя</span></span>
+                    <span class="mm-card__tags"><span class="mm-chip mm-chip--sm">Дом</span></span>
+                  </span>
+                </button>
+                <span class="mm-card__side">
+                  <span class="mm-amount">− 1 200 ₽</span>
+                  <span class="mm-card__actions">
+                    <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Интернет и связь»: банк. Перейти к способу оплаты">
+                      <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
+                    </button>
+                    <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Интернет и связь»">
+                      <svg class="b4-icon"><use href="#i-check"/></svg>
+                    </button>
+                  </span>
+                  <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
+                </span>
+              </article>
+
+              <!-- 15 ноября · доход, подтверждён (серая; скрыт по умолчанию) -->
+              <h2 class="mm-day-heading" data-day-heading="15">15 ноября</h2>
+              <article class="mm-card" data-type="in" data-done="1" data-day="15" data-order="1" data-category="" data-amount="12500">
+                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Возврат от поставщика»">
+                  <span class="mm-card__title">Возврат от поставщика</span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="15">15 ноя</span></span>
+                    <span>Крайняя: <span data-date="20" data-plan="15">20 ноя</span></span>
+                  </span>
+                </button>
+                <span class="mm-card__side">
+                  <span class="mm-amount">+ 12 500 ₽</span>
+                  <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
+                </span>
+              </article>
+
+              <!-- 28 ноября · расход, подтверждён; крайняя 5 < планируемой 28 → крайняя в следующем месяце («5 декабря») -->
+              <h2 class="mm-day-heading" data-day-heading="28">28 ноября</h2>
+              <article class="mm-card" data-type="out" data-done="1" data-day="28" data-order="2" data-category="" data-amount="900" data-pay="app">
+                <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Подписка на сервис»">
+                  <span class="mm-card__title">Подписка на сервис</span>
+                  <span class="mm-card__meta">
+                    <span>Планируемая: <span data-date="28">28 ноя</span></span>
+                    <span>Крайняя: <span data-date="5" data-plan="28">5 дек</span></span>
+                  </span>
+                </button>
+                <span class="mm-card__side">
+                  <span class="mm-amount">− 900 ₽</span>
+                  <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
+                </span>
+              </article>
+
+              <button class="b4-btn b4-btn--soft b4-btn--block" data-toggle-done>
+                <svg class="b4-icon"><use href="#i-check-circle"/></svg> <span data-toggle-text>Отобразить подтверждённые</span>
+              </button>
+              <p class="b4-small b4-muted" data-done-count aria-live="polite"></p>
+
+              <!-- Пустой результат фильтра по категории (КП-007, краевое) -->
+              <div class="mm-empty mm-filter-empty" data-filter-empty hidden>
+                <span class="b4-icon-tile"><svg class="b4-icon b4-icon--24"><use href="#i-funnel"/></svg></span>
+                <p class="mm-empty__title">Нет счетов с этой категорией</p>
+                <p class="mm-empty__text">Измените фильтр или назначьте категорию счетам в форме счёта.</p>
+                <button class="b4-btn b4-btn--secondary b4-btn--s" data-filter="all">Показать все счета</button>
+              </div>
+            </div>
+
+          </div>
+
+          <button class="b4-fab b4-fab--primary mm-tip-end" style="position:absolute;right:20px;bottom:20px" data-go="view-create" data-tooltip="Создать счёт" aria-label="Создать счёт">
+            <svg class="b4-icon b4-icon--24"><use href="#i-plus"/></svg>
+          </button>
+        </section>
+
+        <!-- ============ ЭКРАН S2: СОЗДАНИЕ ============ -->
+        <section class="view" id="view-create" hidden aria-label="Создание счёта">
+          <header class="app-bar">
+            <button class="b4-btn b4-btn--ghost b4-btn--icon" data-go="view-home" aria-label="Назад">
+              <svg class="b4-icon"><use href="#i-arrow-left"/></svg>
+            </button>
+            <span class="app-bar__title">Новый счёт</span>
+          </header>
+
+          <div class="app-content">
+            <form class="mm-form" id="form-create" novalidate>
+              <div class="b4-field">
+                <span class="b4-label">Тип счёта <span class="req">*</span></span>
+                <div class="b4-segmented" role="radiogroup" aria-label="Тип счёта">
+                  <label><input type="radio" name="type" value="in" checked><span>Доход</span></label>
+                  <label><input type="radio" name="type" value="out"><span>Расход</span></label>
+                </div>
+                <span class="b4-hint"><svg class="b4-icon"><use href="#i-info"/></svg> Доход — вы получаете; расход — вы оплачиваете.</span>
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="c-title">Наименование <span class="req">*</span></label>
+                <input class="b4-input" id="c-title" name="title" type="text" maxlength="80" placeholder="Например, аренда офиса" required data-err-msg="Укажите наименование счёта">
+                <span class="b4-hint">Как счёт будет называться на карточке.</span>
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="c-amount">Сумма, ₽ <span class="req">*</span></label>
+                <input class="b4-input" id="c-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" required data-err-msg="Укажите сумму в рублях">
+                <span class="b4-hint">Знак на карточке ставится автоматически: «−» для расходов, «+» для доходов.</span>
+              </div>
+
+              <!-- Категория (НК-003; ТР-004, ТР-005; КП-005, КП-006) -->
+              <div class="b4-field">
+                <label class="b4-label" for="c-category">Категория</label>
+                <div class="mm-inline">
+                  <span class="b4-select" style="flex:1">
+                    <select class="b4-input" id="c-category" name="category" data-category-select>
+                      <option value="">Без категории</option>
+                      <option value="Дом">Дом</option>
+                      <option value="Работа">Работа</option>
+                    </select>
+                    <svg class="b4-icon"><use href="#i-chevron-down"/></svg>
+                  </span>
+                  <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-new-category="form-create">
+                    <svg class="b4-icon"><use href="#i-plus"/></svg> Новая
+                  </button>
+                </div>
+                <span class="b4-hint"><svg class="b4-icon"><use href="#i-info"/></svg> Одна категория на счёт. Список ведёте вы.</span>
+              </div>
+
+              <!-- Способ оплаты (НК-006; ТР-007…ТР-010; КП-008…КП-011). У дохода скрыт (НК-007; ТР-012). -->
+              <div class="b4-field" data-pay-field>
+                <span class="b4-label">Способ оплаты</span>
+                <div class="b4-segmented mm-pay-seg" role="radiogroup" aria-label="Способ оплаты">
+                  <label><input type="radio" name="pay" value="link" checked><span><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span></label>
+                  <label><input type="radio" name="pay" value="app"><span><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение</span></label>
+                  <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Банк</span></label>
+                </div>
+                <div data-pay-input="link">
+                  <input class="b4-input" name="pay_link" type="url" placeholder="https://…" data-pay-control>
+                  <span class="b4-hint">Ссылка открывается во внешнем браузере или приложении.</span>
+                </div>
+                <div data-pay-input="app" hidden>
+                  <div class="b4-alert" role="note">
+                    <svg class="b4-icon"><use href="#i-s-info"/></svg>
+                    <div class="b4-alert__body"><div class="b4-alert__text">Оплата выполняется в приложении, установленном на этом устройстве.</div></div>
+                  </div>
+                </div>
+                <div data-pay-input="bank" hidden>
+                  <input class="b4-input" name="pay_card" type="text" inputmode="numeric" placeholder="Номер карты или телефона" data-pay-control>
+                  <span class="b4-hint">Данные откроются в приложении банка. Хранятся только на устройстве.</span>
+                </div>
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="c-desc">Описание</label>
+                <textarea class="b4-input" id="c-desc" name="desc" maxlength="300" placeholder="Короткая заметка о счёте"></textarea>
+              </div>
+
+              <!-- Подписи дат зависят от типа: у дохода — «…поступления» (НК-008) -->
+              <div class="b4-field">
+                <label class="b4-label" for="c-plan"><span data-date-label="plan">Планируемая дата поступления (число месяца)</span> <span class="req">*</span></label>
+                <input class="b4-input" id="c-plan" name="plan" type="number" min="1" max="31" inputmode="numeric" placeholder="5" required data-day-input data-err-msg="Укажите число от 1 до 31">
+                <span class="b4-hint">Счёт будет повторяться каждый месяц в это число.</span>
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="c-due"><span data-date-label="due">Крайняя дата поступления (число месяца)</span> <span class="req">*</span></label>
+                <input class="b4-input" id="c-due" name="due" type="number" min="1" max="31" inputmode="numeric" placeholder="10" required data-day-input data-err-msg="Укажите число от 1 до 31">
+              </div>
+
+              <div data-form-result hidden></div>
+
+              <div class="mm-form__actions">
+                <p class="mm-required-note">Поля со знаком <span class="req">*</span> обязательны.</p>
+                <button class="b4-btn b4-btn--primary b4-btn--block b4-btn--l" type="submit">
+                  <svg class="b4-icon"><use href="#i-check"/></svg> Сохранить счёт
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ ЭКРАН S3: РЕДАКТИРОВАНИЕ ============ -->
+        <section class="view" id="view-edit" hidden aria-label="Редактирование счёта">
+          <header class="app-bar">
+            <button class="b4-btn b4-btn--ghost b4-btn--icon" data-go="view-home" aria-label="Назад">
+              <svg class="b4-icon"><use href="#i-arrow-left"/></svg>
+            </button>
+            <span class="app-bar__title">Счёт<small>Аренда офиса</small></span>
+            <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" data-delete data-tooltip="Удалить счёт" aria-label="Удалить счёт">
+              <svg class="b4-icon"><use href="#i-trash"/></svg>
+            </button>
+          </header>
+
+          <div class="app-content">
+            <form class="mm-form" id="form-edit" novalidate>
+              <div class="b4-field">
+                <span class="b4-label">Тип счёта <span class="req">*</span></span>
+                <div class="b4-segmented" role="radiogroup" aria-label="Тип счёта">
+                  <label><input type="radio" name="type" value="in"><span>Доход</span></label>
+                  <label><input type="radio" name="type" value="out" checked><span>Расход</span></label>
+                </div>
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="e-title">Наименование <span class="req">*</span></label>
+                <input class="b4-input" id="e-title" name="title" type="text" maxlength="80" value="Аренда офиса" required data-err-msg="Укажите наименование счёта">
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="e-amount">Сумма, ₽ <span class="req">*</span></label>
+                <input class="b4-input" id="e-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="45000" required data-err-msg="Укажите сумму в рублях">
+              </div>
+
+              <!-- Категория (НК-003): у счёта «Аренда офиса» выбрана «Дом» -->
+              <div class="b4-field">
+                <label class="b4-label" for="e-category">Категория</label>
+                <div class="mm-inline">
+                  <span class="b4-select" style="flex:1">
+                    <select class="b4-input" id="e-category" name="category" data-category-select>
+                      <option value="">Без категории</option>
+                      <option value="Дом" selected>Дом</option>
+                      <option value="Работа">Работа</option>
+                    </select>
+                    <svg class="b4-icon"><use href="#i-chevron-down"/></svg>
+                  </span>
+                  <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-new-category="form-edit">
+                    <svg class="b4-icon"><use href="#i-plus"/></svg> Новая
+                  </button>
+                </div>
+                <span class="b4-hint"><svg class="b4-icon"><use href="#i-info"/></svg> Одна категория на счёт. Список ведёте вы.</span>
+              </div>
+
+              <!-- Способ оплаты (НК-006): сохранён режим «Ссылка» (КП-008) -->
+              <div class="b4-field" data-pay-field>
+                <span class="b4-label">Способ оплаты</span>
+                <div class="b4-segmented mm-pay-seg" role="radiogroup" aria-label="Способ оплаты">
+                  <label><input type="radio" name="pay" value="link" checked><span><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span></label>
+                  <label><input type="radio" name="pay" value="app"><span><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение</span></label>
+                  <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Банк</span></label>
+                </div>
+                <div data-pay-input="link">
+                  <input class="b4-input" name="pay_link" type="url" value="https://example.ru/pay/arenda" data-pay-control>
+                  <span class="b4-hint">Ссылка открывается во внешнем браузере или приложении.</span>
+                </div>
+                <div data-pay-input="app" hidden>
+                  <div class="b4-alert" role="note">
+                    <svg class="b4-icon"><use href="#i-s-info"/></svg>
+                    <div class="b4-alert__body"><div class="b4-alert__text">Оплата выполняется в приложении, установленном на этом устройстве.</div></div>
+                  </div>
+                </div>
+                <div data-pay-input="bank" hidden>
+                  <input class="b4-input" name="pay_card" type="text" inputmode="numeric" placeholder="Номер карты или телефона" data-pay-control>
+                  <span class="b4-hint">Данные откроются в приложении банка. Хранятся только на устройстве.</span>
+                </div>
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="e-desc">Описание</label>
+                <textarea class="b4-input" id="e-desc" name="desc" maxlength="300">Ежемесячная аренда рабочего помещения</textarea>
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="e-plan"><span data-date-label="plan">Планируемая дата оплаты (число месяца)</span> <span class="req">*</span></label>
+                <input class="b4-input" id="e-plan" name="plan" type="number" min="1" max="31" inputmode="numeric" value="5" required data-day-input data-err-msg="Укажите число от 1 до 31">
+              </div>
+
+              <div class="b4-field">
+                <label class="b4-label" for="e-due"><span data-date-label="due">Крайняя дата оплаты (число месяца)</span> <span class="req">*</span></label>
+                <input class="b4-input" id="e-due" name="due" type="number" min="1" max="31" inputmode="numeric" value="10" required data-day-input data-err-msg="Укажите число от 1 до 31">
+              </div>
+
+              <div data-form-result hidden></div>
+
+              <div class="mm-form__actions">
+                <button class="b4-btn b4-btn--primary b4-btn--block b4-btn--l" type="submit">
+                  <svg class="b4-icon"><use href="#i-check"/></svg> Сохранить изменения
+                </button>
+                <button class="b4-btn b4-btn--danger b4-btn--block" type="button" data-delete>
+                  <svg class="b4-icon"><use href="#i-trash"/></svg> Удалить счёт
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ ЭКРАН S4: УСПЕХ СОЗДАНИЯ ============ -->
+        <section class="view" id="view-success-create" hidden aria-label="Счёт создан">
+          <header class="app-bar">
+            <span class="app-bar__title">Готово</span>
+          </header>
+          <div class="app-content">
+            <div class="mm-success">
+              <span class="mm-success__icon"><svg class="b4-icon"><use href="#i-check-circle"/></svg></span>
+              <p class="mm-empty__title">Счёт сохранён</p>
+              <p class="mm-empty__text">Счёт добавлен и будет повторяться каждый месяц в указанное число.</p>
+              <button class="b4-btn b4-btn--primary" data-go="view-home">
+                <svg class="b4-icon"><use href="#i-home"/></svg> Вернуться к счетам
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ЭКРАН: ПРИЛОЖЕНИЕ ЗАКРЫТО (демонстрация «назад» на S1, ДФ-002) ============ -->
+        <section class="view" id="view-closed" hidden aria-label="Приложение закрыто">
+          <div class="app-content">
+            <div class="mm-empty mm-closed">
+              <img class="mm-launcher__icon" src="assets/money-mind-icon.svg" alt="Иконка Money Mind" width="64" height="64">
+              <p class="mm-empty__title">Приложение закрыто</p>
+              <p class="mm-empty__text">На главном экране «назад» (кнопка в приложении и системная) закрывает приложение. Так выглядит рабочий стол устройства.</p>
+              <button class="b4-btn b4-btn--primary" data-go="view-home">
+                <svg class="b4-icon"><use href="#i-home"/></svg> Открыть Money Mind
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /viewport -->
+
+      <!-- Системная панель устройства: кнопка «назад» (НК-005) -->
+      <nav class="sys-bar" aria-label="Системные кнопки устройства">
+        <button class="sys-btn" id="sys-back" aria-label="Системная кнопка «назад»">
+          <svg class="b4-icon b4-icon--24"><use href="#i-arrow-left"/></svg>
+        </button>
+        <button class="sys-btn" id="sys-home" aria-label="Системная кнопка «домой»">
+          <span class="sys-btn__dot"></span>
+        </button>
+        <button class="sys-btn" id="sys-recents" aria-label="Системная кнопка «недавние»">
+          <span class="sys-btn__square"></span>
+        </button>
+      </nav>
+    </div><!-- /phone -->
+
+    <p class="state-note">Прототип статический: данные не сохраняются между перезагрузками. Системная «назад» смоделирована кнопкой в нижней панели телефона — на устройстве ту же роль играет аппаратная/жестовая кнопка. Состояния переключаются кнопками выше.</p>
+  </main>
+</div>
+
+<!-- ============ ДИАЛОГ D1: ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ============ -->
+<dialog class="b4-modal" id="dlg-delete" aria-labelledby="dlg-title">
+  <div class="b4-modal__head">
+    <h2 class="b4-modal__title" id="dlg-title">Удалить счёт?</h2>
+    <button class="b4-btn b4-btn--ghost b4-btn--icon" data-close aria-label="Закрыть">
+      <svg class="b4-icon"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <div class="b4-modal__body">
+    <p>Счёт «Аренда офиса» будет удалён с устройства. Это действие нельзя отменить, и счёт больше не появится в следующих месяцах.</p>
+  </div>
+  <div class="b4-modal__foot">
+    <button class="b4-btn b4-btn--secondary" data-close>Отмена</button>
+    <button class="b4-btn b4-btn--danger" data-confirm-delete>
+      <svg class="b4-icon"><use href="#i-trash"/></svg> Удалить
+    </button>
+  </div>
+</dialog>
+
+<!-- ============ ДИАЛОГ D2: ПОДТВЕРЖДЕНИЕ СЧЁТА С СУММОЙ (НК-002; ТР-001…ТР-003) ============ -->
+<dialog class="b4-modal" id="dlg-confirm" aria-labelledby="dlg-confirm-title">
+  <div class="b4-modal__head">
+    <h2 class="b4-modal__title" id="dlg-confirm-title">Подтвердить счёт?</h2>
+    <button class="b4-btn b4-btn--ghost b4-btn--icon" data-close aria-label="Закрыть">
+      <svg class="b4-icon"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <div class="b4-modal__body">
+    <p data-confirm-card>Счёт «Аренда офиса»</p>
+    <div class="b4-field">
+      <label class="b4-label" for="dlg-confirm-amount">Фактическая сумма, ₽ <span class="req">*</span></label>
+      <input class="b4-input" id="dlg-confirm-amount" name="confirm_amount" type="number" min="0" step="0.01" inputmode="decimal" required data-err-msg="Укажите сумму в рублях" data-confirm-amount>
+      <span class="b4-hint" data-confirm-hint>Поле предзаполнено плановой суммой счёта. При необходимости укажите фактическую сумму.</span>
+    </div>
+  </div>
+  <div class="b4-modal__foot">
+    <button class="b4-btn b4-btn--secondary" data-close>Отмена</button>
+    <button class="b4-btn b4-btn--primary" data-confirm-ok>
+      <svg class="b4-icon"><use href="#i-check"/></svg> <span data-confirm-ok-text>Подтвердить</span>
+    </button>
+  </div>
+</dialog>
+
+<!-- ============ ДИАЛОГ D3: НОВАЯ КАТЕГОРИЯ (НК-003; ТР-005; КП-006) ============ -->
+<dialog class="b4-modal" id="dlg-category" aria-labelledby="dlg-category-title">
+  <div class="b4-modal__head">
+    <h2 class="b4-modal__title" id="dlg-category-title">Новая категория</h2>
+    <button class="b4-btn b4-btn--ghost b4-btn--icon" data-close aria-label="Закрыть">
+      <svg class="b4-icon"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <div class="b4-modal__body">
+    <div class="b4-field">
+      <label class="b4-label" for="dlg-category-name">Название категории <span class="req">*</span></label>
+      <input class="b4-input" id="dlg-category-name" name="category_name" type="text" maxlength="40" placeholder="Например, Дом" required data-err-msg="Укажите название категории">
+      <span class="b4-hint">Категория появится в списке, и её можно будет назначить любому счёту.</span>
+    </div>
+  </div>
+  <div class="b4-modal__foot">
+    <button class="b4-btn b4-btn--secondary" type="button" data-close>Отмена</button>
+    <button class="b4-btn b4-btn--primary" type="button" data-category-ok>
+      <svg class="b4-icon"><use href="#i-check"/></svg> Создать
+    </button>
+  </div>
+</dialog>
+
+<script src="ds/ds.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

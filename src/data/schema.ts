@@ -1,18 +1,23 @@
 /**
- * DDL-схема локального хранилища — ЗД-002.
+ * DDL-схема локального хранилища — ЗД-002 (v1), ЗД-001 ИН-004 (v2).
  *
- * Источник: docs/arch/ИН-001/data-model.md §1..§4, §6.
+ * Источник: docs/arch/ИН-001/data-model.md §1..§4, §6;
+ *           docs/arch/ИН-004/data-model.md §2..§4, §6 (схема v2).
  *
  * Ограничения целостности на уровне движка:
- * - PK по `id` в обеих таблицах;
+ * - PK по `id` во всех таблицах;
  * - `UNIQUE (account_id, period)` — одно подтверждение на счёт в месяц;
  * - `FOREIGN KEY (account_id) REFERENCES ACCOUNT (id) ON DELETE CASCADE`;
- * - индекс по `CONFIRMATION(account_id)`;
+ * - индекс по `CONFIRMATION(account_id)` и по `ACCOUNT(category_id)` (фильтр);
  * - CHECK по типу счёта, сумме и числам месяца (инварианты data-model §6).
+ *
+ * Схема v2 аддитивна к v1: добавляются таблица `CATEGORY` и nullable-поля
+ * `ACCOUNT.category_id`/`payment_method`/`payment_value`, `CONFIRMATION.actual_amount_minor`;
+ * поле `ACCOUNT.link` не удаляется (deprecated). [data-model §6; РШ-014, РШ-017]
  */
 
 /** Текущая версия схемы хранилища. [data-model §4] */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Таблица версий схемы (ведётся миграциями, `migrations.ts`). */
 export const CREATE_SCHEMA_VERSION_TABLE = `
@@ -57,4 +62,70 @@ export const SCHEMA_V1: readonly string[] = [
   CREATE_ACCOUNT_TABLE,
   CREATE_CONFIRMATION_TABLE,
   CREATE_CONFIRMATION_ACCOUNT_INDEX,
+];
+
+// --- Схема v2 (ИН-004): категории, способ оплаты, фактическая сумма ---------
+
+/**
+ * Категория счёта; список ведёт пользователь. [data-model §3.1]
+ * `UNIQUE(name)` — вне ИН-004 (F1, ИН-005), ограничение не создаётся.
+ */
+export const CREATE_CATEGORY_TABLE = `
+  CREATE TABLE IF NOT EXISTS CATEGORY (
+    id         TEXT    PRIMARY KEY,
+    name       TEXT    NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`;
+
+/** `ACCOUNT.category_id` — ровно одна категория на счёт, FK nullable. [data-model §3.2, РШ-008] */
+export const ALTER_ACCOUNT_ADD_CATEGORY_ID =
+  'ALTER TABLE ACCOUNT ADD COLUMN category_id TEXT';
+
+/** `ACCOUNT.payment_method` — режим `link` | `app` | `bank` или `NULL`. [data-model §3.2, РШ-011] */
+export const ALTER_ACCOUNT_ADD_PAYMENT_METHOD =
+  "ALTER TABLE ACCOUNT ADD COLUMN payment_method TEXT " +
+  "CHECK (payment_method IS NULL OR payment_method IN ('link', 'app', 'bank'))";
+
+/** `ACCOUNT.payment_value` — реквизит способа оплаты или `NULL`. [data-model §3.2, РШ-011] */
+export const ALTER_ACCOUNT_ADD_PAYMENT_VALUE =
+  'ALTER TABLE ACCOUNT ADD COLUMN payment_value TEXT';
+
+/**
+ * `CONFIRMATION.actual_amount_minor` — фактическая сумма закрытия периода, nullable
+ * (обязательна для новых записей v2; строки v1 — `NULL`). [data-model §3.3; ADR-001]
+ */
+export const ALTER_CONFIRMATION_ADD_ACTUAL_AMOUNT =
+  'ALTER TABLE CONFIRMATION ADD COLUMN actual_amount_minor INTEGER ' +
+  'CHECK (actual_amount_minor IS NULL OR actual_amount_minor >= 0)';
+
+/** Индекс по `ACCOUNT(category_id)` для фильтра по категории. [data-model §4; РШ-010] */
+export const CREATE_ACCOUNT_CATEGORY_INDEX = `
+  CREATE INDEX IF NOT EXISTS idx_account_category_id
+    ON ACCOUNT (category_id)`;
+
+/**
+ * Backfill: у исходящих счетов непустой `link` переносится в пару
+ * `payment_method='link'` / `payment_value=link`; у входящих способ оплаты остаётся `NULL`.
+ * Значения вне схемы `http(s)` переносятся как есть и не открываются приложением (F3; TM-N4 —
+ * allow-list `http(s)` проверяется при вводе, ЗД-003). [data-model §6, M4]
+ */
+export const BACKFILL_PAYMENT_METHOD_FROM_LINK = `
+  UPDATE ACCOUNT
+     SET payment_method = 'link',
+         payment_value  = link
+   WHERE type = 'out'
+     AND link IS NOT NULL
+     AND link <> ''
+     AND payment_method IS NULL`;
+
+/** Инструкции второй версии схемы — аддитивные, применяются одной транзакцией. */
+export const SCHEMA_V2: readonly string[] = [
+  CREATE_CATEGORY_TABLE,
+  ALTER_ACCOUNT_ADD_CATEGORY_ID,
+  ALTER_ACCOUNT_ADD_PAYMENT_METHOD,
+  ALTER_ACCOUNT_ADD_PAYMENT_VALUE,
+  ALTER_CONFIRMATION_ADD_ACTUAL_AMOUNT,
+  CREATE_ACCOUNT_CATEGORY_INDEX,
+  BACKFILL_PAYMENT_METHOD_FROM_LINK,
 ];

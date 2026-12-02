@@ -1,17 +1,23 @@
 /**
- * Экран S1 «Главный» — ЗД-006.
+ * Экран S1 «Главный» — ЗД-006; ИН-004 (ЗД-008): диалог подтверждения с суммой,
+ * категория-чип, фильтр по категориям, кнопка-стрелка способа оплаты.
  *
  * Источник: docs/ui/ИН-001/UI-спецификация.md §3 (S1, компоненты), §4 (состояния),
  * §5 (тексты T-01..T-22); РШ-001..РШ-006; api/contracts.md §5.
- * ИН-003 (ЗД-013): заголовок дня над группой карточек — docs/ui/ИН-003/UI-спецификация.md
- * §3/§4/§5 (U-09), §13; ТР-010/КП-010; РШ-018; architecture §6.
- * ИН-003 (ЗД-018): заголовок верхней панели S1 — «Money Mind» — UI-спецификация §5 (U-01),
- * §11 (r2 п.3); ТР-012/КП-012; РШ-001.
+ * ИН-003 (ЗД-013/ЗД-018): заголовок дня над группой карточек, заголовок панели
+ * «Money Mind».
+ * ИН-004 (ЗД-008): docs/ui/ИН-004/UI-спецификация.md §3 (S1, D2), §5 (тексты),
+ * §6 (доступность); ТР-001…ТР-003, ТР-006, ТР-011, ТР-012; КП-001…КП-004,
+ * КП-007, КП-012; РШ-001, РШ-003, РШ-005, РШ-006; прототип
+ * `docs/ui/ИН-004/prototype/`.
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
- * (обоснованы в UI-спецификации §7). Цвета/шрифты — только токены ДС.
- * Данные — через `MonthViewService.build` и `ConfirmationService.confirm`.
+ * (обоснованы в UI-спецификации). Цвета/шрифты — только токены ДС.
+ * Данные — через `MonthViewService.build` (фильтр по категории),
+ * `ConfirmationService.confirm` (фактическая сумма) и `CategoryService.list`
+ * (список категорий для чипа и фильтра).
  */
+import { createConfirmDialog } from './confirm-dialog.js';
 
 /** Краткие названия месяцев для дат на карточке («10 ноя»). [UI §3 S1, T-05] */
 const MONTHS_ABBR = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -27,6 +33,13 @@ const MONTHS_GEN = [
   'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
   'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
 ];
+
+/** Подписи режимов способа оплаты для `aria-label` кнопки-стрелки. [UI §5] */
+const PAY_MODE_LABEL = {
+  link: 'ссылка',
+  app: 'приложение на устройстве',
+  bank: 'банк',
+};
 
 /** Русское склонение существительного по числу. */
 function plural(count, one, few, many) {
@@ -81,9 +94,9 @@ function groupByDay(occurrences) {
  * `data-all-done` позволяет скрыть заголовок (вместе с группой), когда все карточки дня
  * подтверждены и скрыты режимом `hideDone`. [UI §4, РШ-018]
  */
-function dayGroupMarkup(group) {
+function dayGroupMarkup(group, categoryNames) {
   const allDone = group.items.every((occurrence) => occurrence.done);
-  const cards = group.items.map(cardMarkup).join('');
+  const cards = group.items.map((occurrence) => cardMarkup(occurrence, categoryNames)).join('');
   return `
     <div class="mm-day" data-day="${escapeHtml(group.date)}"
          data-all-done="${allDone ? '1' : '0'}">
@@ -105,44 +118,72 @@ function formatAmount(type, amountMinor) {
   return `${sign} ${value} ₽`;
 }
 
-/** Разметка карточки счёта (UI §3 S1, РШ-002..РШ-005). */
-function cardMarkup(occurrence) {
+/** Сумма без знака для тоста подтверждения («970 ₽»). [UI §5] */
+function formatRub(amountMinor) {
+  const rubles = Math.trunc(amountMinor / 100);
+  const kopecks = amountMinor % 100;
+  const grouped = rubles.toLocaleString('ru-RU').replace(/\u00A0/g, ' ');
+  return kopecks ? `${grouped},${String(kopecks).padStart(2, '0')} ₽` : `${grouped} ₽`;
+}
+
+/**
+ * Разметка карточки счёта (UI §3 S1; ИН-004 РШ-002, РШ-005, РШ-006).
+ *
+ * - чип категории показывается, если у счёта назначена известная категория (НК-003);
+ * - кнопка-стрелка способа оплаты — только у расхода с заданным `payment_method`
+ *   (ТР-011, КП-012); у дохода и без режима кнопки нет (ТР-012, НК-007);
+ * - прежней гиперссылки «где оплачивать» нет (ТР-010/ТР-011).
+ */
+function cardMarkup(occurrence, categoryNames) {
   const { account, done, planDate, dueDate } = occurrence;
   const isIncoming = account.type === 'in';
   const doneLabel = isIncoming ? 'Получено' : 'Оплачено';
   const confirmLabel = isIncoming
     ? `Подтвердить получение по счёту «${escapeHtml(account.title)}»`
     : `Подтвердить оплату счёта «${escapeHtml(account.title)}»`;
-  const linkMarkup = account.link
-    ? `<a class="mm-link" href="${escapeHtml(account.link)}" target="_blank" rel="noopener noreferrer">`
-      + '<svg class="b4-icon"><use href="#i-external"/></svg> Перейти к оплате</a>'
-    : '';
   const confirmVariant = isIncoming ? 'b4-btn--blue' : 'b4-btn--accent';
+
+  const categoryName = account.categoryId ? categoryNames.get(account.categoryId) : null;
+  const categoryMarkup = categoryName
+    ? `<span class="mm-card__tags"><span class="mm-chip mm-chip--sm">${escapeHtml(categoryName)}</span></span>`
+    : '';
+
+  const modeLabel = PAY_MODE_LABEL[account.paymentMethod];
+  const payJumpMarkup = (!isIncoming && modeLabel)
+    ? `<button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-payjump" data-pay-jump
+               type="button" aria-label="Способ оплаты счёта «${escapeHtml(account.title)}»: ${modeLabel}. Перейти к способу оплаты">
+         <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
+       </button>`
+    : '';
 
   return `
     <article class="mm-card ${isIncoming ? 'mm-card--in' : 'mm-card--out'}"
-             data-id="${escapeHtml(account.id)}" data-type="${account.type}" data-done="${done ? '1' : '0'}">
+             data-id="${escapeHtml(account.id)}" data-type="${account.type}" data-done="${done ? '1' : '0'}"
+             data-amount-minor="${account.amountMinor}">
       <div class="mm-card__main" data-open-edit tabindex="0" role="button"
            aria-label="Открыть счёт «${escapeHtml(account.title)}»">
         <span class="mm-card__title">${escapeHtml(account.title)}</span>
         <span class="mm-card__meta">
           <span>Планируемая: <span>${formatDay(planDate)}</span></span>
           <span>Крайняя: <span>${formatDay(dueDate)}</span></span>
+          ${categoryMarkup}
         </span>
-        ${linkMarkup}
       </div>
       <span class="mm-card__side">
         <span class="mm-amount">${formatAmount(account.type, account.amountMinor)}</span>
-        <button class="b4-btn ${confirmVariant} b4-btn--round b4-btn--icon mm-confirm" data-confirm
-                type="button" aria-label="${confirmLabel}">
-          <svg class="b4-icon"><use href="#i-check"/></svg>
-        </button>
+        <span class="mm-card__actions">
+          ${payJumpMarkup}
+          <button class="b4-btn ${confirmVariant} b4-btn--round b4-btn--icon mm-confirm" data-confirm
+                  type="button" aria-label="${confirmLabel}">
+            <svg class="b4-icon"><use href="#i-check"/></svg>
+          </button>
+        </span>
         <span class="b4-badge b4-badge--success mm-done-badge">${doneLabel}</span>
       </span>
     </article>`;
 }
 
-/** Каркас экрана S1: панель, блоки состояний, список, кнопка создания. */
+/** Каркас экрана S1: панель, блоки состояний, фильтр, список, кнопка создания. */
 function screenMarkup(labels) {
   return `
     <section class="view" id="view-home" aria-label="Главный экран">
@@ -214,17 +255,33 @@ function screenMarkup(labels) {
           </button>
         </div>
 
-        <!-- Состояние: список [T-03..T-10] -->
+        <!-- Состояние: список [T-03..T-10]; фильтр по категориям (НК-003, ТР-006, КП-007) -->
         <div data-block="list" hidden data-hide-done="1">
           <div class="mm-month">
             <span class="mm-month__title">Счета за ${escapeHtml(labels.lower)}</span>
             <span class="mm-month__count" data-month-count></span>
+          </div>
+          <button class="b4-btn b4-btn--soft b4-btn--s mm-filter-toggle" type="button"
+                  data-filter-toggle aria-expanded="false" aria-controls="mm-category-filter">
+            <svg class="b4-icon"><use href="#i-funnel"/></svg> <span data-filter-toggle-text>Фильтр по категориям</span>
+          </button>
+          <div class="mm-filter" id="mm-category-filter" data-category-filter hidden
+               role="group" aria-label="Фильтр счетов по категории">
+            <span class="mm-filter__label"><svg class="b4-icon"><use href="#i-funnel"/></svg> Категория</span>
+            <div class="mm-filter__chips" data-filter-chips></div>
           </div>
           <div class="mm-cards" data-cards></div>
           <button class="b4-btn b4-btn--soft b4-btn--block" type="button" data-toggle-done>
             <svg class="b4-icon"><use href="#i-check-circle"/></svg> <span data-toggle-text>Отобразить подтверждённые</span>
           </button>
           <p class="b4-small b4-muted" data-done-count aria-live="polite"></p>
+          <!-- Пустой результат фильтра по категории (КП-007, краевое) -->
+          <div class="mm-empty mm-filter-empty" data-filter-empty hidden>
+            <span class="b4-icon-tile"><svg class="b4-icon b4-icon--24"><use href="#i-funnel"/></svg></span>
+            <p class="mm-empty__title">Нет счетов с этой категорией</p>
+            <p class="mm-empty__text">Измените фильтр или назначьте категорию счетам в форме счёта.</p>
+            <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-filter-reset>Показать все счета</button>
+          </div>
         </div>
       </div>
 
@@ -239,7 +296,7 @@ function screenMarkup(labels) {
  * Монтирует экран S1 в `root`.
  *
  * @param {HTMLElement} root — точка монтирования.
- * @param {object} ctx — { period, monthView, confirmation, params }.
+ * @param {object} ctx — { period, monthView, confirmation, categories?, params }.
  * @returns {Promise<void>}
  */
 export async function mountHome(root, ctx) {
@@ -252,10 +309,20 @@ export async function mountHome(root, ctx) {
   const monthCount = view.querySelector('[data-month-count]');
   const doneCount = view.querySelector('[data-done-count]');
   const listBlock = view.querySelector('[data-block="list"]');
+  const filterPanel = view.querySelector('[data-category-filter]');
+  const filterToggle = view.querySelector('[data-filter-toggle]');
+  const filterChips = view.querySelector('[data-filter-chips]');
+  const filterEmpty = view.querySelector('[data-filter-empty]');
+  const confirmDialog = createConfirmDialog();
 
   /** @type {Array<object>} */
   let occurrences = [];
-  let hideDone = true;   // подтверждённые скрыты по умолчанию [ТР-006, КП-008]
+  /** @type {Array<{id: string, name: string}>} */
+  let categories = [];
+  /** @type {Map<string, string>} */
+  let categoryNames = new Map();
+  let hideDone = true;         // подтверждённые скрыты по умолчанию [ТР-006, КП-008]
+  let categoryFilter = null;   // null — «Все»; id категории; 'none' — без категории [РШ-010]
   let loading = true;
   let failed = false;
 
@@ -263,8 +330,10 @@ export async function mountHome(root, ctx) {
   function stateOf() {
     if (loading) return 'loading';
     if (failed) return 'error';
-    if (occurrences.length === 0) return 'empty';
-    if (hideDone && occurrences.every((occurrence) => occurrence.done)) return 'all-done';
+    if (occurrences.length === 0 && categoryFilter === null) return 'empty';
+    if (categoryFilter === null && hideDone && occurrences.every((occurrence) => occurrence.done)) {
+      return 'all-done';
+    }
     return 'list';
   }
 
@@ -282,6 +351,28 @@ export async function mountHome(root, ctx) {
     doneCount.textContent = shownDone ? `Показано подтверждённых: ${shownDone}` : '';
   }
 
+  /** Перерисовывает чипы фильтра и подпись кнопки-переключателя. [РШ-003, КП-007, UI §6] */
+  function renderFilter() {
+    const items = [{ value: 'all', label: 'Все' }]
+      .concat(categories.map((category) => ({ value: category.id, label: category.name })))
+      .concat([{ value: 'none', label: 'Без категории' }]);
+    filterChips.innerHTML = items.map((item) => {
+      const active = (categoryFilter === null && item.value === 'all')
+        || (categoryFilter !== null && categoryFilter === item.value);
+      return `<button class="mm-chip${active ? ' is-active' : ''}" type="button"
+                data-filter="${escapeHtml(item.value)}" aria-pressed="${active}">${escapeHtml(item.label)}</button>`;
+    }).join('');
+
+    let text = 'Фильтр по категориям';
+    if (categoryFilter === 'none') text = 'Категория: Без категории';
+    else if (categoryFilter !== null) {
+      const category = categories.find((item) => item.id === categoryFilter);
+      if (category) text = `Категория: ${category.name}`;
+    }
+    filterToggle.querySelector('[data-filter-toggle-text]').textContent = text;
+    filterToggle.classList.toggle('is-active', categoryFilter !== null);
+  }
+
   /** Отрисовывает текущее состояние. */
   function render() {
     const state = stateOf();
@@ -289,22 +380,26 @@ export async function mountHome(root, ctx) {
 
     if (state === 'list' || state === 'all-done') {
       if (state === 'list') {
-        cardsHost.innerHTML = groupByDay(occurrences).map(dayGroupMarkup).join('');
+        renderFilter();
+        cardsHost.innerHTML = groupByDay(occurrences)
+          .map((group) => dayGroupMarkup(group, categoryNames)).join('');
         monthCount.textContent = `${occurrences.length} `
           + plural(occurrences.length, 'счёт', 'счёта', 'счетов');
+        filterEmpty.hidden = !(categoryFilter !== null && occurrences.length === 0);
       }
       syncToggle();
     }
   }
 
-  /** Загружает вхождения периода через `MonthViewService`. [architecture §6.1] */
+  /** Загружает вхождения периода через `MonthViewService` с текущим фильтром. [architecture §6.1] */
   async function load() {
     loading = true;
     failed = false;
     render();
     try {
-      // Все вхождения месяца; видимость подтверждённых — режим экрана (hideDone). [РШ-016]
-      occurrences = await ctx.monthView.build(ctx.period, { hideDone: false });
+      // Фильтр по категории — условие чтения представления (РШ-010); подтверждённые
+      // включаются в выдачу, их видимость — режим экрана (hideDone). [КП-007]
+      occurrences = await ctx.monthView.build(ctx.period, { hideDone: false }, categoryFilter);
     } catch {
       failed = true;
       occurrences = [];
@@ -313,12 +408,26 @@ export async function mountHome(root, ctx) {
     render();
   }
 
+  /** Загружает список категорий пользователя для чипов и фильтра. [CategoryService.list] */
+  async function loadCategories() {
+    if (!ctx.categories || typeof ctx.categories.list !== 'function') {
+      categories = [];
+    } else {
+      try {
+        categories = await ctx.categories.list();
+      } catch {
+        categories = [];
+      }
+    }
+    categoryNames = new Map(categories.map((category) => [category.id, category.name]));
+  }
+
   /** Тост подтверждения. [T-20, T-21] */
   function toast(type, title, text) {
     if (typeof window.b4Toast === 'function') window.b4Toast(type, title, text);
   }
 
-  // Подтверждение счёта круглой кнопкой. [СЦ-001, ТР-003, КП-004, КП-005]
+  // Клики экрана: подтверждение, способ оплаты, фильтр, показ подтверждённых, создание.
   view.addEventListener('click', async (event) => {
     const confirmButton = event.target.closest('[data-confirm]');
     if (confirmButton) {
@@ -326,16 +435,58 @@ export async function mountHome(root, ctx) {
       const card = confirmButton.closest('.mm-card');
       const id = card.dataset.id;
       const type = card.dataset.type;
+      const amountMinor = Number(card.dataset.amountMinor);
       const title = card.querySelector('.mm-card__title').textContent;
-      confirmButton.disabled = true;
+      // D2: диалог с полем фактической суммы, предзаполненным плановой. [ТР-001, КП-001]
+      const actualAmountMinor = await confirmDialog.open({ title, amountMinor });
+      if (actualAmountMinor === null) return; // «Отмена» — счёт не меняется
       try {
-        await ctx.confirmation.confirm(id, ctx.period);
+        const result = await ctx.confirmation.confirm(id, ctx.period, actualAmountMinor);
+        if (result && result.ok === false) {
+          toast('error', 'Не удалось подтвердить', 'Проверьте сумму и повторите попытку.');
+          return;
+        }
         await load();
-        toast('success', 'Готово', (type === 'in' ? 'Получение подтверждено: ' : 'Оплата подтверждена: ') + title);
+        const label = type === 'in' ? 'Получено' : 'Оплачено';
+        const prefix = type === 'in' ? 'Получение подтверждено: ' : 'Оплата подтверждена: ';
+        toast('success', `${label} · ${formatRub(actualAmountMinor)}`,
+          `${prefix}${title} — фактическая сумма ${formatRub(actualAmountMinor)}.`);
       } catch {
-        confirmButton.disabled = false;
         toast('error', 'Не удалось подтвердить', 'Повторите попытку.');
       }
+      return;
+    }
+
+    const payJump = event.target.closest('[data-pay-jump]');
+    if (payJump) {
+      event.preventDefault();
+      const id = payJump.closest('.mm-card').dataset.id;
+      if (typeof window.mmApp !== 'undefined' && window.mmApp) window.mmApp.navigate('edit', { id });
+      return;
+    }
+
+    if (event.target.closest('[data-filter-toggle]')) {
+      const willShow = filterPanel.hidden;
+      filterPanel.hidden = !willShow;
+      filterToggle.setAttribute('aria-expanded', String(willShow));
+      if (willShow) {
+        const active = filterPanel.querySelector('.mm-chip.is-active');
+        if (active) active.focus();
+      }
+      return;
+    }
+
+    const filterChip = event.target.closest('[data-filter]');
+    if (filterChip) {
+      const value = filterChip.dataset.filter;
+      categoryFilter = value === 'all' ? null : value;
+      await load();
+      return;
+    }
+
+    if (event.target.closest('[data-filter-reset]')) {
+      categoryFilter = null;
+      await load();
       return;
     }
 
@@ -358,7 +509,7 @@ export async function mountHome(root, ctx) {
     }
 
     const openEdit = event.target.closest('[data-open-edit]');
-    if (openEdit && !event.target.closest('.mm-link')) {
+    if (openEdit) {
       if (typeof window.mmApp !== 'undefined' && window.mmApp) {
         window.mmApp.navigate('edit', { id: openEdit.closest('.mm-card').dataset.id });
       }
@@ -376,5 +527,6 @@ export async function mountHome(root, ctx) {
     }
   });
 
+  await loadCategories();
   await load();
 }

@@ -1,9 +1,12 @@
 /**
- * Тесты `AccountService` — ЗД-004. Покрывают КП-010, КП-012, КП-013.
+ * Тесты `AccountService` — ЗД-004 (ИН-001), ЗД-006 (ИН-004).
+ * Покрывают КП-010, КП-012, КП-013 (регрессия ИН-001) и
+ * КП-005, КП-008, КП-009, КП-010, КП-013, КП-014 (ИН-004).
  *
- * Источник: docs/arch/ИН-001/api/contracts.md §3, §5, §6; РШ-019, РШ-020.
+ * Источник: docs/arch/ИН-001/api/contracts.md §3, §5, §6; docs/arch/ИН-004/api/contracts.md
+ *           §1, §2, §3, §5; data-model.md (инвариант 5); adr/004; РШ-011..РШ-015.
  * Драйвер — встроенный `node:sqlite` (реальный движок SQLite), база in-memory:
- * проверяются настоящие транзакция удаления и каскад подтверждений, без подмены движка.
+ * проверяются настоящие сохранение, перезапись и очистка полей, без подмены движка.
  * Запуск (без сторонних зависимостей, Node >= 22.18 — нативное исполнение TS):
  *   node --test --experimental-test-coverage tests/services/account-service.test.ts
  * (из каталога проекта projects/money-mind).
@@ -15,6 +18,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { Db, RunResult, SqlValue } from '../../src/data/db.ts';
 import { migrate } from '../../src/data/migrations.ts';
 import { SqliteAccountRepository } from '../../src/data/account-repository.ts';
+import { SqliteCategoryRepository } from '../../src/data/category-repository.ts';
 import { SqliteConfirmationRepository } from '../../src/data/confirmation-repository.ts';
 import { AccountServiceImpl } from '../../src/services/account-service.ts';
 
@@ -66,6 +70,7 @@ function createInMemoryDb(): Db {
 interface Harness {
   db: Db;
   accounts: SqliteAccountRepository;
+  categories: SqliteCategoryRepository;
   confirmations: SqliteConfirmationRepository;
   service: AccountServiceImpl;
 }
@@ -75,8 +80,9 @@ async function setup(t: { after(fn: () => unknown): void }): Promise<Harness> {
   await migrate(db);
   t.after(() => db.close());
   const accounts = new SqliteAccountRepository(db);
+  const categories = new SqliteCategoryRepository(db);
   const confirmations = new SqliteConfirmationRepository(db);
-  return { db, accounts, confirmations, service: new AccountServiceImpl(accounts) };
+  return { db, accounts, categories, confirmations, service: new AccountServiceImpl(accounts) };
 }
 
 /** «Сырая» форма создания счёта с полным набором полей. */
@@ -93,7 +99,7 @@ function form(overrides: Record<string, unknown> = {}): Record<string, unknown> 
   };
 }
 
-// --- КП-010: создание счёта -------------------------------------------------
+// --- КП-010 (ИН-001): создание счёта ----------------------------------------
 
 test('КП-010: create сохраняет счёт с указанными полями', async (t) => {
   const { accounts, service } = await setup(t);
@@ -171,7 +177,7 @@ test('КП-010: create отклоняет небезопасную схему с
   assert.equal((await accounts.list()).length, 0);
 });
 
-// --- КП-012: редактирование счёта -------------------------------------------
+// --- КП-012 (ИН-001): редактирование счёта ---------------------------------
 
 test('КП-012: update сохраняет изменённые поля, id и createdAt не меняются', async (t) => {
   const { accounts, service } = await setup(t);
@@ -254,7 +260,7 @@ test('КП-012: update очищает необязательную ссылку 
   assert.equal(stored?.link, undefined);
 });
 
-// --- КП-013: удаление счёта -------------------------------------------------
+// --- КП-013 (ИН-001): удаление счёта ---------------------------------------
 
 test('КП-013: remove удаляет счёт из хранилища', async (t) => {
   const { accounts, service } = await setup(t);
@@ -299,4 +305,235 @@ test('КП-013: remove идемпотентен — повторный вызо�
 test('remove для неизвестного id не падает (идемпотентность)', async (t) => {
   const { service } = await setup(t);
   await assert.doesNotReject(() => service.remove('нет-такого-id'));
+});
+
+// --- КП-005: одна категория на счёт (перезапись) ---------------------------
+
+test('КП-005: create сохраняет categoryId', async (t) => {
+  const { accounts, categories, service } = await setup(t);
+  const dom = await categories.create({ name: 'Дом' });
+
+  const result = await service.create(form({ categoryId: dom.id }));
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.account.categoryId, dom.id);
+  assert.equal((await accounts.get(result.account.id))?.categoryId, dom.id);
+});
+
+test('КП-005: повторное назначение категории перезаписывает прежнюю', async (t) => {
+  const { accounts, categories, service } = await setup(t);
+  const dom = await categories.create({ name: 'Дом' });
+  const work = await categories.create({ name: 'Работа' });
+
+  const created = await service.create(form({ categoryId: dom.id }));
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+
+  const result = await service.update(created.account.id, form({ categoryId: work.id }));
+
+  assert.equal(result.ok, true);
+  const stored = await accounts.get(created.account.id);
+  assert.equal(stored?.categoryId, work.id, 'у счёта ровно одна категория — «Работа»');
+  assert.notEqual(stored?.categoryId, dom.id, 'счёт не принадлежит двум категориям');
+});
+
+test('КП-005: категорию можно снять (пустое значение → без категории)', async (t) => {
+  const { accounts, categories, service } = await setup(t);
+  const dom = await categories.create({ name: 'Дом' });
+  const created = await service.create(form({ categoryId: dom.id }));
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+
+  const result = await service.update(created.account.id, form({ categoryId: '' }));
+
+  assert.equal(result.ok, true);
+  assert.equal((await accounts.get(created.account.id))?.categoryId, undefined);
+});
+
+// --- КП-008/КП-009: способ оплаты у расхода ---------------------------------
+
+test('КП-008: выбранный режим способа оплаты сохраняется и переоткрывается', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const created = await service.create(form({ paymentMethod: 'app', paymentValue: '' }));
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+  assert.equal(created.account.paymentMethod, 'app');
+
+  const reopened = await accounts.get(created.account.id);
+  assert.equal(reopened?.paymentMethod, 'app', 'выбран режим «приложение на устройстве»');
+  assert.equal(reopened?.paymentValue, undefined, 'режим app значения не хранит');
+});
+
+test('КП-009: доступны и сохраняются три режима способа оплаты', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const link = await service.create(
+    form({ paymentMethod: 'link', paymentValue: 'https://bank.example/pay' }),
+  );
+  assert.equal(link.ok, true);
+  if (!link.ok) return;
+  const storedLink = await accounts.get(link.account.id);
+  assert.equal(storedLink?.paymentMethod, 'link');
+  assert.equal(storedLink?.paymentValue, 'https://bank.example/pay');
+
+  const app = await service.create(form({ paymentMethod: 'app', paymentValue: '' }));
+  assert.equal(app.ok, true);
+  if (!app.ok) return;
+  assert.equal((await accounts.get(app.account.id))?.paymentMethod, 'app');
+
+  const bank = await service.create(
+    form({ paymentMethod: 'bank', paymentValue: '+7 999 123-45-67' }),
+  );
+  assert.equal(bank.ok, true);
+  if (!bank.ok) return;
+  const storedBank = await accounts.get(bank.account.id);
+  assert.equal(storedBank?.paymentMethod, 'bank');
+  assert.equal(storedBank?.paymentValue, '+7 999 123-45-67');
+});
+
+test('КП-009: небезопасная схема ссылки отклоняется и не сохраняется (TM-N4)', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(
+    form({ paymentMethod: 'link', paymentValue: 'javascript:alert(1)' }),
+  );
+
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.deepEqual(
+    result.errors.map((e) => e.field),
+    ['paymentValue'],
+  );
+  assert.equal((await accounts.list()).length, 0);
+});
+
+test('КП-009: неизвестный режим отклоняется и не сохраняется', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(form({ paymentMethod: 'card', paymentValue: '1234' }));
+
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.deepEqual(
+    result.errors.map((e) => e.field),
+    ['paymentMethod'],
+  );
+  assert.equal((await accounts.list()).length, 0);
+});
+
+test('КП-010: у счёта один способ оплаты — смена режима перезаписывает пару', async (t) => {
+  const { accounts, service } = await setup(t);
+  const created = await service.create(
+    form({ paymentMethod: 'link', paymentValue: 'https://bank.example/pay' }),
+  );
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+
+  const result = await service.update(
+    created.account.id,
+    form({ paymentMethod: 'bank', paymentValue: '+7 999 123-45-67' }),
+  );
+
+  assert.equal(result.ok, true);
+  const stored = await accounts.get(created.account.id);
+  assert.equal(stored?.paymentMethod, 'bank', 'сохранён только выбранный способ');
+  assert.equal(stored?.paymentValue, '+7 999 123-45-67');
+});
+
+test('КП-010: update сохраняет способ оплаты расхода при повторном сохранении', async (t) => {
+  const { accounts, service } = await setup(t);
+  const created = await service.create(
+    form({ paymentMethod: 'link', paymentValue: 'https://bank.example/pay' }),
+  );
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+
+  const result = await service.update(
+    created.account.id,
+    form({ title: 'Новое имя', paymentMethod: 'link', paymentValue: 'https://bank.example/pay' }),
+  );
+
+  assert.equal(result.ok, true);
+  assert.equal((await accounts.get(created.account.id))?.paymentMethod, 'link');
+});
+
+// --- КП-013/КП-014 + инвариант 5: у дохода способа оплаты нет --------------
+
+test('КП-013: create входящего счёта принудительно очищает способ оплаты', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(
+    form({ type: 'in', paymentMethod: 'link', paymentValue: 'https://bank.example/pay' }),
+  );
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.account.paymentMethod, undefined);
+  assert.equal(result.account.paymentValue, undefined);
+
+  const stored = await accounts.get(result.account.id);
+  assert.equal(stored?.paymentMethod, undefined, 'у дохода способ оплаты не хранится');
+  assert.equal(stored?.paymentValue, undefined);
+});
+
+test('КП-014: update входящего счёта не сохраняет способ оплаты', async (t) => {
+  const { accounts, service } = await setup(t);
+  const created = await service.create(form({ type: 'in' }));
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+
+  const result = await service.update(
+    created.account.id,
+    form({ type: 'in', paymentMethod: 'bank', paymentValue: '+7 999 123-45-67' }),
+  );
+
+  assert.equal(result.ok, true);
+  const stored = await accounts.get(created.account.id);
+  assert.equal(stored?.paymentMethod, undefined);
+  assert.equal(stored?.paymentValue, undefined);
+});
+
+test('инвариант 5: смена типа out→in очищает сохранённый способ оплаты (PII)', async (t) => {
+  const { accounts, service } = await setup(t);
+  const created = await service.create(
+    form({ paymentMethod: 'bank', paymentValue: '+7 999 123-45-67' }),
+  );
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+  assert.equal((await accounts.get(created.account.id))?.paymentMethod, 'bank');
+
+  const result = await service.update(created.account.id, form({ type: 'in' }));
+
+  assert.equal(result.ok, true);
+  const stored = await accounts.get(created.account.id);
+  assert.equal(stored?.type, 'in');
+  assert.equal(stored?.paymentMethod, undefined, 'реквизиты не остаются в хранилище');
+  assert.equal(stored?.paymentValue, undefined);
+});
+
+test('КП-013: входящий счёт с небезопасным значением не даёт ошибки и очищается', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(
+    form({ type: 'in', paymentMethod: 'link', paymentValue: 'javascript:alert(1)' }),
+  );
+
+  assert.equal(result.ok, true, 'у дохода способ оплаты не проверяется — он не хранится');
+  if (!result.ok) return;
+  const stored = await accounts.get(result.account.id);
+  assert.equal(stored?.paymentMethod, undefined);
+  assert.equal(stored?.paymentValue, undefined);
+});
+
+test('КП-005: входящему счёту можно назначить категорию', async (t) => {
+  const { accounts, categories, service } = await setup(t);
+  const salary = await categories.create({ name: 'Зарплата' });
+
+  const result = await service.create(form({ type: 'in', categoryId: salary.id }));
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal((await accounts.get(result.account.id))?.categoryId, salary.id);
 });

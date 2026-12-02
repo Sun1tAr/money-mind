@@ -1,0 +1,14 @@
+schema: b4e/evidence@1
+initiative: ИН-004
+commit: c74e1a3
+tests: pass
+lint: pass
+build: pass
+coverage: 99.13
+security:
+  high_critical: 0
+notes: >-
+  Локальная сборка: npm test 175/175; npm run test:coverage All files 99.13 % (порог 70);
+  npm run lint exit 0; npm run build ok; npm audit --audit-level=high exit 0
+  (только 7 moderate, HIGH/CRITICAL = 0). Security-контроли ИН-004 (allowBackup=false,
+  запрет логирования реквизитов, allow-list http(s)) подтверждены reviewer.

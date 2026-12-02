@@ -24,6 +24,7 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { LocalMonthViewService } from '../services/month-view-service.ts';
 import { LocalConfirmationService } from '../services/confirmation-service.ts';
 import { AccountServiceImpl } from '../services/account-service.ts';
+import { LocalCategoryService } from '../services/category-service.ts';
 import { mountHome } from './screens/home.js';
 import { mountAccountForm } from './screens/account-form.js';
 import { mountSuccess } from './screens/success.js';
@@ -75,6 +76,10 @@ export function createMemoryRepositories(seed = {}) {
   for (const confirmation of seed.confirmations || []) {
     confirmations.set(key(confirmation.accountId, confirmation.period), { ...confirmation });
   }
+
+  /** @type {Map<string, object>} */
+  const categories = new Map();
+  for (const category of seed.categories || []) categories.set(category.id, { ...category });
 
   /** Счета: чтение/запись шаблонов. [contracts §4] */
   const accountRepository = {
@@ -136,7 +141,26 @@ export function createMemoryRepositories(seed = {}) {
     },
   };
 
-  return { accounts: accountRepository, confirmations: confirmationRepository };
+  /** Категории: список и создание. [contracts §1; ЗД-004] */
+  const categoryRepository = {
+    async list() {
+      return [...categories.values()]
+        .sort((a, b) => (a.createdAt - b.createdAt) || String(a.id).localeCompare(String(b.id)))
+        .map((category) => ({ ...category }));
+    },
+    async create(input) {
+      const now = Date.now();
+      const category = { id: uuid(), name: input.name, createdAt: now, updatedAt: now };
+      categories.set(category.id, category);
+      return { ...category };
+    },
+  };
+
+  return {
+    accounts: accountRepository,
+    confirmations: confirmationRepository,
+    categories: categoryRepository,
+  };
 }
 
 /* =========================================================================
@@ -223,6 +247,7 @@ function createDeferredRepositories(create) {
       'confirm',
       'clearForAccount',
     ]),
+    categories: delegate('categories', ['list', 'create']),
     /** Закрывает соединение с локальной БД, если оно открыто. */
     async dispose() {
       if (!storage) return;
@@ -298,7 +323,7 @@ export function parseRoute(hash = (typeof location !== 'undefined' ? location.ha
  *
  * @param {object} options
  * @param {HTMLElement} options.root — точка монтирования (`#app`).
- * @param {{accounts: object, confirmations: object}} options.repositories — контракты §4.
+ * @param {{accounts: object, confirmations: object, categories?: object}} options.repositories — контракты §4.
  * @param {Date|string|number} [options.now] — момент для определения периода.
  * @returns {{register: Function, navigate: Function, show: Function, services: object, mount: Function}}
  */
@@ -306,9 +331,11 @@ export function createApp({ root, repositories, now = new Date() }) {
   const monthView = new LocalMonthViewService({
     accounts: repositories.accounts,
     confirmations: repositories.confirmations,
+    categories: repositories.categories,
   });
   const confirmation = new LocalConfirmationService(repositories.confirmations);
   const account = new AccountServiceImpl(repositories.accounts);
+  const category = new LocalCategoryService(repositories.categories);
 
   const context = {
     period: periodOf(now),
@@ -316,6 +343,10 @@ export function createApp({ root, repositories, now = new Date() }) {
     monthView,
     confirmation,
     account,
+    // CategoryService под единым сервисом: `category` — экраны S2/S3/D3,
+    // `categories` — главный экран S1 (чип и фильтр). [ЗД-008, ЗД-009, ЗД-010]
+    category,
+    categories: category,
     navigate,
   };
 
@@ -393,7 +424,7 @@ export function createApp({ root, repositories, now = new Date() }) {
     show,
     mount,
     back,
-    services: { monthView, confirmation, account },
+    services: { monthView, confirmation, account, category },
     context,
   };
   register('home', (el, ctx) => mountHome(el, ctx));

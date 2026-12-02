@@ -1,32 +1,58 @@
 /**
- * Построение вхождений месяца из шаблонов счетов и подтверждений — ЗД-003.
+ * Построение вхождений месяца из шаблонов счетов и подтверждений — ЗД-003;
+ * фильтр по категории — ЗД-007 (ИН-004).
  *
  * Источник: docs/arch/ИН-001/api/contracts.md §2, §5; data-model.md §2, §5, §6;
- * РШ-011, РШ-018.
+ * РШ-011, РШ-018; docs/arch/ИН-004/api/contracts.md §1; РШ-010.
  *
  * Сервис не хранит состояние: вхождения (§2 `Occurrence`) выводятся из шаблонов
  * (`Account`) и помесячных подтверждений (`Confirmation`) через публичные контракты
- * репозиториев ЗД-002.
+ * репозиториев ЗД-002. Необязательный `categoryFilter` сужает выдачу по
+ * `ACCOUNT.category_id`; вызов без фильтра сохраняет прежнее поведение. [КП-007, КП-015]
  */
 import type { AccountRepository } from '../data/account-repository.ts';
+import type { CategoryRepository } from '../data/category-repository.ts';
 import type { ConfirmationRepository } from '../data/confirmation-repository.ts';
-import type { AccountType, Occurrence } from '../domain/types.ts';
+import type { Account, AccountType, Occurrence } from '../domain/types.ts';
 
 /** Опции отображения месяца. `hideDone` — режим экрана, не поле данных (ТР-006). */
 export interface MonthViewOptions {
   hideDone: boolean;
 }
 
+/**
+ * Фильтр вхождений по категории счёта. [РШ-010; api/contracts §1]
+ * - `null`/`undefined` — все вхождения (совместимость с вызовом без фильтра);
+ * - специальное значение `'none'` — «Без категории» (`ACCOUNT.category_id IS NULL`);
+ * - иначе — идентификатор категории (`CATEGORY.id`).
+ *
+ * Идентификаторы категорий — UUID, поэтому литерал `'none'` не конфликтует с ними.
+ */
+export type CategoryFilter = string | 'none' | null;
+
 /** Контракт сервиса главного экрана (api/contracts.md §5). */
 export interface MonthViewService {
-  /** Вхождения месяца `period` (`YYYY-MM`) по возрастанию `planDay`. */
-  build(period: string, opts: MonthViewOptions): Promise<Occurrence[]>;
+  /**
+   * Вхождения месяца `period` (`YYYY-MM`) по возрастанию `planDay`.
+   * `categoryFilter` — необязательный фильтр по `ACCOUNT.category_id` (ТР-006, КП-007).
+   */
+  build(
+    period: string,
+    opts: MonthViewOptions,
+    categoryFilter?: CategoryFilter,
+  ): Promise<Occurrence[]>;
 }
 
 /** Зависимости сервиса: чтение шаблонов счетов и подтверждений периода. */
 export interface MonthViewDeps {
   accounts: AccountRepository;
   confirmations: ConfirmationRepository;
+  /**
+   * Категории — необязательная зависимость контракта §1. Фильтр читает `category_id`
+   * из счёта, поэтому запрос к `CATEGORY` не требуется; поле принято для полноты
+   * контракта и совместимости композиции. [architecture §6.1]
+   */
+  categories?: CategoryRepository;
 }
 
 /** Период в формате `YYYY-MM`; месяц — `01`..`12`. */
@@ -90,6 +116,17 @@ function typeRank(type: AccountType): number {
   return type === 'in' ? 0 : 1;
 }
 
+/**
+ * Проверяет соответствие счёта фильтру категории. `null`/`undefined` — без ограничения;
+ * `'none'` — только счета без категории; иначе — точное совпадение `categoryId`. [КП-007]
+ */
+function matchesCategory(account: Account, filter: CategoryFilter | undefined): boolean {
+  if (filter === undefined || filter === null) return true;
+  const categoryId = account.categoryId ?? null;
+  if (filter === 'none') return categoryId === null || categoryId === '';
+  return categoryId === filter;
+}
+
 /** Сервис главного экрана: вхождения месяца из шаблонов и подтверждений. */
 export class LocalMonthViewService implements MonthViewService {
   private readonly accounts: AccountRepository;
@@ -100,7 +137,11 @@ export class LocalMonthViewService implements MonthViewService {
     this.confirmations = deps.confirmations;
   }
 
-  async build(period: string, opts: MonthViewOptions): Promise<Occurrence[]> {
+  async build(
+    period: string,
+    opts: MonthViewOptions,
+    categoryFilter?: CategoryFilter,
+  ): Promise<Occurrence[]> {
     const parsed = parsePeriod(period);
 
     const accounts = await this.accounts.list();
@@ -109,6 +150,8 @@ export class LocalMonthViewService implements MonthViewService {
     );
 
     const occurrences = accounts
+      // Фильтр по категории счёта — условие чтения представления. [РШ-010, КП-007]
+      .filter((account) => matchesCategory(account, categoryFilter))
       .map(
         (account): Occurrence => ({
           account,

@@ -1,5 +1,8 @@
 /**
- * Тесты слоя хранилища — ЗД-002. Покрывают КП-004, КП-005, КП-013.
+ * Тесты слоя хранилища — ЗД-002 (v1), ЗД-002 ИН-004 (v2).
+ * Покрывают КП-002, КП-003 (фактическая сумма закрытия), КП-005 (одна категория на счёт),
+ * КП-006 (создание и список категорий), а также сохранение полей v2
+ * (`category_id`/`payment_method`/`payment_value`).
  *
  * Драйвер — встроенный `node:sqlite` (реальный движок SQLite), база in-memory.
  * Подмены движка нет: проверяются реальные UNIQUE, FOREIGN KEY CASCADE и CHECK.
@@ -15,7 +18,8 @@ import type { Db, RunResult, SqlValue } from '../../src/data/db.ts';
 import { migrate } from '../../src/data/migrations.ts';
 import { SqliteAccountRepository } from '../../src/data/account-repository.ts';
 import { SqliteConfirmationRepository } from '../../src/data/confirmation-repository.ts';
-import type { Account } from '../../src/domain/types.ts';
+import { SqliteCategoryRepository } from '../../src/data/category-repository.ts';
+import type { Account, PaymentMethod } from '../../src/domain/types.ts';
 
 /**
  * In-memory реализация контракта `Db` поверх встроенного `node:sqlite`.
@@ -69,6 +73,7 @@ interface Harness {
   db: Db;
   accounts: SqliteAccountRepository;
   confirmations: SqliteConfirmationRepository;
+  categories: SqliteCategoryRepository;
 }
 
 async function setup(t: { after(fn: () => unknown): void }): Promise<Harness> {
@@ -79,6 +84,7 @@ async function setup(t: { after(fn: () => unknown): void }): Promise<Harness> {
     db,
     accounts: new SqliteAccountRepository(db),
     confirmations: new SqliteConfirmationRepository(db),
+    categories: new SqliteCategoryRepository(db),
   };
 }
 
@@ -104,7 +110,8 @@ test('migrate идемпотентна: повторный запуск не д�
   await migrate(db);
 
   const rows = await db.all<{ version: number }>('SELECT version FROM schema_version');
-  assert.deepEqual(rows.map((r) => r.version), [1]);
+  // Схема v2 (ИН-004): применяются миграции v1 и v2; повторный запуск ничего не добавляет.
+  assert.deepEqual(rows.map((r) => r.version), [1, 2]);
 });
 
 test('схема создаёт индекс по CONFIRMATION(account_id)', async (t) => {
@@ -304,4 +311,171 @@ test('clearForAccount удаляет подтверждения счёта и и
   assert.deepEqual(await confirmations.listByPeriod('2026-11'), []);
   assert.deepEqual(await confirmations.listByPeriod('2026-12'), []);
   await assert.doesNotReject(() => confirmations.clearForAccount(account.id));
+});
+
+// --- Фактическая сумма закрытия периода (v2; КП-002, КП-003) ----------------
+
+test('КП-002: confirm сохраняет переданную фактическую сумму закрытия периода', async (t) => {
+  const { accounts, confirmations } = await setup(t);
+  const account = await accounts.create(validInput({ amountMinor: 100_000 }));
+
+  const confirmation = await confirmations.confirm(account.id, '2026-11', 97_000);
+
+  assert.equal(confirmation.actualAmountMinor, 97_000, 'сохранена фактическая сумма 970 ₽');
+  const stored = await confirmations.listByPeriod('2026-11');
+  assert.equal(stored[0].actualAmountMinor, 97_000);
+});
+
+test('КП-003: confirm с плановой суммой (без изменения) сохраняет её как фактическую', async (t) => {
+  const { accounts, confirmations } = await setup(t);
+  const account = await accounts.create(validInput({ amountMinor: 100_000 }));
+
+  const confirmation = await confirmations.confirm(account.id, '2026-11', account.amountMinor);
+
+  assert.equal(confirmation.actualAmountMinor, 100_000, 'фактическая сумма = предзаполненная плановая');
+});
+
+test('повторный confirm обновляет фактическую сумму, не создавая дубль (идемпотентный upsert)', async (t) => {
+  const { accounts, confirmations } = await setup(t);
+  const account = await accounts.create(validInput());
+
+  const first = await confirmations.confirm(account.id, '2026-11', 97_000);
+  const second = await confirmations.confirm(account.id, '2026-11', 100_000);
+
+  assert.equal(second.id, first.id, 'та же запись — дубля нет');
+  assert.equal(second.actualAmountMinor, 100_000, 'фактическая сумма обновлена');
+  assert.equal((await confirmations.listByPeriod('2026-11')).length, 1);
+});
+
+test('confirm без фактической суммы не затирает ранее сохранённую (совместимость v1)', async (t) => {
+  const { accounts, confirmations } = await setup(t);
+  const account = await accounts.create(validInput());
+
+  await confirmations.confirm(account.id, '2026-11', 97_000);
+  const again = await confirmations.confirm(account.id, '2026-11');
+
+  assert.equal(again.actualAmountMinor, 97_000, 'прежняя фактическая сумма сохранена');
+});
+
+test('confirm без фактической суммы создаёт запись без неё (строка v1)', async (t) => {
+  const { accounts, confirmations } = await setup(t);
+  const account = await accounts.create(validInput());
+
+  const confirmation = await confirmations.confirm(account.id, '2026-11');
+
+  assert.equal(confirmation.actualAmountMinor, undefined, 'фактическая сумма не задана');
+});
+
+test('CHECK: отрицательная фактическая сумма отклоняется схемой (>= 0)', async (t) => {
+  const { accounts, confirmations } = await setup(t);
+  const account = await accounts.create(validInput());
+  await assert.rejects(() => confirmations.confirm(account.id, '2026-11', -1));
+});
+
+// --- Поля схемы v2 у счёта: категория и способ оплаты -----------------------
+
+test('create сохраняет categoryId, paymentMethod и paymentValue', async (t) => {
+  const { accounts } = await setup(t);
+  const method: PaymentMethod = 'bank';
+
+  const created = await accounts.create(
+    validInput({
+      categoryId: 'cat-1',
+      paymentMethod: method,
+      paymentValue: '4111 1111 1111 1111',
+    }),
+  );
+
+  assert.equal(created.categoryId, 'cat-1');
+  assert.equal(created.paymentMethod, 'bank');
+  assert.equal(created.paymentValue, '4111 1111 1111 1111');
+  assert.deepEqual(await accounts.get(created.id), created);
+});
+
+test('create без полей v2 сохраняет счёт без categoryId/paymentMethod/paymentValue', async (t) => {
+  const { accounts } = await setup(t);
+  const created = await accounts.create(validInput());
+
+  assert.equal(created.categoryId, undefined);
+  assert.equal(created.paymentMethod, undefined);
+  assert.equal(created.paymentValue, undefined);
+});
+
+test('update перезаписывает и очищает categoryId, paymentMethod, paymentValue', async (t) => {
+  const { accounts } = await setup(t);
+  const created = await accounts.create(
+    validInput({ categoryId: 'cat-1', paymentMethod: 'link', paymentValue: 'https://a.example/x' }),
+  );
+
+  const assigned = await accounts.update(created.id, { categoryId: 'cat-2' });
+  assert.equal(assigned.categoryId, 'cat-2');
+
+  const cleared = await accounts.update(created.id, {
+    categoryId: null,
+    paymentMethod: null,
+    paymentValue: null,
+  });
+  assert.equal(cleared.categoryId, undefined);
+  assert.equal(cleared.paymentMethod, undefined);
+  assert.equal(cleared.paymentValue, undefined);
+  assert.deepEqual(await accounts.get(created.id), cleared);
+});
+
+test('CHECK: недопустимый paymentMethod отклоняется схемой', async (t) => {
+  const { accounts } = await setup(t);
+  await assert.rejects(() =>
+    accounts.create(
+      validInput({ paymentMethod: 'crypto' as unknown as PaymentMethod }),
+    ),
+  );
+});
+
+// --- CategoryRepository (v2; КП-005, КП-006) --------------------------------
+
+test('КП-006: созданная категория появляется в списке', async (t) => {
+  const { categories } = await setup(t);
+
+  assert.deepEqual(await categories.list(), []);
+
+  const created = await categories.create({ name: 'Дом' });
+
+  assert.equal(typeof created.id, 'string');
+  assert.ok(created.id.length > 0);
+  assert.equal(created.name, 'Дом');
+  assert.deepEqual(await categories.list(), [created]);
+});
+
+test('КП-006: категорию можно назначить счёту', async (t) => {
+  const { accounts, categories } = await setup(t);
+  const category = await categories.create({ name: 'Дом' });
+
+  const account = await accounts.create(validInput({ categoryId: category.id }));
+
+  assert.equal(account.categoryId, category.id);
+});
+
+test('КП-005: повторное назначение категории перезаписывает прежнюю — категория одна', async (t) => {
+  const { accounts, categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const work = await categories.create({ name: 'Работа' });
+  const account = await accounts.create(validInput({ categoryId: home.id }));
+
+  const reassigned = await accounts.update(account.id, { categoryId: work.id });
+
+  assert.equal(reassigned.categoryId, work.id, 'осталась ровно одна категория — «Работа»');
+  const stored = await accounts.get(account.id);
+  assert.equal(stored?.categoryId, work.id, 'прежняя категория не сохранена');
+});
+
+test('list категорий возвращает все созданные категории', async (t) => {
+  const { categories } = await setup(t);
+  const first = await categories.create({ name: 'Первая' });
+  const second = await categories.create({ name: 'Вторая' });
+
+  const list = await categories.list();
+  assert.equal(list.length, 2);
+  assert.deepEqual(
+    new Set(list.map((c) => c.id)),
+    new Set([first.id, second.id]),
+  );
 });

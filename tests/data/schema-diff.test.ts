@@ -1,15 +1,17 @@
 /**
- * Тест неизменности модели данных — ЗД-016. Покрывает КП-009 (ТР-009, РШ-017).
+ * Тест структуры схемы v2 — ЗД-001 ИН-004. Покрывает КП-015 (ТР-014, РШ-017).
  *
- * ИН-003 — косметические правки; модель данных наследуется от ИН-001 без изменения.
- * Тест фиксирует эталонную схему ИН-001 (`ACCOUNT`, `CONFIRMATION`, `schema_version`
- * и индекс) — независимую от `src/data/schema.ts` — и сравнивает с ней фактическую
- * схему БД после миграций. Любое новое поле/таблица/индекс или изменённый инвариант
- * (CHECK/UNIQUE/FK) дают непустой diff и падение теста.
+ * Фиксирует эталонную структуру схемы **v2** (ИН-004), независимую от `src/data/schema.ts`,
+ * и сравнивает с ней фактическую схему БД после миграций: состав и порядок колонок каждой
+ * таблицы, индексы, UNIQUE и FOREIGN KEY. Любое незаявленное поле/таблица/индекс дают
+ * непустой diff и падение теста.
  *
+ * Замена прежней проверки ИН-003 («схема v1 неизменна», КП-009): ИН-004 осознанно меняет
+ * схему (v1 → v2, аддитивно). Совместимость чтения данных v1 проверяется отдельно —
+ * `migration-v2.test.ts`.
+ *
+ * Источник эталона: docs/arch/ИН-004/data-model.md §2..§4.
  * Драйвер — встроенный `node:sqlite` (реальный движок, база in-memory), без подмен.
- * Запуск (из каталога проекта):
- *   node --test --experimental-strip-types tests/data/schema-diff.test.ts
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,8 +20,6 @@ import { DatabaseSync } from 'node:sqlite';
 import type { Db, RunResult, SqlValue } from '../../src/data/db.ts';
 import { MIGRATIONS, migrate } from '../../src/data/migrations.ts';
 import { SCHEMA_VERSION } from '../../src/data/schema.ts';
-import { SqliteAccountRepository } from '../../src/data/account-repository.ts';
-import { SqliteConfirmationRepository } from '../../src/data/confirmation-repository.ts';
 
 /**
  * In-memory реализация контракта `Db` поверх встроенного `node:sqlite`.
@@ -70,75 +70,63 @@ function createInMemoryDb(): Db {
 }
 
 /**
- * Эталонная схема выпущенного ИН-001 — источник истины, не зависящий от реализации.
- * [data-model.md §1; archive/ИН-001/docs/arch/data-model.md]
+ * Эталонная структура схемы v2 — независимое описание, не выведенное из реализации.
+ * Колонки: `имя:тип:NOT NULL:PK`. [data-model §2]
  */
-const IN_001_SCHEMA: ReadonlyArray<{ name: string; sql: string }> = [
-  {
-    name: 'ACCOUNT',
-    sql: `CREATE TABLE ACCOUNT (
-      id           TEXT    PRIMARY KEY,
-      type         TEXT    NOT NULL CHECK (type IN ('in', 'out')),
-      title        TEXT    NOT NULL,
-      amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
-      link         TEXT,
-      description  TEXT,
-      plan_day     INTEGER NOT NULL CHECK (plan_day BETWEEN 1 AND 31),
-      due_day      INTEGER NOT NULL CHECK (due_day BETWEEN 1 AND 31),
-      created_at   INTEGER NOT NULL,
-      updated_at   INTEGER NOT NULL
-    )`,
-  },
-  {
-    name: 'CONFIRMATION',
-    sql: `CREATE TABLE CONFIRMATION (
-      id           TEXT    PRIMARY KEY,
-      account_id   TEXT    NOT NULL,
-      period       TEXT    NOT NULL,
-      confirmed_at INTEGER NOT NULL,
-      UNIQUE (account_id, period),
-      FOREIGN KEY (account_id) REFERENCES ACCOUNT (id) ON DELETE CASCADE
-    )`,
-  },
-  {
-    name: 'schema_version',
-    sql: `CREATE TABLE schema_version (
-      version    INTEGER NOT NULL,
-      applied_at INTEGER NOT NULL
-    )`,
-  },
-  {
-    name: 'idx_confirmation_account_id',
-    sql: `CREATE INDEX idx_confirmation_account_id
-      ON CONFIRMATION (account_id)`,
-  },
-];
+const EXPECTED_COLUMNS: Record<string, readonly string[]> = {
+  ACCOUNT: [
+    'id:TEXT:0:1',
+    'type:TEXT:1:0',
+    'title:TEXT:1:0',
+    'amount_minor:INTEGER:1:0',
+    'link:TEXT:0:0',
+    'description:TEXT:0:0',
+    'plan_day:INTEGER:1:0',
+    'due_day:INTEGER:1:0',
+    'created_at:INTEGER:1:0',
+    'updated_at:INTEGER:1:0',
+    'category_id:TEXT:0:0',
+    'payment_method:TEXT:0:0',
+    'payment_value:TEXT:0:0',
+  ],
+  CONFIRMATION: [
+    'id:TEXT:0:1',
+    'account_id:TEXT:1:0',
+    'period:TEXT:1:0',
+    'confirmed_at:INTEGER:1:0',
+    'actual_amount_minor:INTEGER:0:0',
+  ],
+  CATEGORY: ['id:TEXT:0:1', 'name:TEXT:1:0', 'created_at:INTEGER:1:0', 'updated_at:INTEGER:1:0'],
+  schema_version: ['version:INTEGER:1:0', 'applied_at:INTEGER:1:0'],
+};
 
-/** Приводит DDL к сравнимому виду: единичные пробелы, без `IF NOT EXISTS` и `;`. */
-function normalizeDdl(sql: string): string {
-  return sql
-    .replace(/\s+/g, ' ')
-    .replace(/;\s*$/, '')
-    .replace(/CREATE TABLE IF NOT EXISTS/i, 'CREATE TABLE')
-    .replace(/CREATE INDEX IF NOT EXISTS/i, 'CREATE INDEX')
-    .trim();
-}
+/** Индексы схемы v2: имя → таблица и колонки по порядку. [data-model §4] */
+const EXPECTED_INDEXES: Record<string, { table: string; columns: string[] }> = {
+  idx_confirmation_account_id: { table: 'CONFIRMATION', columns: ['account_id'] },
+  idx_account_category_id: { table: 'ACCOUNT', columns: ['category_id'] },
+};
 
-interface SchemaObject {
+interface ColumnInfo {
   name: string;
-  sql: string;
+  type: string;
+  notnull: number;
+  pk: number;
 }
 
-/** Ключевые сущности схемы по алфавиту, без внутренних объектов SQLite. */
-function toComparable(objects: readonly { name: string; sql: string }[]): SchemaObject[] {
-  return objects
-    .map((object) => ({ name: object.name, sql: normalizeDdl(object.sql) }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+/** Подпись колонки в сравнимом виде: `имя:тип:NOT NULL:PK`. */
+function columnSignature(column: ColumnInfo): string {
+  return `${column.name}:${column.type}:${column.notnull}:${column.pk}`;
 }
 
-// --- КП-009: модель данных не изменена -------------------------------------
+/** Колонки таблицы в порядке объявления. */
+async function tableColumns(db: Db, table: string): Promise<string[]> {
+  const rows = await db.all<ColumnInfo>(`PRAGMA table_info(${table})`);
+  return rows.map(columnSignature);
+}
 
-test('КП-009: schema_version = 1 и единственная миграция v1 — без изменений', async (t) => {
+// --- КП-015: версия и реестр миграций --------------------------------------
+
+test('КП-015: schema_version = 2 и зарегистрированы миграции v1, v2', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -147,52 +135,105 @@ test('КП-009: schema_version = 1 и единственная миграция 
     'SELECT version FROM schema_version ORDER BY version',
   );
 
-  assert.deepEqual(rows.map((r) => r.version), [1], 'в schema_version ровно одна запись версии 1');
-  assert.equal(SCHEMA_VERSION, 1, 'константа SCHEMA_VERSION = 1');
-  assert.deepEqual(MIGRATIONS.map((m) => m.version), [1], 'зарегистрирована только миграция v1');
+  assert.deepEqual(rows.map((r) => r.version), [1, 2], 'применены обе версии схемы');
+  assert.equal(SCHEMA_VERSION, 2, 'константа SCHEMA_VERSION = 2');
+  assert.deepEqual(MIGRATIONS.map((m) => m.version), [1, 2], 'зарегистрированы миграции v1 и v2');
 });
 
-test('КП-009: schema diff с моделью ИН-001 пуст — нет новых полей/таблиц/индексов', async (t) => {
+// --- КП-015: структура схемы v2 --------------------------------------------
+
+test('КП-015: состав и порядок колонок таблиц совпадает со схемой v2', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
 
-  const rows = await db.all<{ name: string; sql: string | null }>(
-    "SELECT name, sql FROM sqlite_master " +
-      "WHERE type IN ('table', 'index') AND name NOT LIKE 'sqlite_%' AND sql IS NOT NULL",
+  for (const [table, expected] of Object.entries(EXPECTED_COLUMNS)) {
+    assert.deepEqual(await tableColumns(db, table), expected, `структура таблицы ${table}`);
+  }
+});
+
+test('КП-015: схема v2 аддитивна — таблица CATEGORY создана, прежние таблицы сохранены', async (t) => {
+  const db = createInMemoryDb();
+  t.after(() => db.close());
+  await migrate(db);
+
+  const tables = await db.all<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
   );
 
   assert.deepEqual(
-    toComparable(rows.map((r) => ({ name: r.name, sql: r.sql ?? '' }))),
-    toComparable(IN_001_SCHEMA),
-    'фактическая схема совпадает с моделью ИН-001: diff пуст',
+    tables.map((r) => r.name),
+    ['ACCOUNT', 'CATEGORY', 'CONFIRMATION', 'schema_version'],
+    'v1-таблицы не потеряны, добавлена CATEGORY',
   );
 });
 
-// --- КП-009: подтверждение и учёт работают как прежде ----------------------
-
-test('КП-009: подтверждение счёта сохраняет сумму и статус как прежде', async (t) => {
+test('КП-015: индексы по CONFIRMATION(account_id) и ACCOUNT(category_id) присутствуют', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
 
-  const accounts = new SqliteAccountRepository(db);
-  const confirmations = new SqliteConfirmationRepository(db);
+  for (const [indexName, expected] of Object.entries(EXPECTED_INDEXES)) {
+    const info = await db.all<{ name: string }>(`PRAGMA index_info(${indexName})`);
+    assert.deepEqual(
+      info.map((c) => c.name),
+      expected.columns,
+      `индекс ${indexName} по колонкам ${expected.columns.join(', ')}`,
+    );
+  }
+});
 
-  const created = await accounts.create({
-    type: 'out',
-    title: 'Аренда офиса',
-    amountMinor: 4_500_000,
-    planDay: 5,
-    dueDay: 10,
-  });
+test('КП-015: UNIQUE(account_id, period) и FK CASCADE на CONFIRMATION сохранены', async (t) => {
+  const db = createInMemoryDb();
+  t.after(() => db.close());
+  await migrate(db);
 
-  await confirmations.confirm(created.id, '2026-11');
+  const indexList = await db.all<{ name: string; unique: number; origin: string }>(
+    'PRAGMA index_list(CONFIRMATION)',
+  );
+  const unique = indexList.find((i) => i.unique === 1 && i.origin === 'u');
+  assert.ok(unique, 'у CONFIRMATION есть UNIQUE-ограничение');
+  const uniqueColumns = await db.all<{ name: string }>(`PRAGMA index_info(${unique.name})`);
+  assert.deepEqual(
+    uniqueColumns.map((c) => c.name),
+    ['account_id', 'period'],
+    'UNIQUE(account_id, period) без изменений',
+  );
 
-  assert.equal((await accounts.get(created.id))?.amountMinor, 4_500_000, 'сумма счёта не изменилась');
-  assert.equal(
-    await confirmations.isConfirmed(created.id, '2026-11'),
-    true,
-    'статус подтверждения сохранён',
+  const fks = await db.all<{ table: string; from: string; to: string; on_delete: string }>(
+    'PRAGMA foreign_key_list(CONFIRMATION)',
+  );
+  assert.deepEqual(
+    fks.map((fk) => ({ table: fk.table, from: fk.from, to: fk.to, onDelete: fk.on_delete })),
+    [{ table: 'ACCOUNT', from: 'account_id', to: 'id', onDelete: 'CASCADE' }],
+    'FK account_id → ACCOUNT.id ON DELETE CASCADE без изменений',
+  );
+});
+
+test('КП-015: у CATEGORY нет UNIQUE(name) — ограничение вне ИН-004 (F1)', async (t) => {
+  const db = createInMemoryDb();
+  t.after(() => db.close());
+  await migrate(db);
+
+  const indexList = await db.all<{ unique: number; origin: string }>('PRAGMA index_list(CATEGORY)');
+  // `origin='pk'` — автоиндекс первичного ключа; ищем только пользовательское UNIQUE (`origin='u'`).
+  const unique = indexList.filter((i) => i.unique === 1 && i.origin === 'u');
+  assert.deepEqual(unique, [], 'UNIQUE(name) не создаётся в ИН-004');
+});
+
+test('КП-015: повторная migrate идемпотентна — версии и структура не дублируются', async (t) => {
+  const db = createInMemoryDb();
+  t.after(() => db.close());
+  await migrate(db);
+  await migrate(db);
+
+  const versions = await db.all<{ version: number }>(
+    'SELECT version FROM schema_version ORDER BY version',
+  );
+  assert.deepEqual(versions.map((r) => r.version), [1, 2], 'повторный запуск не добавляет версий');
+  assert.deepEqual(
+    await tableColumns(db, 'ACCOUNT'),
+    EXPECTED_COLUMNS.ACCOUNT,
+    'повторный запуск не дублирует колонки',
   );
 });

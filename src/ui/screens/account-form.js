@@ -1,19 +1,32 @@
 /**
- * Экраны S2 «Создание счёта» и S3 «Редактирование счёта» — ЗД-007.
+ * Экраны S2 «Создание счёта» и S3 «Редактирование счёта» — ЗД-007, ЗД-009.
  *
  * Единая форма для создания и правки (РШ-007, РШ-009): сегмент типа
- * «входящий/исходящий» и поля — наименование, сумма ₽, ссылка, описание,
- * планируемая и крайняя дата (числа месяца 1..31). Сохранение — через
- * `AccountService.create/update` (api/contracts.md §5); ошибки валидации
- * (`Validation`, §3) показываются под полями, введённые значения сохраняются.
+ * «входящий/исходящий» и поля — наименование, сумма ₽, категория, способ
+ * оплаты, описание, планируемая и крайняя дата (числа месяца 1..31).
+ * Сохранение — через `AccountService.create/update` (api/contracts.md §5);
+ * ошибки валидации (`Validation`, §3) показываются под полями, введённые
+ * значения сохраняются.
  *
- * Соответствие: КП-010 (создание), КП-012 (правка), КП-008 (подписи дат от
- * типа счёта — «…поступления» для дохода, «…оплаты» для расхода). Тексты —
- * UI-спецификация §5
- * (T-23..T-42, T-50..T-60); состояния — §4. Разметка — классы дизайн-системы
- * B⁴e Старт и компоненты префикса `mm-*`; цвета/шрифты — только токены ДС.
+ * ИН-004 (ЗД-009):
+ * - селект категории (единственный выбор, РШ-008/РШ-009) и кнопка «Новая»,
+ *   открывающая диалог D3 «Новая категория» (`category-dialog.js`);
+ * - сегментированный переключатель «Способ оплаты» трёх режимов
+ *   («Ссылка»/«Приложение»/«Банк», РШ-004/РШ-011/РШ-012) с полем реквизита
+ *   под активный режим; выбранный режим сохраняется в `paymentMethod`, реквизит
+ *   — в `paymentValue`;
+ * - у дохода (`type=in`) блок «Способ оплаты» не рендерится (скрыт) — ТР-012,
+ *   ТР-013, КП-013, КП-014;
+ * - прежнее поле-гиперссылка «Где оплачивать» удалено — КП-011.
+ *
+ * Соответствие: КП-005, КП-006, КП-008..КП-011, КП-013, КП-014 (ИН-004),
+ * КП-010/КП-012 (ИН-001, создание/правка), КП-008 (подписи дат от типа счёта —
+ * «…поступления» для дохода, «…оплаты» для расхода). Тексты — UI-спецификация
+ * ИН-004 §3, §5; разметка — классы дизайн-системы B⁴e Старт и компоненты
+ * префикса `mm-*`; цвета/шрифты — только токены ДС.
  */
 import { openDeleteDialog } from './delete-dialog.js';
+import { openCategoryDialog } from './category-dialog.js';
 
 /* =========================================================================
    Вспомогательное
@@ -51,11 +64,18 @@ function sanitizeDay(raw) {
   return String(Math.min(Number(digits), 31));
 }
 
-/** Соответствие имён полей ошибок сервиса (contracts §3) и имён полей формы. */
+/**
+ * Соответствие имён полей ошибок сервиса (contracts §3) и имён полей формы.
+ * Ошибки пары «способ оплаты» (`paymentMethod`/`paymentValue`) показываются в
+ * общем блоке `data-field="paymentValue"` — режим задаётся радиогруппой и из UI
+ * невалидным быть не может. [РШ-004; КП-009..КП-011]
+ */
 const FIELD_ALIAS = {
   title: 'title',
   amountMinor: 'amount',
-  link: 'link',
+  categoryId: 'categoryId',
+  paymentMethod: 'paymentValue',
+  paymentValue: 'paymentValue',
   description: 'description',
   planDay: 'planDay',
   dueDay: 'dueDay',
@@ -145,8 +165,93 @@ function appBarMarkup(isEdit, subtitle) {
       </header>`;
 }
 
+/** Опции селекта категорий: «Без категории» + категории пользователя. [РШ-009; КП-005] */
+function categoryOptions(categories, selectedId) {
+  const options = ['<option value="">Без категории</option>'];
+  for (const category of categories) {
+    const selected = selectedId != null && selectedId !== '' && category.id === selectedId ? ' selected' : '';
+    options.push(`<option value="${escapeHtml(category.id)}"${selected}>${escapeHtml(category.name)}</option>`);
+  }
+  return options.join('');
+}
+
+/**
+ * Блок «Категория»: селект (одна категория на счёт) и кнопка «Новая» (D3).
+ * Кнопка показывается только при доступном `CategoryService` (иначе список
+ * пуст — экран не ломается до композиции сервиса в `app.js`, ЗД-010).
+ * [РШ-008/РШ-009; КП-005, КП-006]
+ */
+function categoryField(account, categories, categoryAvailable) {
+  const selectedId = account && account.categoryId ? account.categoryId : '';
+  const newButton = categoryAvailable
+    ? `
+                <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-new-category>
+                  <svg class="b4-icon"><use href="#i-plus"/></svg> Новая
+                </button>`
+    : '';
+  return `
+          <div class="b4-field" data-field="categoryId">
+            <label class="b4-label" for="f-categoryId">Категория</label>
+            <div class="mm-inline">
+              <span class="b4-select mm-inline__select">
+                <select class="b4-input" id="f-categoryId" name="categoryId" data-category-select>
+                  ${categoryOptions(categories, selectedId)}
+                </select>
+                <svg class="b4-icon"><use href="#i-chevron-down"/></svg>
+              </span>${newButton}
+            </div>
+            <span class="b4-hint"><svg class="b4-icon"><use href="#i-info"/></svg> Одна категория на счёт. Список ведёте вы.</span>
+            <span class="mm-field-error" data-error hidden role="alert"></span>
+          </div>`;
+}
+
+/** Начальный режим способа оплаты счёта: сохранённый или «ссылка». [РШ-012; КП-008] */
+function initialPaymentMethod(account) {
+  const method = account && account.paymentMethod;
+  return method === 'app' || method === 'bank' ? method : 'link';
+}
+
+/**
+ * Блок «Способ оплаты»: сегментированный переключатель трёх режимов и поле
+ * реквизита под активный режим. Режим «Приложение» значения не хранит (пояснение
+ * вместо поля). У дохода блок скрывается в `syncPayVisibility`. [РШ-004, РШ-011,
+ * РШ-012; КП-008..КП-011]
+ */
+function paymentField(account) {
+  const method = initialPaymentMethod(account);
+  const value = account && account.paymentValue ? String(account.paymentValue) : '';
+  const linkValue = method === 'link' ? value : '';
+  const bankValue = method === 'bank' ? value : '';
+  const checked = (mode) => (method === mode ? ' checked' : '');
+  const hidden = (mode) => (method === mode ? '' : ' hidden');
+  return `
+          <div class="b4-field" data-field="paymentValue" data-pay-field>
+            <span class="b4-label">Способ оплаты</span>
+            <div class="b4-segmented mm-pay-seg" role="radiogroup" aria-label="Способ оплаты">
+              <label><input type="radio" name="paymentMethod" value="link"${checked('link')}><span><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span></label>
+              <label><input type="radio" name="paymentMethod" value="app"${checked('app')}><span><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение</span></label>
+              <label><input type="radio" name="paymentMethod" value="bank"${checked('bank')}><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Банк</span></label>
+            </div>
+            <div data-pay-input="link"${hidden('link')}>
+              <input class="b4-input" id="f-paymentValueLink" name="paymentValueLink" type="url" placeholder="https://…"${linkValue ? ` value="${escapeHtml(linkValue)}"` : ''}>
+              <span class="b4-hint">Ссылка открывается во внешнем браузере или приложении.</span>
+            </div>
+            <div data-pay-input="app"${hidden('app')}>
+              <div class="b4-alert" role="note">
+                <svg class="b4-icon"><use href="#i-s-info"/></svg>
+                <div class="b4-alert__body"><div class="b4-alert__text">Оплата выполняется в приложении, установленном на этом устройстве.</div></div>
+              </div>
+            </div>
+            <div data-pay-input="bank"${hidden('bank')}>
+              <input class="b4-input" id="f-paymentValueBank" name="paymentValueBank" type="text" inputmode="numeric" placeholder="Номер карты или телефона"${bankValue ? ` value="${escapeHtml(bankValue)}"` : ''}>
+              <span class="b4-hint">Данные откроются в приложении банка. Хранятся только на устройстве.</span>
+            </div>
+            <span class="mm-field-error" data-error hidden role="alert"></span>
+          </div>`;
+}
+
 /** Полная разметка формы S2 (create) / S3 (edit). */
-function formMarkup(mode, account) {
+function formMarkup(mode, account, categories = [], categoryAvailable = false) {
   const isEdit = mode === 'edit';
   const inChecked = !account || account.type === 'in' ? ' checked' : '';
   const outChecked = account && account.type === 'out' ? ' checked' : '';
@@ -201,11 +306,9 @@ function formMarkup(mode, account) {
             hint: isEdit ? '' : 'Знак на карточке ставится автоматически: «−» для исходящих, «+» для входящих.',
           })}
 
-          ${textField({
-            name: 'link', label: 'Где оплачивать (ссылка)', value: account && account.link ? account.link : '',
-            type: 'url', placeholder: isEdit ? '' : 'https://…',
-            hint: isEdit ? '' : 'Необязательно. На карточке появится ссылка «Перейти к оплате».',
-          })}
+          ${categoryField(account, categories, categoryAvailable)}
+
+          ${paymentField(account)}
 
           <div class="b4-field" data-field="description">
             <label class="b4-label" for="f-description">Описание</label>
@@ -245,6 +348,43 @@ function syncDateLabels(form) {
   const due = form.querySelector('[data-date-label="due"]');
   if (plan) plan.textContent = labels.plan;
   if (due) due.textContent = labels.due;
+}
+
+/**
+ * Показывает поле реквизита активного режима способа оплаты и скрывает прочие.
+ * [РШ-004; КП-009, КП-010]
+ */
+function syncPayMode(form) {
+  const field = form.querySelector('[data-pay-field]');
+  if (!field) return;
+  const checked = field.querySelector('input[name="paymentMethod"]:checked');
+  const mode = checked ? checked.value : 'link';
+  for (const input of field.querySelectorAll('[data-pay-input]')) {
+    input.hidden = input.dataset.payInput !== mode;
+  }
+}
+
+/**
+ * Скрывает блок «Способ оплаты» у дохода (`type=in`). [ТР-012, ТР-013; КП-013, КП-014]
+ */
+function syncPayVisibility(form) {
+  const field = form.querySelector('[data-pay-field]');
+  if (!field) return;
+  const checked = form.querySelector('input[name="type"]:checked');
+  field.hidden = checked ? checked.value === 'in' : false;
+}
+
+/** Добавляет категорию в селект формы, если её там ещё нет, и выбирает её. [КП-006] */
+function appendCategoryOption(form, category) {
+  const select = form.querySelector('[data-category-select]');
+  if (!select || !category) return;
+  if (!select.querySelector(`option[value="${CSS.escape(String(category.id))}"]`)) {
+    const option = document.createElement('option');
+    option.value = category.id;
+    option.textContent = category.name;
+    select.appendChild(option);
+  }
+  select.value = category.id;
 }
 
 /* =========================================================================
@@ -302,17 +442,34 @@ function showFormError(form, title = 'Не удалось сохранить', t
    Сбор данных формы
    ========================================================================= */
 
-/** Собирает значения формы в доменный ввод (`amountMinor` — копейки). [contracts §3] */
+/**
+ * Собирает значения формы в доменный ввод (`amountMinor` — копейки).
+ *
+ * Способ оплаты: активный режим — `paymentMethod`; реквизит берётся из поля
+ * активного режима (`link`/`bank`), у режима «Приложение» — пусто. [contracts §3;
+ * РШ-012]. Пустой реквизит в режиме «Ссылка» означает, что способ оплаты не задан
+ * (`null`) — расход можно сохранить без реквизита, как прежде (КП-015); значение
+ * режимов «Банк»/«Приложение» остаётся как выбрано (валидация пары — в `Validation`).
+ * `categoryId` пустой строкой означает «Без категории».
+ */
 function collect(form) {
   const data = new FormData(form);
   const checked = form.querySelector('input[name="type"]:checked');
+  const methodRadio = form.querySelector('input[name="paymentMethod"]:checked');
+  const method = methodRadio ? methodRadio.value : 'link';
+  let paymentValue = '';
+  if (method === 'link') paymentValue = String(data.get('paymentValueLink') ?? '').trim();
+  else if (method === 'bank') paymentValue = String(data.get('paymentValueBank') ?? '').trim();
+  const paymentMethod = method === 'link' && paymentValue === '' ? '' : method;
   return {
     type: checked ? checked.value : 'in',
     title: String(data.get('title') ?? ''),
     amountMinor: rublesToMinor(data.get('amount')),
     // Пусто → '' (не undefined): при правке это очищает необязательное поле,
     // при создании `optionalText` отбросит пустое значение. [contracts §5]
-    link: String(data.get('link') ?? '').trim(),
+    categoryId: String(data.get('categoryId') ?? ''),
+    paymentMethod,
+    paymentValue,
     description: String(data.get('description') ?? '').trim(),
     planDay: toDay(data.get('planDay')),
     dueDay: toDay(data.get('dueDay')),
@@ -362,15 +519,53 @@ export async function mountAccountForm(root, ctx) {
     }
   }
 
-  root.innerHTML = formMarkup(isEdit ? 'edit' : 'create', account);
+  // Категории пользователя для селекта; без `CategoryService` (до композиции
+  // в app.js, ЗД-010) список пуст — экран остаётся рабочим. [РШ-009]
+  const categoryService = ctx.category;
+  let categories = [];
+  if (categoryService && typeof categoryService.list === 'function') {
+    try {
+      categories = await categoryService.list();
+    } catch {
+      categories = [];
+    }
+  }
+
+  root.innerHTML = formMarkup(isEdit ? 'edit' : 'create', account, categories, Boolean(categoryService));
   const view = root.querySelector(isEdit ? '#view-edit' : '#view-create');
   const form = view.querySelector('form');
 
-  // Подписи дат зависят от типа счёта и меняются при переключении сегмента. [НК-008, КП-008]
+  // Подписи дат зависят от типа счёта, способ оплаты у дохода скрыт; оба
+  // обновляются при переключении сегмента типа. [НК-008, КП-008; ТР-012, КП-013]
   for (const typeRadio of form.querySelectorAll('input[name="type"]')) {
-    typeRadio.addEventListener('change', () => syncDateLabels(form));
+    typeRadio.addEventListener('change', () => {
+      syncDateLabels(form);
+      syncPayVisibility(form);
+    });
   }
   syncDateLabels(form);
+  syncPayVisibility(form);
+
+  // Переключатель режима способа оплаты: показ поля активного режима. [КП-009, КП-010]
+  const payField = form.querySelector('[data-pay-field]');
+  if (payField) {
+    for (const methodRadio of payField.querySelectorAll('input[name="paymentMethod"]')) {
+      methodRadio.addEventListener('change', () => syncPayMode(form));
+    }
+    syncPayMode(form);
+  }
+
+  // D3 «Новая категория»: создание через CategoryService, категория сразу
+  // добавляется в селект и выбирается. [ТР-005, КП-006]
+  const newCategoryButton = view.querySelector('[data-new-category]');
+  if (newCategoryButton && categoryService && typeof categoryService.create === 'function') {
+    newCategoryButton.addEventListener('click', () => {
+      openCategoryDialog({
+        create: (name) => categoryService.create(name),
+        onCreated: (category) => appendCategoryOption(form, category),
+      });
+    });
+  }
 
   // Назад → главный экран. [S2/S3 «Назад»]
   for (const back of view.querySelectorAll('[data-back]')) {
