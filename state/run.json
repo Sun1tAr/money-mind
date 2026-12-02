@@ -8,9 +8,9 @@
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
-  "gates": { "G1": { "status": "failed", "verdict": "state/gates/ИН-006/G1-9feb264.json", "loops": 1, "at": "2026-12-02T11:33:19Z" } },
+  "status": "waiting_human",
+  "waiting_hitl": "H2",
+  "gates": { "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "loops": 1, "at": "2026-12-02T11:34:35Z" } },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": { "H5": { "decision": "customer/decisions/ИН-006-H5.md", "at": "2026-12-02T11:28:39Z" } },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -21,5 +21,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T11:31:23Z"
+  "updated_at": "2026-12-02T11:34:45Z"
 }

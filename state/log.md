@@ -312,3 +312,4 @@
 | 2026-12-02T11:30:55Z | project-manager | H5 approved: разрядка ГР-004 → ИН-006 «Способы оплаты: открытие по стрелке, выбор приложения и банка; управление категориями; e2e в CI»; depends_on [ИН-004, ИН-001] | `customer/decisions/ИН-006-H5.md` |
 | 2026-12-02T11:30:55Z | accumulator | convert ГР-004 → ИН-006 planned; НК-010…НК-014 → converted; gen-views --check=0 (6 ИН) | `docs/tree.yaml` |
 | 2026-12-02T11:31:49Z | project-manager | Старт ИН-006 (entry: planned, поток 1, understanding): active; ветка feature/in-006-sposoby-oplaty-kategorii от main; gen-views --check=0 | `state/run.json` |
+| 2026-12-02T11:34:55Z | project-manager | G1 pass (commit e20e877, loops 1); IN-006: H2 raised - TZ approval (README updated) | `state/gates/ИН-006/G1-e20e877.json` |
