@@ -10,7 +10,7 @@
  * Контракт (contracts ИН-006 §1, §3; architecture §6.1–6.3):
  *   openUrl(url)            -> Promise<OpenResult>   // режим «Ссылка» (КП-017)
  *   launchApp(appId)        -> Promise<OpenResult>   // режим «Приложение», явный intent (КП-018)
- *   openBank(value)         -> Promise<OpenResult>   // режим «Банк», неявный intent + chooser (КП-019/022/023)
+ *   openBank(value)         -> Promise<OpenResult>   // режим «Банк», неявный intent + chooser без предпроверки (КП-019/022/023)
  *   listInstalledApps()     -> Promise<AppInfo[]>    // лист PICK, PackageManager (КП-020)
  *
  * Свойства:
@@ -31,7 +31,11 @@ export interface ExternalNavigation {
   openUrl(url: string): Promise<OpenResult>;
   /** Режим «Приложение»: запустить приложение по идентификатору (явный intent). [КП-018, F-08] */
   launchApp(appId: string): Promise<OpenResult>;
-  /** Режим «Банк»: неявный intent по реквизиту + системный chooser. [КП-019, КП-022, КП-023] */
+  /**
+   * Режим «Банк»: неявный intent `ACTION_VIEW` по реквизиту + системный chooser ОС без
+   * предпроверки `queryIntentActivities` (chooser не ограничен видимостью пакетов, DEF-02);
+   * реквизит дополнительно в `ClipData`/буфере обмена. [КП-019, КП-022, КП-023]
+   */
   openBank(value: string): Promise<OpenResult>;
   /** Приложения, доступные системе, для листа PICK. [КП-020] */
   listInstalledApps(): Promise<AppInfo[]>;
