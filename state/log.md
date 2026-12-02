@@ -215,3 +215,7 @@
 | 2026-12-02T05:35:00Z | project-manager | H1 зафиксирован; вопросы сняты из `inbox.md`; передача `understanding` на доработку ТЗ | `customer/decisions/ИН-004-H1-answers.md` |
 | 2026-12-02T05:44:00Z | understanding | ТЗ по ответам H1: §4.1 фактическая сумма, §4.2 одна категория + фильтр, §4.3 переключатель трёх режимов, §4.4 входящие; новый вопрос Q005 (medium) | `docs/initiatives/ИН-004/ТЗ.md`, `customer/inbox.md`, `docs/tree.yaml` |
 | 2026-12-02T05:44:00Z | project-manager | G1 machine-verdict: `pass` (f50f510); H1 (Q005) поставлен заказчику | `state/gates/ИН-004/G1-f50f510.json` |
+| 2026-12-02T05:50:00Z | заказчик | H1 (Q005): прежняя ссылка «где оплачивать» убирается; на карточке главного экрана — убрать или кнопка перехода | чат |
+| 2026-12-02T05:50:00Z | project-manager | Q005 зафиксирован; запись снята из `inbox.md`; передача `understanding` (r3) | `customer/decisions/ИН-004-H1-Q005.md` |
+| 2026-12-02T05:53:00Z | project-manager | `understanding` (r3) прервался до Handoff дважды: ошибка провайдера «Free usage limit reached»; рабочее дерево чистое; §10.3 — инфраструктурная ошибка, операция остановлена, эскалация | `state/packets/ИН-004-understanding-r3.md` |
+| 2026-12-02T06:00:00Z | project-manager | `/b4e-continue` money-mind: активная ИН-004 в `blocked` (§10.3, инфраструктура); `waiting_hitl` пуст, решения заказчика нет — рабочие агенты не запускались; эскалация заказчику/PO: подключить провайдера/подписку, сменить модель или приостановить | `state/run.json`, `customer/README.md` |
