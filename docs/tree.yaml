@@ -921,3 +921,10 @@ nodes:
   test_refs:
   - tests/services/category-service.test.ts
   sbom_ref: null
+- id: ИК-025
+  type: ИК
+  parent: ЗД-007
+  commit: a006bde
+  test_refs:
+  - tests/services/month-view-service.test.ts
+  sbom_ref: null
