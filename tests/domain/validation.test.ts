@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { validate } from '../../src/domain/validation.ts';
+import { validate, validateAmount, validateCategoryName } from '../../src/domain/validation.ts';
 import type { FieldError } from '../../src/domain/types.ts';
 
 const MSG_TITLE = 'Укажите наименование счёта';
@@ -160,4 +160,138 @@ test('не-объектный ввод трактуется как пустая 
   assert.deepEqual(fields(validate(null)), expected);
   assert.deepEqual(fields(validate(undefined)), expected);
   assert.deepEqual(fields(validate('нет')), expected);
+});
+
+// --- ИН-004 / ЗД-003: фактическая сумма, категория, способ оплаты (allow-list http(s)) ---
+
+const MSG_CATEGORY_NAME = 'Укажите название категории';
+const MSG_PAYMENT_METHOD = 'Выберите способ оплаты';
+const MSG_PAYMENT_VALUE = 'Укажите корректное значение способа оплаты';
+
+test('КП-001: фактическая сумма — целое ≥ 0', () => {
+  assert.deepEqual(validateAmount(0), []);
+  assert.deepEqual(validateAmount(97_000), []);
+  assert.deepEqual(validateAmount('97000'), []);
+  assert.deepEqual(fields(validateAmount(-1)), ['amountMinor']);
+  assert.deepEqual(fields(validateAmount(10.5)), ['amountMinor']);
+  assert.deepEqual(fields(validateAmount('')), ['amountMinor']);
+  assert.deepEqual(fields(validateAmount(undefined)), ['amountMinor']);
+  assert.equal(validateAmount(-1)[0].message, MSG_AMOUNT);
+});
+
+test('КП-001: validateAmount позволяет задать имя поля (фактическая сумма подтверждения)', () => {
+  assert.deepEqual(fields(validateAmount(-1, 'actualAmountMinor')), ['actualAmountMinor']);
+  assert.deepEqual(validateAmount(97000, 'actualAmountMinor'), []);
+});
+
+test('имя категории: непустое и ≤ 40 символов', () => {
+  assert.deepEqual(validateCategoryName('Дом'), []);
+  assert.deepEqual(validateCategoryName('а'.repeat(40)), []);
+  for (const bad of ['', '   ', '\t\n', 'а'.repeat(41), undefined, null]) {
+    const errors = validateCategoryName(bad);
+    assert.deepEqual(fields(errors), ['name'], `name=${JSON.stringify(bad)}`);
+    assert.equal(errors[0].message, MSG_CATEGORY_NAME);
+  }
+});
+
+test('имя категории: пробелы по краям обрезаются', () => {
+  assert.deepEqual(validateCategoryName('  Дом  '), []);
+});
+
+test('КП-009: доступны три режима способа оплаты (link/app/bank)', () => {
+  assert.deepEqual(validate(validInput({ paymentMethod: 'link', paymentValue: 'https://bank.example/pay' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'app' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'bank', paymentValue: '4111 1111 1111 1111' })), []);
+});
+
+test('КП-010: способ оплаты — одно значение из enum или пусто', () => {
+  assert.deepEqual(validate(validInput({ paymentMethod: null, paymentValue: null })), []);
+  assert.deepEqual(validate(validInput()), []);
+  assert.deepEqual(fields(validate(validInput({ paymentMethod: 'crypto' }))), ['paymentMethod']);
+  assert.equal(validate(validInput({ paymentMethod: 'crypto' }))[0].message, MSG_PAYMENT_METHOD);
+});
+
+test('paymentValue: для link — абсолютный http(s) URL (allow-list, TM-N4)', () => {
+  assert.deepEqual(validate(validInput({ paymentMethod: 'link', paymentValue: 'https://a.example/pay?x=1' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'link', paymentValue: 'http://a.example' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'link', paymentValue: '  https://a.example  ' })), []);
+  const bad = [
+    '',
+    '   ',
+    'a.example/pay',
+    '/pay',
+    'javascript:alert(1)',
+    'data:text/html,<script>1</script>',
+    'ftp://a.example',
+    'http://',
+  ];
+  for (const value of bad) {
+    const errors = validate(validInput({ paymentMethod: 'link', paymentValue: value }));
+    assert.deepEqual(fields(errors), ['paymentValue'], `ожидалась ошибка значения для ${JSON.stringify(value)}`);
+    assert.equal(errors[0].message, MSG_PAYMENT_VALUE);
+  }
+});
+
+test('paymentValue: для bank — непустая строка (номер карты или телефона)', () => {
+  assert.deepEqual(validate(validInput({ paymentMethod: 'bank', paymentValue: '4111 1111 1111 1111' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'bank', paymentValue: '+7 900 000-00-00' })), []);
+  for (const value of ['', '   ', undefined, null]) {
+    assert.deepEqual(
+      fields(validate(validInput({ paymentMethod: 'bank', paymentValue: value }))),
+      ['paymentValue'],
+      `value=${String(value)}`,
+    );
+  }
+});
+
+test('paymentValue: для app — пусто', () => {
+  assert.deepEqual(validate(validInput({ paymentMethod: 'app' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'app', paymentValue: '' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'app', paymentValue: null })), []);
+  assert.deepEqual(
+    fields(validate(validInput({ paymentMethod: 'app', paymentValue: 'https://a.example' }))),
+    ['paymentValue'],
+  );
+});
+
+test('paymentValue: без способа (null) значение тоже должно быть пустым (инвариант 6)', () => {
+  assert.deepEqual(validate(validInput({ paymentMethod: null, paymentValue: '' })), []);
+  assert.deepEqual(
+    fields(validate(validInput({ paymentMethod: null, paymentValue: 'https://a.example' }))),
+    ['paymentValue'],
+  );
+});
+
+test('КП-013: у дохода (type=in) способ оплаты принудительно null — поля не проверяются', () => {
+  // заполненные/небезопасные значения не дают ошибок: пара к доходу не применяется
+  assert.deepEqual(validate(validInput({ type: 'in', paymentMethod: 'link', paymentValue: 'javascript:alert(1)' })), []);
+  assert.deepEqual(validate(validInput({ type: 'in', paymentMethod: 'bank', paymentValue: '' })), []);
+  // отсутствие type трактуется как доход (значение по умолчанию, как в AccountService)
+  const noType = validInput({ paymentMethod: 'link', paymentValue: 'javascript:alert(1)' });
+  delete noType.type;
+  assert.deepEqual(validate(noType), []);
+});
+
+test('КП-008: у расхода способ оплаты проверяется и принимается', () => {
+  assert.deepEqual(
+    fields(validate(validInput({ type: 'out', paymentMethod: 'link', paymentValue: 'javascript:alert(1)' }))),
+    ['paymentValue'],
+  );
+  assert.deepEqual(validate(validInput({ type: 'out', paymentMethod: 'link', paymentValue: 'https://a.example' })), []);
+});
+
+test('paymentValue: нестроковое «сырое» значение отклоняется (число, объект)', () => {
+  assert.deepEqual(fields(validate(validInput({ paymentMethod: 'bank', paymentValue: 12345 }))), ['paymentValue']);
+  assert.deepEqual(fields(validate(validInput({ paymentMethod: 'app', paymentValue: {} }))), ['paymentValue']);
+});
+
+test('paymentMethod: нестроковое «сырое» значение отклоняется', () => {
+  assert.deepEqual(fields(validate(validInput({ paymentMethod: 7 }))), ['paymentMethod']);
+});
+
+test('ИН-004: собираются все ошибки одновременно (сумма и способ оплаты)', () => {
+  const errors = validate(
+    validInput({ type: 'out', amountMinor: -1, paymentMethod: 'link', paymentValue: 'nope' }),
+  );
+  assert.deepEqual(fields(errors).sort(), ['amountMinor', 'paymentValue']);
 });
