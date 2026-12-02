@@ -273,3 +273,6 @@
 | 2026-12-02T09:15:00Z | implementer | ЗД-002: репозитории v2 (account/confirmation/category, device-storage); тесты 142/142, покрытие 100%; commit b216f74; Handoff принят | `src/data/`, `tests/data/` |
 | 2026-12-02T09:15:00Z | implementer | ЗД-003: валидация (сумма, категория, способ оплаты, allow-list http(s)); тесты 144/144; commit 477e083; Handoff принят | `src/domain/`, `tests/domain/` |
 | 2026-12-02T09:15:00Z | project-manager | Волна 2 завершена; запуск волны 3: ЗД-004 ‖ ЗД-005 | `state/run.json` |
+| 2026-12-02T09:25:00Z | implementer | ЗД-004: CategoryService (list/create); тесты 156/156; commit c92331a; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:25:00Z | implementer | ЗД-005: ConfirmationService (фактическая сумма, F4); тесты 11/11; commit 54fd7e5; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:25:00Z | project-manager | Волна 3 завершена; запуск волны 4: ЗД-006 ‖ ЗД-007 | `state/run.json` |

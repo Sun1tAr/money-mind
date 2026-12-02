@@ -32,8 +32,10 @@
     "ЗД-011": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "f2a9697", "write_files": ["android/app/src/main/AndroidManifest.xml", "android/app/src/main/java/com/b4e/moneymind/MainActivity.java", "tests/device/security-config.test.ts"], "parallel_group": "pg-2", "packet": "state/packets/ИН-004-implementation-ЗД-011.md", "handoff": null },
     "ЗД-002": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "b216f74", "write_files": ["src/data/account-repository.ts", "src/data/confirmation-repository.ts", "src/data/category-repository.ts", "src/data/device-storage.ts", "tests/data/repositories.test.ts"], "parallel_group": "pg-2", "packet": "state/packets/ИН-004-implementation-ЗД-002.md", "handoff": null },
     "ЗД-003": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "477e083", "write_files": ["src/domain/validation.ts", "tests/domain/validation.test.ts"], "parallel_group": "pg-2", "packet": "state/packets/ИН-004-implementation-ЗД-003.md", "handoff": null },
-    "ЗД-004": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/services/category-service.ts", "tests/services/category-service.test.ts"], "parallel_group": "pg-3", "packet": "state/packets/ИН-004-implementation-ЗД-004.md", "handoff": null },
-    "ЗД-005": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"], "parallel_group": "pg-3", "packet": "state/packets/ИН-004-implementation-ЗД-005.md", "handoff": null }
+    "ЗД-004": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "c92331a", "write_files": ["src/services/category-service.ts", "tests/services/category-service.test.ts"], "parallel_group": "pg-3", "packet": "state/packets/ИН-004-implementation-ЗД-004.md", "handoff": null },
+    "ЗД-005": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "54fd7e5", "write_files": ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"], "parallel_group": "pg-3", "packet": "state/packets/ИН-004-implementation-ЗД-005.md", "handoff": null },
+    "ЗД-006": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/services/account-service.ts", "tests/services/account-service.test.ts"], "parallel_group": "pg-4", "packet": "state/packets/ИН-004-implementation-ЗД-006.md", "handoff": null },
+    "ЗД-007": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/services/month-view-service.ts", "tests/services/month-view-service.test.ts"], "parallel_group": "pg-4", "packet": "state/packets/ИН-004-implementation-ЗД-007.md", "handoff": null }
   },
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-004.yaml" },
   "release": null,
@@ -41,5 +43,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "2026-12-02T09:15:00Z"
+  "updated_at": "2026-12-02T09:25:00Z"
 }
