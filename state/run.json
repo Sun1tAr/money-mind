@@ -8,7 +8,7 @@
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
   "base": "main",
-  "status": "paused",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "evidence": ["docs/initiatives/ИН-006/ТЗ.md"], "loops": 1, "at": "2026-12-02T11:34:35Z" },
@@ -45,8 +45,8 @@
   "stability": { "open": 0, "closed": 0, "registry": null },
   "release": null,
   "risk": "high",
-  "break": { "reason": "Пользователь просит остановиться", "at": "2026-12-02T13:55:35Z", "resume_from": "review (G6 цикл 2): повторное ревью после правок DEF-01/02/04/05; затем evidence-бандл + verifier G6" },
+  "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T13:55:35Z"
+  "updated_at": "2026-12-02T18:00:00Z"
 }
