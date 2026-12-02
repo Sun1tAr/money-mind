@@ -713,8 +713,8 @@ nodes:
   type: ЗД
   parent: РШ-012
   title: 'Системная кнопка «назад» S1–S4, D1'
-  input_contract: 'ТР-004..ТР-007 / КП-004..КП-007; РШ-012..РШ-015; таблица mmBack() UI-спецификация §3; adr/001'
-  output_contract: 'событие backButton (плагин @capacitor/app) направляется в единый роутер: S2/S3/S4 → S1, D1 → закрытие диалога (остаёмся на S3), S1 → остаёмся в приложении с тостом-подсказкой; App.exitApp() не вызывается ни на одном экране. F4: версия/вызов плагина уточняются исполнителем (Capacitor 6.x)'
+  input_contract: 'ТР-004..ТР-007 / КП-004..КП-007; РШ-012..РШ-015; customer/decisions/ИН-003-s1-back-close.md (ДФ-002); таблица mmBack() UI-спецификация §3; adr/001'
+  output_contract: 'событие backButton (плагин @capacitor/app) направляется в единый роутер: S2/S3/S4 → S1, D1 → закрытие диалога (остаёмся на S3); S1 (кнопка в приложении и системная кнопка) → завершение приложения через App.exitApp(), тост не показывается. App.exitApp() вызывается только на S1; на остальных экранах приложение не завершается (решение ДФ-002 customer/decisions/ИН-003-s1-back-close.md). F4: версия/вызов плагина уточняются исполнителем (Capacitor 6.x)'
   test_refs: [КП-004, КП-005, КП-006, КП-007]
   ui_refs: [screen:view-create, screen:view-edit, screen:view-success-create, screen:dlg-delete, screen:view-home, action:mmBack]
   depends_on: []
