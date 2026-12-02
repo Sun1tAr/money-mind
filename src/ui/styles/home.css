@@ -1,8 +1,13 @@
 /* =========================================================================
    ИН-001 — экран S1 «Главный» (ЗД-006).
-   Компоненты префикса mm-* (обоснование — UI-спецификация §7).
+   ИН-004 (ЗД-008): чип категории, фильтр по категориям, кнопка-стрелка способа оплаты.
+   Компоненты префикса mm-* (обоснование — UI-спецификация ИН-004 §5).
    Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css).
    ========================================================================= */
+
+/* [hidden] должен побеждать display:flex/grid компонентных классов
+   (панель фильтра, пустое состояние фильтра, блоки состояний). [прототип ИН-004] */
+[hidden] { display: none !important; }
 
 /* ---------- Плашка месяца [T-03, T-04] ---------- */
 .mm-month {
@@ -95,16 +100,56 @@
   white-space: nowrap;
 }
 
-/* Гиперссылка карточки [T-06] */
-.mm-link {
+/* ---------- ИН-004. Чип категории на карточке (НК-003, РШ-002) ---------- */
+.mm-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--link);
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease);
 }
-.mm-link .b4-icon { width: 14px; height: 14px; }
+.mm-chip:hover { background: var(--surface-3); color: var(--text); }
+.mm-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.mm-chip.is-active {
+  background: var(--interactive-soft);
+  border-color: var(--interactive);
+  color: var(--interactive-text);
+}
+.mm-chip--sm { height: 20px; padding: 0 8px; font-size: 11px; cursor: default; }
+.mm-chip--sm:hover { background: var(--surface-2); color: var(--text-secondary); }
+.mm-card__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+/* ---------- ИН-004. Фильтр по категориям (НК-003, РШ-003, КП-007) ---------- */
+.mm-filter-toggle { justify-self: start; }
+.mm-filter-toggle.is-active { color: var(--interactive-text); }
+.mm-filter { display: grid; gap: 6px; }
+.mm-filter__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.mm-filter__label .b4-icon { width: 14px; height: 14px; }
+.mm-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mm-filter-empty { padding: var(--space-8) var(--space-4); }
+
+/* ---------- ИН-004. Кнопка-стрелка способа оплаты на карточке (ТР-011, КП-012) ----------
+   Синяя круглая кнопка-стрелка того же размера, что и подтверждение, слева от него
+   под суммой. Порядок обхода: способ оплаты, затем подтверждение. [UI §6] */
+.mm-card__actions { display: inline-flex; align-items: center; gap: 6px; }
+.mm-payjump { flex: none; }
 
 /* ---------- Варианты по типу и состоянию [ТР-004, КП-006] ---------- */
 /* Входящий — синий */
