@@ -43,11 +43,11 @@
     "ЗД-029": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1ff38e3", "parallel_group": "pg-6", "packet": "state/packets/ИН-006-implementation-ЗД-029.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-029.md" },
     "ЗД-030": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1d8cc68", "parallel_group": "pg-7", "packet": "state/packets/ИН-006-implementation-ЗД-030.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-030.md" }
   },
-  "stability": { "open": 4, "closed": 0, "registry": "state/stability/ИН-006.yaml" },
+  "stability": { "open": 3, "closed": 0, "registry": "state/stability/ИН-006.yaml" },
   "release": { "commit": "1b3cd49", "workflow": null, "contours": ["stage"] },
   "risk": "high",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T20:01:32Z"
+  "updated_at": "2026-12-02T20:14:38Z"
 }
