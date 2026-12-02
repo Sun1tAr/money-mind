@@ -396,3 +396,4 @@
 | 2026-12-02T22:18:36Z | project-manager | G6 pass (514cfb6, 10/10 approve); публикация (state/releases/ИН-006-514cfb6.yaml); ИН остаётся active (ДФ-002/004 open) - ждём диагностику с устройства | `state/gates/ИН-006/G6-514cfb6.json` |
 | 2026-12-02T22:25:44Z | project-manager | Конфликты с main (squash PR #12 -> 1720c63): origin/main слит в ветку (стратегия ours, наше дерево); origin/main теперь предок - PR без конфликтов | `62426db` |
 | 23:01:45 | implementer | ДФ-002/003 корень: thenable-прокси Capacitor (async возвращал прокси -> промис не завершался); wrapBridge в external-navigation.ts; unit 268, e2e 100; commit 3847458 | `src/native/external-navigation.ts` |
+| 23:04:17 | reviewer | карточка-стрелка: approve (3 Info); корень ДФ-002/003 подтверждён | `docs/reviews/ИН-006/ИК-046-card-arrow.md` |
