@@ -2,8 +2,9 @@
  * `AccountService` — прикладной сервис создания, правки и удаления шаблона счёта.
  *
  * Источник: docs/arch/ИН-001/api/contracts.md §3, §5, §6; docs/arch/ИН-004/api/contracts.md
- *           §1, §2, §3, §5; data-model.md (инвариант 5); adr/004; РШ-015. Задачи ЗД-004
- *           (ИН-001), ЗД-006 (ИН-004).
+ *           §1, §2, §3, §5; docs/arch/ИН-006/data-model.md §3.2 (D7), §5 (инварианты 3–5);
+ *           adr/002, adr/004; РШ-006, РШ-015. Задачи ЗД-004 (ИН-001), ЗД-006 (ИН-004),
+ *           ЗД-025 (ИН-006).
  *
  * Контракт §5:
  *   create(input)     -> { ok: true, account } | { ok: false, errors }
@@ -15,6 +16,9 @@
  * - при ошибках валидации запись не выполняется вовсе — частичного сохранения нет;
  * - `create`/`update` сохраняют `categoryId` и пару `paymentMethod`/`paymentValue`
  *   (перезапись прежней пары, РШ-011..РШ-013);
+ * - у расхода режим `app` хранит выбранный идентификатор приложения (непрозрачная непустая
+ *   строка) либо `null`, если приложение не выбрано (РШ-006, КП-021); валидация формата
+ *   идентификатора не выполняется (ЗД-020, F-08);
  * - инвариант 5 (РШ-015, ADR-004): у дохода (`type='in'`) способ оплаты не хранится —
  *   пара принудительно очищается до `null` при сохранении входящего счёта и при смене
  *   типа `out→in`; скрытые реквизиты (потенциальные ПДн) не остаются в хранилище;
@@ -115,7 +119,8 @@ function normalizePaymentValue(value: unknown): string | null {
 /**
  * Пара «способ оплаты» для сохранения. У дохода (`type='in'`) пара принудительно `null`
  * (инвариант 5, РШ-015, ADR-004): очистка при сохранении и при смене типа `out→in`.
- * Режим `app` значения не хранит; `link`/`bank` — хранят (валидация гарантировала непустоту).
+ * Режим `app` хранит идентификатор приложения либо `null`, если он не выбран (РШ-006, КП-021);
+ * `link`/`bank` хранят реквизит (валидация гарантировала непустоту).
  */
 function paymentPair(
   src: Record<string, unknown>,
@@ -124,7 +129,7 @@ function paymentPair(
   if (type === 'in') return { method: null, value: null };
   const method = normalizePaymentMethod(src.paymentMethod);
   if (method === null) return { method: null, value: null };
-  return { method, value: method === 'app' ? null : normalizePaymentValue(src.paymentValue) };
+  return { method, value: normalizePaymentValue(src.paymentValue) };
 }
 
 /** Строит доменный ввод создания из «сырой» формы (после валидации). */
