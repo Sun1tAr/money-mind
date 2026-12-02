@@ -91,3 +91,113 @@
   width: 20px;
   height: 20px;
 }
+
+/* ---------- ИН-006: поле «Приложение» и лист PICK (ЗД-027) ----------
+   Новые классы mm-app-display, mm-sheet, mm-applist обоснованы в
+   UI-спецификации ИН-006 §5 (в ДС нет поля выбора приложения, системного
+   листа ОС и списка приложений). Только токены дизайн-системы B⁴e Старт. */
+
+/* Ряд «поле-виджет + кнопка Выбрать»: вертикальное центрирование. */
+[data-field="paymentApp"] .mm-inline {
+  align-items: center;
+}
+
+/* Вид поля «Приложение»: иконка + имя выбранного приложения либо «Не выбрано». */
+.mm-app-display {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.mm-app-display .b4-icon {
+  flex: none;
+  color: var(--interactive-text);
+}
+.mm-app-display.is-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.mm-app-display.is-empty .b4-icon {
+  color: var(--text-muted);
+}
+
+/* Системный лист ОС (PICK): модальное окно прижато к низу экрана. */
+.mm-sheet {
+  margin-top: auto;
+  margin-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+/* Список приложений (иконка + имя + отметка выбранного). */
+.mm-applist {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mm-applist__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.mm-applist__item:hover {
+  background: var(--surface-3);
+}
+.mm-applist__item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.mm-applist__item.is-selected {
+  background: var(--interactive-soft);
+  border-color: var(--interactive);
+  color: var(--interactive-text);
+}
+.mm-applist__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--surface-3);
+  color: var(--interactive-text);
+}
+.mm-applist__icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.mm-applist__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mm-applist__check {
+  margin-left: auto;
+  color: var(--success);
+}
+.mm-applist__check .b4-icon {
+  width: 18px;
+  height: 18px;
+}
