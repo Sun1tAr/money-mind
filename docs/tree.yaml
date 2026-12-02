@@ -950,3 +950,10 @@ nodes:
   test_refs:
   - tests/ui/account-form.e2e.spec.ts
   sbom_ref: null
+- id: ИК-029
+  type: ИК
+  parent: ЗД-010
+  commit: a277571
+  test_refs:
+  - tests/ui/navigation.e2e.spec.ts
+  sbom_ref: null
