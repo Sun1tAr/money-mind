@@ -936,3 +936,12 @@ nodes:
   - КП-022
   - КП-023
   sbom_ref: null
+- id: ИК-034
+  type: ИК
+  parent: ЗД-023
+  commit: ec717c2
+  test_refs:
+  - КП-024
+  - КП-025
+  - КП-026
+  sbom_ref: null
