@@ -37,7 +37,7 @@ nodes:
 - id: ИН-003
   type: ИН
   title: 'Косметические правки: брендинг, подписи, порядок и навигация'
-  status: stabilizing
+  status: active
   depends_on:
   - ИН-001
   supersedes: []

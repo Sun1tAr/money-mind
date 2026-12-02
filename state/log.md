@@ -184,4 +184,6 @@
 | 2026-12-02T04:30:00Z | project-manager | G6 machine-verdict: `pass` (commit fe05b7a); ИН-003 → `acceptance`; H6 поставлен заказчику | `state/gates/ИН-003/G6-fe05b7a.json` |
 | 2026-12-02T04:40:00Z | заказчик | H6 approved: «да» (локальная приёмка) | чат |
 | 2026-12-02T04:40:00Z | project-manager | H6 зафиксирован; релиз записан; H6 machine-verdict `pass` (fe05b7a); ИН-003 → `stabilizing`; H7 поставлен | `customer/approvals/ИН-003-H6.md`, `state/releases/ИН-003-fe05b7a.yaml`, `state/gates/ИН-003/H6-fe05b7a.json` |
+| 2026-12-02T04:50:00Z | заказчик | H7 rejected: дефект CI — `npm audit --audit-level=high` падает (2 high dev: tar/glob) | чат |
+| 2026-12-02T04:50:00Z | project-manager | ДФ-001 записан (high, open); ИН-003 → `active`, stage `implementation`; запуск `implementer` на фикс | `state/stability/ИН-003.yaml`, `state/packets/ИН-003-implementation-ДФ-001.md` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |
