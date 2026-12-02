@@ -104,7 +104,8 @@ test('migrate идемпотентна: повторный запуск не д�
   await migrate(db);
 
   const rows = await db.all<{ version: number }>('SELECT version FROM schema_version');
-  assert.deepEqual(rows.map((r) => r.version), [1]);
+  // Схема v2 (ИН-004): применяются миграции v1 и v2; повторный запуск ничего не добавляет.
+  assert.deepEqual(rows.map((r) => r.version), [1, 2]);
 });
 
 test('схема создаёт индекс по CONFIRMATION(account_id)', async (t) => {
