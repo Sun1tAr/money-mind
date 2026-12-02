@@ -401,3 +401,4 @@
 | 23:22:48 | implementer | О приложении: убран отладочный блок (Диагностика/Нативный мост), оставлена версия; мёртвый код/стили убраны; unit 268, e2e 96; commits c4c3850, 0d985b4 | `src/ui/screens/home.js` |
 | 23:25:18 | reviewer | снятие отладки: approve (4 Info) | `docs/reviews/ИН-006/ИК-047-about-cleanup.md` |
 | 2026-12-02T23:26:39Z | project-manager | G6 pass (fc2d19a, 12/12); публикация (state/releases/ИН-006-fc2d19a.yaml); H7 approved (заказчик: «всё отлично»); H7 verifier pass; запуск закрытия | `customer/approvals/ИН-006-H7.md` |
+| 23:27:06 | project-manager | Закрытие ИН-006 (G7): запущен cicd finalize (сверка guides с infra) | `state/packets/ИН-006-cicd-finalize.md` |
