@@ -379,3 +379,4 @@
 | 2026-12-02T20:33:06Z | project-manager | ДФ-003: запущена реализация банковского справочника (ЗД-020/021/022/028/031) | `state/packets/ИН-006-implementation-bank-directory.md` |
 | 2026-12-02T20:42:35Z | implementer | ДФ-003: банковский справочник реализован (ЗД-020/021/022/028/031; Сбер/ВТБ/Альфа/Т-Банк); unit 265, e2e 93; commits ef03415..1f7c6a8 | `src/`, `android/` |
 | 2026-12-02T20:44:04Z | delivery-lead | H4b рев.3: approve (рекомендация), risk high, Security Champion required; C-01..C-06 | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T20:46:47Z | reviewer | G6 банковского справочника: approve (0 блокеров; F-01..F-04 не блокируют) | `docs/reviews/ИН-006/ЗД-020-022-028-031.md` |
