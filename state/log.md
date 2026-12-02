@@ -300,3 +300,5 @@
 | 2026-12-02T10:20:00Z | заказчик | H6 approved: «тогда подтверждаю локально и идем в сборку» (локальная приёмка принята) | `customer/approvals/ИН-004-H6.md` |
 | 2026-12-02T10:25:00Z | project-manager | H6 machine-verdict: `pass` (commit c74e1a3); релиз зафиксирован; ИН-004 → `stabilizing`; публикация — за человеком (слияние в main → GitHub Actions) | `state/releases/ИН-004-c74e1a3.yaml`, `state/run.json` |
 | 2026-12-02T10:30:00Z | project-manager | H7 поставлен заказчику: сборка релиза (слияние в main) и проверка на устройстве | `state/run.json` |
+| 2026-12-02T10:40:00Z | заказчик | H7 approved: «закрывай / все ок» (стабилизация подтверждена) | `customer/approvals/ИН-004-H7.md` |
+| 2026-12-02T10:40:00Z | project-manager | H7 зафиксирован; прогон гейта H7; предложение `/b4e-close` (G7) | `state/run.json` |
