@@ -263,3 +263,6 @@
 | 2026-12-02T08:30:00Z | accumulator | `intake`: `НК-012` (управление категориями), `НК-013` (запуск приложения банка) — related ИН-005; Handoff принят | `state/accumulator.yaml` |
 | 2026-12-02T08:30:00Z | solution-architecture | дельта F1/F2: помечены вне ИН-004 (arch, data-model, contracts, ADR-002/003, threat-model, РШ-009); Handoff принят | `docs/arch/ИН-004/`, `docs/tree.yaml` |
 | 2026-12-02T08:35:00Z | project-manager | Views перегенерированы (`--check`=0, 61 узел); G4b (дельта) machine-verdict `pass` (607512e); поток 3 → `cicd ‖ decomposition` | `state/gates/ИН-004/G4b-607512e.json` |
+| 2026-12-02T08:45:00Z | decomposition | `decomposition`: 11 ЗД (ЗД-001…011), DAG ацикличен, КП 15/15, parallel_group pg-1…pg-6; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-004/` |
+| 2026-12-02T08:45:00Z | cicd | `cicd`: скрипт security-контролей, CI-шаги, дельта `deploy.md`; серверного контура нет (N/A); Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
+| 2026-12-02T08:45:00Z | project-manager | G5 machine-verdict: `pass` (commit eff8e9b); поток 3 → `implementation`; волна 1: ЗД-001 ‖ ЗД-011 | `state/gates/ИН-004/G5-eff8e9b.json` |

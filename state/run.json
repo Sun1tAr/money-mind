@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-004",
   "flow": 3,
-  "stage": "decomposition",
+  "stage": "implementation",
   "entry": "ИН",
   "input": "state/input/ИН-004.md",
   "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
@@ -15,7 +15,8 @@
     "G2": { "status": "passed", "verdict": "state/gates/ИН-004/G2-d396496.json", "evidence": ["customer/approvals/ИН-004-H2-r2.md"], "loops": 0, "at": "2026-12-02T06:25:00Z" },
     "G3": { "status": "passed", "verdict": "state/gates/ИН-004/G3-f4a5985.json", "evidence": ["docs/initiatives/ИН-004/readers.md", "customer/approvals/ИН-004-H3.md"], "loops": 0, "at": "2026-12-02T06:40:00Z" },
     "G4a": { "status": "passed", "verdict": "state/gates/ИН-004/G4a-3cd591f.json", "evidence": ["docs/ui/ИН-004/UI-спецификация.md", "docs/ui/ИН-004/prototype/", "customer/approvals/ИН-004-H4a-r3.md"], "loops": 2, "at": "2026-12-02T07:40:00Z" },
-    "G4b": { "status": "passed", "verdict": "state/gates/ИН-004/G4b-607512e.json", "evidence": ["docs/arch/ИН-004/", "docs/arch/ИН-004/H4b.md", "customer/approvals/ИН-004-H4b.md"], "loops": 0, "at": "2026-12-02T08:35:00Z" }
+    "G4b": { "status": "passed", "verdict": "state/gates/ИН-004/G4b-607512e.json", "evidence": ["docs/arch/ИН-004/", "docs/arch/ИН-004/H4b.md", "customer/approvals/ИН-004-H4b.md"], "loops": 0, "at": "2026-12-02T08:35:00Z" },
+    "G5": { "status": "passed", "verdict": "state/gates/ИН-004/G5-eff8e9b.json", "evidence": ["docs/views/ИН-004/Задачи.md", "docs/ci/pipeline.yaml", "customer/guides/deploy.md"], "loops": 0, "at": "2026-12-02T08:45:00Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -26,12 +27,15 @@
     "H4b": { "status": "approved", "at": "2026-12-02T08:10:00Z", "by": "Delivery Lead + Security Champion", "record": "customer/approvals/ИН-004-H4b.md" }
   },
   "recovery": { "initiative_block_recoveries": 0 },
-  "tasks": {},
+  "tasks": {
+    "ЗД-001": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/domain/types.ts", "src/data/schema.ts", "src/data/migrations.ts", "tests/data/schema-diff.test.ts", "tests/data/migration-v2.test.ts"], "parallel_group": "pg-1", "packet": "state/packets/ИН-004-implementation-ЗД-001.md", "handoff": null },
+    "ЗД-011": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["android/app/src/main/AndroidManifest.xml", "android/app/src/main/java/com/b4e/moneymind/MainActivity.java", "tests/device/security-config.test.ts"], "parallel_group": "pg-2", "packet": "state/packets/ИН-004-implementation-ЗД-011.md", "handoff": null }
+  },
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-004.yaml" },
   "release": null,
   "risk": "high",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "2026-12-02T08:35:00Z"
+  "updated_at": "2026-12-02T08:45:00Z"
 }
