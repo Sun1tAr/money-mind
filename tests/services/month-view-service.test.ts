@@ -14,6 +14,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { Db, RunResult, SqlValue } from '../../src/data/db.ts';
 import { migrate } from '../../src/data/migrations.ts';
 import { SqliteAccountRepository } from '../../src/data/account-repository.ts';
+import { SqliteCategoryRepository } from '../../src/data/category-repository.ts';
 import { SqliteConfirmationRepository } from '../../src/data/confirmation-repository.ts';
 import { LocalMonthViewService } from '../../src/services/month-view-service.ts';
 import type { Account } from '../../src/domain/types.ts';
@@ -66,6 +67,7 @@ function createInMemoryDb(): Db {
 interface Harness {
   accounts: SqliteAccountRepository;
   confirmations: SqliteConfirmationRepository;
+  categories: SqliteCategoryRepository;
   view: LocalMonthViewService;
 }
 
@@ -75,7 +77,13 @@ async function setup(t: { after(fn: () => unknown): void }): Promise<Harness> {
   t.after(() => db.close());
   const accounts = new SqliteAccountRepository(db);
   const confirmations = new SqliteConfirmationRepository(db);
-  return { accounts, confirmations, view: new LocalMonthViewService({ accounts, confirmations }) };
+  const categories = new SqliteCategoryRepository(db);
+  return {
+    accounts,
+    confirmations,
+    categories,
+    view: new LocalMonthViewService({ accounts, confirmations, categories }),
+  };
 }
 
 type NewAccount = Omit<Account, 'id' | 'createdAt' | 'updatedAt'>;
@@ -297,4 +305,86 @@ test('build отклоняет период не в формате YYYY-MM', asy
   await assert.rejects(() => view.build('2026/11', { hideDone: false }));
   await assert.rejects(() => view.build('2026-13', { hideDone: false }));
   await assert.rejects(() => view.build('', { hideDone: false }));
+});
+
+// --- КП-007: фильтр вхождений по категории -----------------------------------
+
+test('КП-007: фильтр по категории возвращает только счета этой категории', async (t) => {
+  const { accounts, categories, view } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const work = await categories.create({ name: 'Работа' });
+  const rent = await accounts.create(validInput({ title: 'Аренда', categoryId: home.id }));
+  await accounts.create(validInput({ title: 'Офис', categoryId: work.id }));
+
+  const filtered = await view.build('2026-11', { hideDone: false }, home.id);
+
+  assert.deepEqual(
+    filtered.map((o) => o.account.id),
+    [rent.id],
+  );
+  assert.deepEqual(
+    filtered.map((o) => o.account.title),
+    ['Аренда'],
+  );
+});
+
+test('КП-007: фильтр «none» возвращает только счета без категории', async (t) => {
+  const { accounts, categories, view } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  await accounts.create(validInput({ title: 'С категорией', categoryId: home.id }));
+  const bare = await accounts.create(validInput({ title: 'Без категории' }));
+
+  const filtered = await view.build('2026-11', { hideDone: false }, 'none');
+
+  assert.deepEqual(
+    filtered.map((o) => o.account.id),
+    [bare.id],
+  );
+});
+
+test('КП-007: фильтр по несуществующей категории даёт пустой список', async (t) => {
+  const { accounts, view } = await setup(t);
+  await accounts.create(validInput({ title: 'Без категории' }));
+
+  const filtered = await view.build('2026-11', { hideDone: false }, 'no-such-category');
+
+  assert.deepEqual(filtered, []);
+});
+
+test('КП-007: фильтр категории сочетается с hideDone', async (t) => {
+  const { accounts, confirmations, categories, view } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const paid = await accounts.create(validInput({ title: 'Оплачен', categoryId: home.id }));
+  const unpaid = await accounts.create(
+    validInput({ title: 'Не оплачен', planDay: 8, categoryId: home.id }),
+  );
+  await confirmations.confirm(paid.id, '2026-11');
+
+  const visible = await view.build('2026-11', { hideDone: true }, home.id);
+
+  assert.deepEqual(
+    visible.map((o) => o.account.id),
+    [unpaid.id],
+  );
+});
+
+// --- КП-015: вызов без фильтра совместим с прежним поведением ----------------
+
+test('КП-015: без фильтра возвращаются счета всех категорий', async (t) => {
+  const { accounts, categories, view } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const withCategory = await accounts.create(validInput({ title: 'С категорией', categoryId: home.id }));
+  const withoutCategory = await accounts.create(validInput({ title: 'Без категории', planDay: 8 }));
+
+  const all = await view.build('2026-11', { hideDone: false });
+  assert.deepEqual(
+    all.map((o) => o.account.id),
+    [withCategory.id, withoutCategory.id],
+  );
+
+  const explicitNull = await view.build('2026-11', { hideDone: false }, null);
+  assert.deepEqual(
+    explicitNull.map((o) => o.account.id),
+    [withCategory.id, withoutCategory.id],
+  );
 });
