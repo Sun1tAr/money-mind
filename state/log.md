@@ -357,3 +357,4 @@
 | 2026-12-02T18:06:12Z | delivery-lead | H4b рев.2: approve, risk high, Security Champion required (TM-N7); C-01..C-06 | `docs/arch/ИН-006/H4b.md` |
 | 2026-12-02T18:06:12Z | project-manager | H4b-r2 поставлен: подпись Security Champion (TM-N7) | `docs/arch/ИН-006/H4b.md` |
 | 2026-12-02T18:25:53Z | project-manager | H4b-r2 approved (ИН-006): архитектура после правки G6 принята; TM-N7 принят (Security Champion + PO) | `customer/approvals/ИН-006-H4b-r2.md`, `customer/decisions/ИН-006-TM-N7-acceptance.md` |
+| 2026-12-02T18:27:58Z | solution-architecture | C-02/C-03: ADR-001/002/006 -> accepted; формулировки уникальности (name_key/ux_category_key) синхронизированы в arch | `docs/arch/ИН-006/` |

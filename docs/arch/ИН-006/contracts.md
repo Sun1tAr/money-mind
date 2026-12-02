@@ -20,7 +20,7 @@ stage: G4b (проект для H4b)
 | `PaymentOpener` (новый) | `open(method, value)` | диспетчер открытия способа оплаты по `method` (`link`\|`app`\|`bank`) |
 | `PaymentOpener` (новый) | `listInstalledApps()` | список приложений, доступных системе (для листа PICK) |
 | `CategoryService` | `listWithCounts()` | список категорий с числом связанных счетов (для S5) |
-| `CategoryService` | `rename(id, name)` | переименование; проверка непустоты, длины и уникальности (NOCASE) |
+| `CategoryService` | `rename(id, name)` | переименование; проверка непустоты, длины и уникальности по нормализованному ключу `CATEGORY.name_key` (уникальный индекс `ux_category_key`) |
 | `CategoryService` | `remove(id)` | удаление; транзакция `category_id → NULL` + `DELETE` |
 | `AccountService` | `save(account)` | `paymentValue` режима `app` несёт идентификатор приложения (уточнение ИН-004) |
 | `ExternalNavigationPlugin` (новый) | `openUrl(url)` · `launchApp(appId)` · `listInstalledApps()` · `openBank(value)` | нативные операции ОС (intent, chooser без предпроверки, PackageManager) |

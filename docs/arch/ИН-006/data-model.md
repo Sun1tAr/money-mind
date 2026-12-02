@@ -25,7 +25,7 @@ stage: G4b (проект для H4b)
 | D7 | `ACCOUNT.payment_value` — семантика режима `app`: идентификатор выбранного приложения | ТР-019, ТР-020; НК-011 | изменение инварианта (без DDL) |
 | D8 | Удаление категории: `ACCOUNT.category_id → NULL`; FK `ON DELETE SET NULL` | ТР-024; Q003 | правило удаления (без DDL) |
 
-**Границы ИН-006.** В отличие от ИН-004, где `UNIQUE(name)`, `ON DELETE SET NULL` и внешний запуск
+**Границы ИН-006.** В отличие от ИН-004, где уникальность имени, `ON DELETE SET NULL` и внешний запуск
 приложения банка были выведены в ИН-005, здесь они **входят в ИН-006** (переназначены решением
 `ИН-006-H5.md`). Создание и назначение категории, фильтр и хранение способа оплаты остаются ИН-004
 и не пересматриваются.
@@ -38,7 +38,8 @@ erDiagram
 
   CATEGORY {
     string id PK "UUID"
-    string name "1..40; UNIQUE (COLLATE NOCASE) — v3"
+    string name "1..40; отображаемое имя"
+    string name_key "нормализованный ключ (trim + Unicode-lowercase); UNIQUE — v3"
     int    created_at "epoch ms"
     int    updated_at "epoch ms"
   }
@@ -70,14 +71,17 @@ erDiagram
 
 ## 3. Описание изменений
 
-### 3.1 `CATEGORY.name` — уникальность (D6)
+### 3.1 `CATEGORY.name` / `CATEGORY.name_key` — уникальность (D6)
 
 | Поле | Правило | Источник |
 |---|---|---|
-| `name` | непустое, ≤ 40; **уникально без учёта регистра** (`COLLATE NOCASE`) | ТР-023; UI §10 |
+| `name` | непустое, ≤ 40; отображаемое имя (уникальное без учёта регистра через `name_key`) | ТР-023; UI §10 |
+| `name_key` | нормализованный ключ имени (trim + Unicode-lowercase); `UNIQUE` | ТР-023; F-01 |
 
-Реализуется **уникальным индексом** (аддитивно, без пересоздания таблицы):
-`CREATE UNIQUE INDEX ux_category_name ON CATEGORY (name COLLATE NOCASE)`.
+Реализуется **уникальным индексом** по нормализованному ключу (аддитивно, без пересоздания таблицы):
+`CREATE UNIQUE INDEX ux_category_key ON CATEGORY (name_key)`. Ключ `name_key` вычисляется приложением
+из `name` (trim + Unicode-lowercase): SQLite `COLLATE NOCASE` сворачивает регистр только ASCII и не
+ловит дубликаты кириллицы (F-01), поэтому нормализация выполняется до сравнения.
 
 ### 3.2 `ACCOUNT.payment_value` — семантика режима `app` (D7)
 
@@ -101,13 +105,14 @@ nullable). Обоснование выбора «транзакция прило
 
 - `PRIMARY KEY (id)` — `ACCOUNT`, `CONFIRMATION`, `CATEGORY`.
 - `UNIQUE (account_id, period)` — без изменений [наследуется ИН-001/ИН-004].
-- `UNIQUE (name COLLATE NOCASE)` на `CATEGORY` — **новое** (v3), уникальный индекс `ux_category_name`.
+- `CATEGORY.name_key` (нормализованный ключ, trim + Unicode-lowercase) с уникальным индексом
+  `ux_category_key` — **новое** (v3).
 - `FOREIGN KEY (account_id) REFERENCES ACCOUNT(id) ON DELETE CASCADE` — без изменений.
 - `ACCOUNT.category_id` — FK не добавляется на уровне движка (SQLite: нельзя `ALTER ADD CONSTRAINT`;
   пересоздание `ACCOUNT` деструктивно из-за `CASCADE` со стороны `CONFIRMATION`). Целостность
   «Без категории» обеспечивается транзакцией `CategoryRepository.remove` (D8). См. `adr/003`.
 - Индексы: `idx_confirmation_account_id`, `idx_account_category_id` — без изменений; новый
-  `ux_category_name`.
+  `ux_category_key`.
 - `schema_version` = **3**.
 
 ## 5. Инварианты данных (держатся не только в happy path)
@@ -128,15 +133,15 @@ nullable). Обоснование выбора «транзакция прило
 
 ```mermaid
 flowchart TD
-  V2["schema_version = 2"] --> M0["Дедупликация имён CATEGORY (NOCASE)"]
-  M0 --> M1["CREATE UNIQUE INDEX ux_category_name (name COLLATE NOCASE)"]
+  V2["schema_version = 2"] --> M0["Дедупликация имён CATEGORY (без учёта регистра)"]
+  M0 --> M1["ADD COLUMN name_key · backfill · CREATE UNIQUE INDEX ux_category_key"]
   M1 --> M2["schema_version = 3"]
 ```
 
 | Шаг | Действие | Обратимость |
 |---|---|---|
 | M0 | при наличии имён-дубликатов (без учёта регистра) переименовать более поздние, добавив числовой суффикс | данные не теряются (имя меняется) |
-| M1 | создать уникальный индекс `ux_category_name` | аддитивно; `DROP INDEX` возвращает v2-поведение |
+| M1 | добавить колонку `name_key`, заполнить её из `name` (trim + Unicode-lowercase) и создать уникальный индекс `ux_category_key` | аддитивно; `DROP INDEX` / `DROP COLUMN` возвращают v2-поведение |
 | M2 | зафиксировать `schema_version = 3` | — |
 
 - **Дедупликация обязательна:** ИН-004 не запрещала одинаковые имена, поэтому создание уникального
@@ -160,8 +165,8 @@ flowchart TD
 
 | Событие | Поведение | Источник |
 |---|---|---|
-| Переименование категории | `UPDATE CATEGORY SET name = ?, updated_at = ?`; уникальность NOCASE | ТР-023; КП-024 |
-| Дублирующее имя при создании/переименовании | отклоняется `Validation` и уникальным индексом | ТР-023 |
+| Переименование категории | `UPDATE CATEGORY SET name = ?, name_key = ?, updated_at = ?`; уникальность по `name_key` | ТР-023; КП-024 |
+| Дублирующее имя при создании/переименовании | отклоняется `Validation` и уникальным индексом `ux_category_key` | ТР-023 |
 | Удаление категории со счетами | транзакция: `category_id → NULL`, затем `DELETE` | ТР-024; КП-025 |
 | Удаление категории без счетов | транзакция: `DELETE` без затрагивания счетов | ТР-024 |
 | Удаление категории без подтверждения | не выполняется (диалог D5 обязателен) | ТР-025; КП-026 |
@@ -175,7 +180,8 @@ flowchart TD
 - **Формат идентификатора приложения** (имя пакета vs компонент) — инженерное решение; уточняется
   на G5. В модели хранится как непрозрачная строка.
 - **Регистронезависимая уникальность имени** — инженерное решение (UI §10, ТР-023 не задаёт
-  регистр); при ином требовании правится индекс, не UI.
+  регистр); реализована нормализованным ключом `name_key` (trim + Unicode-lowercase) и индексом
+  `ux_category_key`. При ином требовании правится нормализация/индекс, не UI.
 - **FK `ON DELETE SET NULL` не добавляется** на уровне движка (ограничение SQLite и риск
   пересоздания `ACCOUNT`); поведение обеспечивается транзакцией (`adr/003`). При требовании
   DB-уровня — пересоздание таблицы с документированными шагами.

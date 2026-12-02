@@ -3,7 +3,7 @@ type: adr
 id: ADR-006
 initiative: ИН-006
 title: Переход в приложение банка — системный chooser ОС над ACTION_VIEW без предпроверки видимости
-status: proposed
+status: accepted
 author: solution-architecture
 stage: G6 (правка по ревью DEF-01/02/05)
 supersedes: —

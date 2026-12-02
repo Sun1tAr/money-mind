@@ -3,7 +3,7 @@ type: adr
 id: ADR-001
 initiative: ИН-006
 title: Единый диспетчер открытия способа оплаты по типу; внешние intent'ы вне WebView
-status: proposed
+status: accepted
 author: solution-architecture
 stage: G4b
 ---

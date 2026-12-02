@@ -3,7 +3,7 @@ type: adr
 id: ADR-002
 initiative: ИН-006
 title: Системный выбор приложений (установленных и банковских); package visibility; без своего справочника
-status: proposed
+status: accepted
 author: solution-architecture
 stage: G4b
 ---
