@@ -8,8 +8,8 @@
   "input": "state/input/ИН-004.md",
   "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
   "base": "feature/in-003-kosmetika-branding-nav@6a4331c",
-  "status": "waiting_human",
-  "waiting_hitl": "H3",
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-004/G1-c79156d.json", "evidence": ["docs/initiatives/ИН-004/ТЗ.md", "docs/tree.yaml#ИН-004"], "loops": 0, "at": "2026-12-02T06:20:00Z" },
     "G2": { "status": "passed", "verdict": "state/gates/ИН-004/G2-d396496.json", "evidence": ["customer/approvals/ИН-004-H2-r2.md"], "loops": 0, "at": "2026-12-02T06:25:00Z" }
@@ -17,7 +17,8 @@
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
     "H1": { "status": "recorded", "at": "2026-12-02T05:35:00Z", "by": "заказчик", "record": "customer/decisions/ИН-004-H1-answers.md" },
-    "H2": { "status": "approved", "at": "2026-12-02T06:25:00Z", "by": "заказчик", "record": "customer/approvals/ИН-004-H2-r2.md" }
+    "H2": { "status": "approved", "at": "2026-12-02T06:25:00Z", "by": "заказчик", "record": "customer/approvals/ИН-004-H2-r2.md" },
+    "H3": { "status": "approved", "at": "2026-12-02T06:40:00Z", "by": "заказчик", "record": "customer/approvals/ИН-004-H3.md" }
   },
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {},
