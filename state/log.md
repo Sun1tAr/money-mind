@@ -211,3 +211,5 @@
 | 2026-12-02T05:21:10Z | project-manager | `/b4e-start`: ИН-004 → `active` (явное подтверждение старта в чате); вход сохранён; ветка создана от `6a4331c` (main не содержит ИН-003, merge — человек); поток 1, stage `understanding` | `state/input/ИН-004.md`, `state/run.json`, `docs/tree.yaml` |
 | 2026-12-02T05:25:56Z | understanding | `tz`: ТЗ ИН-004 (draft), 4 направления НК-002/003/006/007; 4 вопроса заказчику (Q001–Q003 medium, Q004 low) | `docs/initiatives/ИН-004/ТЗ.md`, `customer/inbox.md` |
 | 2026-12-02T05:25:56Z | project-manager | G1 machine-verdict: `pass` (cfcdb99); H1 поставлен: ответы на ИН-004-Q001…Q004 | `state/gates/ИН-004/G1-cfcdb99.json` |
+| 2026-12-02T05:35:00Z | заказчик | H1: ответы на ИН-004-Q001…Q004 (сумма: фактическая в снепшоте закрытия; категория: одна из списка пользователя + фильтр; способ оплаты: переключатель трёх режимов; доходы = входящие) | чат |
+| 2026-12-02T05:35:00Z | project-manager | H1 зафиксирован; вопросы сняты из `inbox.md`; передача `understanding` на доработку ТЗ | `customer/decisions/ИН-004-H1-answers.md` |
