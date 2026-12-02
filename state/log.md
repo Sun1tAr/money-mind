@@ -347,3 +347,4 @@
 | 2026-12-02T13:27:16Z | implementer | ЗД-029: интеграция UI (PaymentOpener/CategoryService/мост, маршрут S5, стили); e2e 91/91, unit 250; commit 1ff38e3; ИК-040 | `src/ui/app.js`, `src/ui/index.html` |
 | 2026-12-02T13:29:06Z | implementer | ЗД-030: шаг e2e в CI уже реализован (cicd G5); ИК-041 (commit 1d8cc68); все 12 ЗД в review | `docs/tree.yaml` |
 | 2026-12-02T13:35:59Z | reviewer | G6: request_changes - DEF-01/02 (Blocker, банк/CHOOSE), DEF-03 (Major, FLAG_SECURE), DEF-04 (Minor), DEF-05 (Info); approve 9/12 ЗД | `docs/reviews/ИН-006/` |
+| 2026-12-02T13:38:06Z | project-manager | DEF-03 закрыт soft-исключением FLAG_SECURE (подписи Security Champion + PO) | `customer/decisions/ИН-006-FLAG_SECURE-exception.md` |
