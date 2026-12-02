@@ -223,3 +223,5 @@
 | 2026-12-02T06:05:00Z | project-manager | Блокер снят; ИН-004 → `in_progress`; повторный запуск `understanding` (r3) с исходным Task Packet | `state/run.json`, `state/packets/ИН-004-understanding-r3.md` |
 | 2026-12-02T06:10:00Z | understanding | `understanding` r3: Q005 закрыт в ТЗ (§2, §3, §4.3, §7, §8), scope узла ИН-004 уточнён; Handoff принят | `docs/initiatives/ИН-004/ТЗ.md`, `docs/tree.yaml` |
 | 2026-12-02T06:10:00Z | project-manager | G1 machine-verdict: `pass` (commit e5c7d38); H2 поставлен заказчику (согласование ТЗ) | `state/gates/ИН-004/G1-e5c7d38.json` |
+| 2026-12-02T06:15:00Z | заказчик | H2 (уточнение): §4.4 — скрытие способа оплаты у доходов в форме создания, редактирования и карточке | `customer/decisions/ИН-004-H2-clarification.md` |
+| 2026-12-02T06:15:00Z | project-manager | Уточнение зафиксировано (не согласие H2); запуск `understanding` (r4) на правку §4.4 | `state/packets/ИН-004-understanding-r4.md` |
