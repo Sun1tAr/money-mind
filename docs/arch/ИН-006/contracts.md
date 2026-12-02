@@ -23,7 +23,7 @@ stage: G4b (проект для H4b)
 | `CategoryService` | `rename(id, name)` | переименование; проверка непустоты, длины и уникальности (NOCASE) |
 | `CategoryService` | `remove(id)` | удаление; транзакция `category_id → NULL` + `DELETE` |
 | `AccountService` | `save(account)` | `paymentValue` режима `app` несёт идентификатор приложения (уточнение ИН-004) |
-| `ExternalNavigationPlugin` (новый) | `openUrl(url)` · `launchApp(appId)` · `listInstalledApps()` · `openBank(value)` | нативные операции ОС (intent, chooser, PackageManager) |
+| `ExternalNavigationPlugin` (новый) | `openUrl(url)` · `launchApp(appId)` · `listInstalledApps()` · `openBank(value)` | нативные операции ОС (intent, chooser без предпроверки, PackageManager) |
 
 Существующие методы (`CategoryService.list/create`, `AccountService.save`, `MonthViewService.build`,
 `Validation`) сохраняют совместимость; `listWithCounts` — дополнительный метод, `list` не меняется.
@@ -52,12 +52,15 @@ Account      { id, type, title, amountMinor,
 |---|---|---|---|
 | `link` | открыть URL в системном браузере (intent `ACTION_VIEW`) | `value` — абсолютный `http(s)` | `ok` / `no-handler` |
 | `app` | запустить приложение явным intent по идентификатору | `value` непустой | `ok` / `not-configured` / `no-handler` |
-| `bank` | неявный intent по реквизиту + системный chooser ОС | `value` непустой | `ok` / `not-configured` / `no-handler` |
+| `bank` | неявный intent `ACTION_VIEW` по реквизиту + системный chooser ОС, **без предпроверки `queryIntentActivities`**; реквизит в `ClipData` | `value` непустой | `ok` / `not-configured` / `no-handler` |
 | `null` | — | способ не задан | `not-configured` |
 
 - Для `app` применяется **явный** intent (целевой пакет = сохранённый идентификатор) — снижает риск
   перехвата (см. `threat-model.md` S1).
-- Для `bank` системный chooser формирует ОС; собственного справочника банков нет (Q002).
+- Для `bank` системный chooser формирует ОС; собственного справочника банков нет (Q002). **Предпроверка
+  `queryIntentActivities` не выполняется** — она фильтруется видимостью пакетов (Android 11+) и давала
+  ложный `no-handler`; chooser же видимостью не ограничен (DEF-02). Открытие (chooser) выполняет
+  `open`; внешний переход ОС выполняет **на выборе** пользователя, а не до него (DEF-01). См. `adr/006`.
 
 ## 4. Правила валидации (delta к ИН-004)
 
@@ -76,9 +79,11 @@ Account      { id, type, title, amountMinor,
 - Приложение однопользовательское, без учётной записи; разделения ролей нет. Граница доступа —
   устройство и app-private storage.
 - **Package visibility (Android 11+).** Для листа PICK приложение перечисляет приложения,
-  доступные системе. Используется узкий блок `<queries>` (намерения `ACTION_MAIN`/`CATEGORY_LAUNCHER`
-  и обработчики перехода в банк); `QUERY_ALL_PACKAGES` не запрашивается. См. `adr/002`,
-  `threat-model.md` I3.
+  доступные системе. Используется узкий блок `<queries>` (намерение `ACTION_MAIN`/`CATEGORY_LAUNCHER`);
+  `QUERY_ALL_PACKAGES` не запрашивается. См. `adr/002`, `threat-model.md` I2/TM-N8.
+- **Режим «Банк» не опирается на package visibility.** Системный chooser (`startActivity`) не
+  ограничен видимостью пакетов приложения, поэтому scheme `bank` в `<queries>` не объявляется, а
+  предпроверка `queryIntentActivities` отсутствует (DEF-02). См. `adr/006`.
 - Если система не вернула список — пустое состояние и «Повторить» (Q001), а не ошибка.
 
 ## 6. Ошибки
@@ -86,16 +91,20 @@ Account      { id, type, title, amountMinor,
 | Условие | Поведение |
 |---|---|
 | Способ оплаты не настроен | `PaymentOpener.open` → `not-configured`; тост «Способ оплаты не настроен», переход к форме счёта |
-| Нет обработчика intent | `no-handler`; пустое состояние листа CHOOSE/PICK |
+| Нет обработчика intent | `no-handler`; для `bank` — тост на S1 (реквизит уже скопирован в буфер), для PICK — пустое состояние листа |
 | Дублирующее имя категории | `Validation`/уникальный индекс; красная рамка, запись не выполняется |
 | Удаление категории без подтверждения | операция не выполняется (диалог D5 обязателен) |
 | Запись недоступна (ошибка драйвера) | состояние «Ошибка» + «Повторить» (наследуется ИН-001) |
 
 ## 7. Непроверенные допущения
 
-- **Формат deep link/intent банка** не стандартизован; при системном выборе (Q002) контракт
-  ограничен неявным intent + chooser. Конкретный action/URI — деталь реализации (G5). При
-  требовании конкретных банковских схем — новая ИН (свой справочник исключён Q002).
+- **Формат deep link/intent банка (F-03) — зафиксирован.** Action `android.intent.action.VIEW`; URI
+  `bank://pay?requisite=<percent-encoded реквизит>`; открытие — системный chooser ОС **без предпроверки**
+  `queryIntentActivities`; реквизит дополнительно в `ClipData`/буфере обмена (`adr/006`). Единого
+  Android-механизма «перевод в банк по реквизиту» не существует (SBP/SberPay/Tinkoff Pay — свои схемы
+  через SDK мерчанта; NSPK/СБП требует сгенерированного пейлоада). Поэтому достижимость перехода зависит
+  от наличия обработчика `bank://` на устройстве; проверка — ручная (F-02). При требовании поддержки
+  конкретных банков/SBP — **новая ИН** (свой справочник исключён Q002).
 - **Формат идентификатора приложения** (имя пакета vs компонент) — уточняется на G5.
 - Точные сигнатуры/язык (TS) уточняются на G5 (`decomposition`/`implementer`); здесь зафиксирован
   состав параметров и правил.

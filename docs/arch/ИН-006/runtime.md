@@ -56,8 +56,12 @@ docker compose -f infra/compose.local.yaml --profile prototype down
 
 ## 5. Android-манифест (delta)
 
-- **Package visibility:** блок `<queries>` для перечисления приложений (лист PICK) и разрешения
-  перехода в банк. `QUERY_ALL_PACKAGES` не запрашивается. См. `adr/002`, `contracts.md §5`.
+- **Package visibility:** узкий блок `<queries>` только для перечисления приложений листа PICK
+  (намерение `ACTION_MAIN`/`CATEGORY_LAUNCHER`). `QUERY_ALL_PACKAGES` не запрашивается. См. `adr/002`,
+  `contracts.md §5`.
+- **Переход в банк не требует `<queries>`:** системный chooser (`startActivity`) видимостью пакетов не
+  ограничен, предпроверка `queryIntentActivities` не выполняется — scheme `bank` в `<queries>` не
+  объявляется (правка G6; `adr/006`, DEF-02).
 - Компоненты навигации не экспортируются наружу; внешний контент в WebView не загружается
   (наследуется ИН-001).
 
