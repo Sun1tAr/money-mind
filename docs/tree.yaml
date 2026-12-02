@@ -935,3 +935,10 @@ nodes:
   test_refs:
   - tests/services/account-service.test.ts
   sbom_ref: null
+- id: ИК-027
+  type: ИК
+  parent: ЗД-009
+  commit: aa50b5a
+  test_refs:
+  - tests/ui/account-form.e2e.spec.ts
+  sbom_ref: null
