@@ -487,21 +487,24 @@ test('КП-015: создание счёта, отображение на S1 и �
 // (ЗД-022) поверх порта нативного моста `ExternalNavigation` (ЗД-021),
 // `CategoryService` (ЗД-024) и открывает маршрут S5 (ЗД-026); лист PICK
 // (ЗД-027) доступен через сервисы контекста, а режим «Банк» (ЗД-028) открывает
-// системный chooser ОС через `openBank` (без HTML-листа, ADR-006). Порт моста
-// подставляется точкой `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`):
+// собственный лист CHOOSE из встроенного справочника (`listBanks`, ADR-008).
+// Порт моста подставляется точкой `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`):
 // реальный `LocalPaymentOpener` композиции вызывает этот порт, вызовы фиксируются
-// в `window.__MM_NAV_CALLS__`, системный список приложений — `__MM_NAV_APPS__`.
-// Так проверяется интеграция без запуска ОС (внешние intent'ы — ручная проверка).
-// Покрываются КП-016, КП-020, КП-024, КП-028.
+// в `window.__MM_NAV_CALLS__`, системный список приложений — `__MM_NAV_APPS__`,
+// справочник банков — `__MM_NAV_BANKS__`. Так проверяется интеграция без запуска ОС
+// (внешние intent'ы — ручная проверка). Покрываются КП-016, КП-020, КП-024, КП-028.
 
 interface NavCall {
-  kind: 'openUrl' | 'launchApp' | 'openBank';
-  value: string;
+  kind: 'openUrl' | 'launchApp' | 'openBank' | 'listBanks';
+  value?: string;
+  bankId?: string;
 }
 
 interface NavOptions {
   /** Системный список приложений (лист PICK) — ответ `listInstalledApps`. */
   apps?: Array<{ id: string; label: string }>;
+  /** Справочник банков (лист CHOOSE) — ответ `listBanks`. */
+  banks?: Array<{ id: string; name: string; installed: boolean }>;
 }
 
 /**
@@ -511,18 +514,20 @@ interface NavOptions {
  */
 async function openAppWithNavigation(page: Page, seed: unknown, options: NavOptions = {}) {
   await page.addInitScript(
-    ({ seed, now, apps }) => {
+    ({ seed, now, apps, banks }) => {
       const w = window as unknown as {
         __MM_SEED__: unknown;
         __MM_NOW__: string;
-        __MM_NAV_CALLS__: Array<{ kind: string; value: string }>;
+        __MM_NAV_CALLS__: Array<{ kind: string; value?: string; bankId?: string }>;
         __MM_NAV_APPS__: unknown;
+        __MM_NAV_BANKS__: unknown;
         __MM_NAVIGATION__: unknown;
       };
       w.__MM_SEED__ = seed;
       w.__MM_NOW__ = now;
       w.__MM_NAV_CALLS__ = [];
       w.__MM_NAV_APPS__ = apps || [];
+      w.__MM_NAV_BANKS__ = banks || [];
       w.__MM_NAVIGATION__ = {
         async openUrl(url: string) {
           w.__MM_NAV_CALLS__.push({ kind: 'openUrl', value: url });
@@ -532,8 +537,12 @@ async function openAppWithNavigation(page: Page, seed: unknown, options: NavOpti
           w.__MM_NAV_CALLS__.push({ kind: 'launchApp', value: appId });
           return { ok: true };
         },
-        async openBank(value: string) {
-          w.__MM_NAV_CALLS__.push({ kind: 'openBank', value });
+        async listBanks() {
+          w.__MM_NAV_CALLS__.push({ kind: 'listBanks' });
+          return w.__MM_NAV_BANKS__;
+        },
+        async openBank(bankId: string, value: string) {
+          w.__MM_NAV_CALLS__.push({ kind: 'openBank', bankId, value });
           return { ok: true };
         },
         async listInstalledApps() {
@@ -541,7 +550,7 @@ async function openAppWithNavigation(page: Page, seed: unknown, options: NavOpti
         },
       };
     },
-    { seed, now: NOW, apps: options.apps || [] },
+    { seed, now: NOW, apps: options.apps || [], banks: options.banks || [] },
   );
   await page.goto(`${baseURL}/src/ui/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector(HOME_READY);
@@ -575,6 +584,12 @@ const SYSTEM_APPS = [
   { id: 'com.example.bank', label: 'Мобильный банк' },
 ];
 
+/** Справочник банков (лист CHOOSE, ADR-008): Сбер установлен, ВТБ — нет. */
+const BANK_DIRECTORY = [
+  { id: 'sberbank', name: 'Сбер', installed: true },
+  { id: 'vtb', name: 'ВТБ', installed: false },
+];
+
 /** Категории и связанные счета для КП-024 (S5). */
 const CAT_SEED = {
   categories: [
@@ -605,6 +620,7 @@ test('ЗД-029: композиция создаёт PaymentOpener, CategoryServi
       categoryRemove: typeof category?.remove === 'function',
       navOpenUrl: typeof nav?.openUrl === 'function',
       navLaunchApp: typeof nav?.launchApp === 'function',
+      navListBanks: typeof nav?.listBanks === 'function',
       navOpenBank: typeof nav?.openBank === 'function',
       navListApps: typeof nav?.listInstalledApps === 'function',
     };
@@ -618,6 +634,7 @@ test('ЗД-029: композиция создаёт PaymentOpener, CategoryServi
   expect(info.categoryRemove).toBe(true);
   expect(info.navOpenUrl).toBe(true);
   expect(info.navLaunchApp).toBe(true);
+  expect(info.navListBanks).toBe(true);
   expect(info.navOpenBank).toBe(true);
   expect(info.navListApps).toBe(true);
   expect(pageErrors).toEqual([]);
@@ -633,21 +650,33 @@ test('ЗД-029: index.html подключает стили ИН-006 (categories.
   expect(pageErrors).toEqual([]);
 });
 
-test('КП-016: кнопка-стрелка открывает способ оплаты по типу через нативный мост', async ({ page }) => {
-  await openAppWithNavigation(page, PAY_SEED, { apps: SYSTEM_APPS });
+test('КП-016/КП-019/КП-022: кнопка-стрелка открывает способ по типу через нативный мост', async ({ page }) => {
+  await openAppWithNavigation(page, PAY_SEED, { apps: SYSTEM_APPS, banks: BANK_DIRECTORY });
 
   await card(page, 'p-link').locator('.mm-payjump').click();
   await card(page, 'p-app').locator('.mm-payjump').click();
   await card(page, 'p-bank').locator('.mm-payjump').click();
 
-  // Действие однозначно определяется типом способа: link → браузер, app → приложение,
-  // bank → неявный intent с реквизитом (deep link `bank://pay?requisite=…`). [F-03]
+  // link → браузер, app → приложение (через порт); bank → CHOOSE из справочника (listBanks),
+  // без внешнего перехода (DEF-01).
   expect(await navCalls(page)).toEqual([
     { kind: 'openUrl', value: 'https://example.ru/pay/arenda' },
     { kind: 'launchApp', value: 'com.example.wallet' },
-    { kind: 'openBank', value: 'bank://pay?requisite=4111%201111%201111%201111' },
+    { kind: 'listBanks' },
   ]);
-  // Режим «Банк» открывает системный chooser ОС, а не HTML-лист (ADR-006, DEF-01/05).
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('#mm-bank-title')).toHaveText('Выберите банк');
+
+  await sheet.locator('[data-bank-pick="sberbank"]').click();
+
+  // Выбор банка → явный переход по пакету (`openBank(bankId, value)`, ADR-008).
+  expect(await navCalls(page)).toEqual([
+    { kind: 'openUrl', value: 'https://example.ru/pay/arenda' },
+    { kind: 'launchApp', value: 'com.example.wallet' },
+    { kind: 'listBanks' },
+    { kind: 'openBank', bankId: 'sberbank', value: '4111 1111 1111 1111' },
+  ]);
   await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });

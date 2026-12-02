@@ -147,10 +147,20 @@
 .mm-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .mm-filter-empty { padding: var(--space-8) var(--space-4); }
 
-/* ---------- ИН-006. Лист CHOOSE: иконка приложения банка (ЗД-028) ----------
+/* ---------- ИН-006. Лист CHOOSE: список банков из справочника (ЗД-028, ADR-008) ----------
    Тот же компонент строки списка (mm-applist, form.css), что и в листе PICK;
-   у приложения банка — акцентный фон иконки. Только токены ДС. */
+   у приложения банка — акцентный фон иконки. Неустановленный банк неактивен с видимой
+   текстовой подсказкой (состояние не передаётся одним цветом, UI §6). Только токены ДС. */
 .mm-applist__icon--bank { background: var(--accent-soft); color: var(--accent-text); }
+.mm-banklist .mm-applist__name { display: grid; gap: 2px; }
+.mm-banklist .mm-applist__item[disabled] { cursor: not-allowed; opacity: 0.65; }
+.mm-banklist .mm-applist__item[disabled]:hover { background: var(--surface-2); }
+.mm-applist__hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.mm-bank-missing { justify-self: stretch; }
 
 /* ---------- ИН-004. Кнопка-стрелка способа оплаты на карточке (ТР-011, КП-012) ----------
    Синяя круглая кнопка-стрелка того же размера, что и подтверждение, слева от него

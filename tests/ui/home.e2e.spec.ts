@@ -10,9 +10,10 @@
  * через диалог D2.
  *
  * ИН-006 (ЗД-028): КП-016…КП-019 (кнопка-стрелка открывает способ по типу через
- * `PaymentOpener.open`), КП-022/КП-023 (режим «Банк» — системный chooser ОС;
- * собственного справочника банков и HTML-листа нет; нет обработчика → тост на S1),
- * краевое «способ не настроен» (тост и переход к форме) и кнопка «Категории» → S5.
+ * `PaymentOpener.open`), КП-022/КП-023 (режим «Банк» — собственный лист CHOOSE из встроенного
+ * справочника: установленные банки активны; пустой справочник и «Моего банка нет в списке» →
+ * копирование реквизита; нет обработчика → тост на S1), краевое «способ не настроен»
+ * (тост и переход к форме) и кнопка «Категории» → S5.
  *
  * Проверка выполняется в реальном браузере (Playwright/Chromium): приложение
  * `src/ui/` загружается по HTTP, разметка и обработчики работают без подмены DOM.
@@ -27,10 +28,11 @@
  * `window.__MM_NOW__` (период 2026-11).
  *
  * `PaymentOpener` (ЗД-022) подставляется моком на границе порта (F-02) в
- * `window.mmApp.context.paymentOpener`: `open(method, value)` фиксирует вызовы и
- * возвращает заданный результат. Нативный мост в браузере не работает, поэтому внешние
- * переходы (браузер/приложение/chooser) подтверждаются вызовом порта, а не запуском
- * ОС; фактический запуск ОС — инструктированная ручная проверка на устройстве.
+ * `window.mmApp.context.paymentOpener`: `open(method, value, options?)` фиксирует вызовы и
+ * возвращает заданный результат (для режима «Банк» — `choose` со списком банков). Нативный мост
+ * в браузере не работает, поэтому внешние переходы (браузер/приложение/банк) подтверждаются
+ * вызовом порта, а не запуском ОС; фактический запуск ОС — инструктированная ручная проверка
+ * на устройстве. Реквизит листа CHOOSE копируется в буфер через точку `window.__MM_CLIPBOARD__`.
  *
  * Запуск (из каталога projects/money-mind):
  *   npx playwright test tests/ui/home.e2e.spec.ts
@@ -185,27 +187,50 @@ interface OpenerConfig {
   result?: unknown;
   /** Ответ `PaymentOpener.open` по методу; перекрывает `result`. */
   results?: Record<string, unknown>;
+  /** Режим «Банк» без `bankId` (первый вызов) — обычно `choose` со списком банков. */
+  bankChoose?: unknown;
+  /** Режим «Банк» с `bankId` (после выбора банка) — результат внешнего перехода. */
+  bankOpen?: unknown;
+}
+
+/** Вставленный в контекст мок `PaymentOpener` (с записью вызовов и буфера обмена). */
+interface OpenerHarnessWindow {
+  __MM_OPEN_CALLS__: Array<{ method: string; value: string; bankId?: string }>;
+  __MM_CLIP__: string[];
+  __MM_CLIPBOARD__: (text: string) => void;
+  __MM_OPENER__: OpenerConfig;
+  mmApp: { context: { paymentOpener?: unknown }; show: (n: string) => void };
 }
 
 /**
  * Вставляет мок `PaymentOpener` в контекст приложения и перемонтирует S1 (F-02):
- * `open` фиксирует вызовы в `window.__MM_OPEN_CALLS__` и возвращает заданный результат.
+ * `open(method, value, options?)` фиксирует вызовы в `window.__MM_OPEN_CALLS__` (включая
+ * `bankId` выбранного банка) и возвращает заданный результат. Буфер обмена подменяется точкой
+ * `window.__MM_CLIPBOARD__` (реквизит листа CHOOSE).
  */
 async function openHomeWithOpener(page: Page, seed: unknown, config: OpenerConfig = {}) {
   await openHome(page, seed);
   await page.evaluate((cfg: OpenerConfig) => {
-    const w = window as unknown as {
-      __MM_OPEN_CALLS__: Array<{ method: string; value: string }>;
-      __MM_OPENER__: OpenerConfig;
-      mmApp: { context: { paymentOpener?: unknown }; show: (n: string) => void };
-    };
+    const w = window as unknown as OpenerHarnessWindow;
     w.__MM_OPEN_CALLS__ = [];
+    w.__MM_CLIP__ = [];
+    w.__MM_CLIPBOARD__ = (text: string) => {
+      w.__MM_CLIP__.push(text);
+    };
     w.__MM_OPENER__ = cfg;
     w.mmApp.context.paymentOpener = {
-      async open(method: string, value: string) {
-        w.__MM_OPEN_CALLS__.push({ method, value });
-        const results = w.__MM_OPENER__.results || {};
-        return results[method] ?? w.__MM_OPENER__.result ?? { ok: true };
+      async open(method: string, value: string, options?: { bankId?: string }) {
+        const record: { method: string; value: string; bankId?: string } = { method, value };
+        if (options && options.bankId) record.bankId = options.bankId;
+        w.__MM_OPEN_CALLS__.push(record);
+        const cfg = w.__MM_OPENER__;
+        // Режим «Банк»: без `bankId` — `choose` (список банков), с `bankId` — внешний переход.
+        if (method === 'bank') {
+          const bankResult = options && options.bankId ? cfg.bankOpen : cfg.bankChoose;
+          if (bankResult !== undefined) return bankResult;
+        }
+        const results = cfg.results || {};
+        return results[method] ?? cfg.result ?? { ok: true };
       },
     };
     w.mmApp.show('home');
@@ -216,8 +241,12 @@ async function openHomeWithOpener(page: Page, seed: unknown, config: OpenerConfi
 /** Зафиксированные вызовы `PaymentOpener.open`. */
 const openCalls = (page: Page) =>
   page.evaluate(() => (window as unknown as {
-    __MM_OPEN_CALLS__: Array<{ method: string; value: string }>;
+    __MM_OPEN_CALLS__: Array<{ method: string; value: string; bankId?: string }>;
   }).__MM_OPEN_CALLS__);
+
+/** Зафиксированные копирования в буфер (лист CHOOSE). */
+const clipCalls = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __MM_CLIP__: string[] }).__MM_CLIP__);
 
 // --- КП-007: фильтр счетов по категории ---------------------------------------
 
@@ -340,31 +369,109 @@ test('КП-018: способ «Приложение» запускает при�
   ]);
 });
 
-test('КП-019/КП-022: способ «Банк» открывает системный chooser одним вызовом openBank, без HTML-листа', async ({ page }) => {
-  await openHomeWithOpener(page, PAY_SEED);
+/** Справочник банков для листа CHOOSE: смешанные installed (сортировка «установленные первыми»). */
+const BANK_OPTIONS = [
+  { id: 'sberbank', name: 'Сбер', installed: true },
+  { id: 'vtb', name: 'ВТБ', installed: false },
+  { id: 'tbank', name: 'Т-Банк', installed: true },
+];
+
+test('КП-019/КП-023: способ «Банк» открывает собственный лист CHOOSE из справочника', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, {
+    bankChoose: { ok: false, reason: 'choose', options: BANK_OPTIONS },
+  });
 
   await card(page, 'p-bank').locator('.mm-payjump').click();
 
-  // Переход выполняет ОС через `openBank` (системный chooser); собственного HTML-листа нет (DEF-05).
+  // Внешнего перехода нет: `open('bank', value)` вернул список для CHOOSE (ADR-008, DEF-01).
+  expect(await openCalls(page)).toEqual([{ method: 'bank', value: '4111 1111 1111 1111' }]);
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('#mm-bank-title')).toHaveText('Выберите банк');
+  // Сортировка «установленные первыми»: неустановленный ВТБ уходит вниз.
+  await expect(sheet.locator('[data-bank-list] .mm-applist__item')).toHaveText([
+    'Сбер',
+    'Т-Банк',
+    'ВТБ Приложение не установлено',
+  ]);
+  // Установленные активны, неустановленный — неактивен с видимой подсказкой (КП-023).
+  await expect(sheet.locator('[data-bank-pick="sberbank"]')).toBeEnabled();
+  await expect(sheet.locator('[data-bank-pick="vtb"]')).toBeDisabled();
+  await expect(sheet.locator('[data-bank-pick="vtb"] .mm-applist__hint'))
+    .toHaveText('Приложение не установлено');
+  expect(pageErrors).toEqual([]);
+});
+
+test('КП-022: выбор установленного банка выполняет внешний переход по пакету (bankId)', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, {
+    bankChoose: { ok: false, reason: 'choose', options: BANK_OPTIONS },
+  });
+
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+  await page.locator('dialog.mm-sheet[open] [data-bank-pick="sberbank"]').click();
+
+  // Второй вызов — явный переход по идентификатору банка; лист закрыт, тоста нет.
   expect(await openCalls(page)).toEqual([
     { method: 'bank', value: '4111 1111 1111 1111' },
+    { method: 'bank', value: '4111 1111 1111 1111', bankId: 'sberbank' },
   ]);
   await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
   await expect(page.locator('.b4-toast')).toHaveCount(0);
   await expect(page.locator('#view-home')).toBeVisible();
+  expect(pageErrors).toEqual([]);
 });
 
-test('КП-023/DEF-01: нет обработчика bank → тост на S1, приложение не падает', async ({ page }) => {
-  await openHomeWithOpener(page, PAY_SEED, { results: { bank: { ok: false, reason: 'no-handler' } } });
+test('КП-023: пустой/нечитаемый справочник → пустое состояние и копирование реквизита', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, {
+    results: { bank: { ok: false, reason: 'choose', options: [] } },
+  });
 
   await card(page, 'p-bank').locator('.mm-payjump').click();
 
-  // Реквизит уже в буфере: тост предлагает вставить его в приложении банка (ADR-006).
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-bank-empty] .mm-empty__title')).toHaveText('Список банков недоступен');
+  await expect(sheet.locator('[data-bank-list]')).toBeHidden();
+
+  await sheet.locator('[data-bank-copy]').click();
+
+  // Реквизит в буфере, внешнего перехода нет.
+  await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
+  await expect(page.locator('.b4-toast--success .b4-alert__title')).toHaveText('Реквизит скопирован');
+  expect(await clipCalls(page)).toEqual(['4111 1111 1111 1111']);
+  expect(await openCalls(page)).toEqual([{ method: 'bank', value: '4111 1111 1111 1111' }]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('КП-023: «Моего банка нет в списке» копирует реквизит без внешнего перехода', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, {
+    bankChoose: { ok: false, reason: 'choose', options: BANK_OPTIONS },
+  });
+
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+  await page.locator('dialog.mm-sheet[open] [data-bank-missing]').click();
+
+  await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
+  await expect(page.locator('.b4-toast--success .b4-alert__title')).toHaveText('Реквизит скопирован');
+  expect(await clipCalls(page)).toEqual(['4111 1111 1111 1111']);
+  expect(await openCalls(page)).toEqual([{ method: 'bank', value: '4111 1111 1111 1111' }]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('КП-022/TM-N10: нет обработчика после выбора банка → тост на S1, приложение не падает', async ({ page }) => {
+  await openHomeWithOpener(page, PAY_SEED, {
+    bankChoose: { ok: false, reason: 'choose', options: BANK_OPTIONS },
+    bankOpen: { ok: false, reason: 'no-handler' },
+  });
+
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+  await page.locator('dialog.mm-sheet[open] [data-bank-pick="sberbank"]').click();
+
+  // Реквизит уже в буфере нативным слоем: тост предлагает вставить его в приложении банка.
   await expect(page.locator('.b4-toast--error .b4-alert__title'))
     .toHaveText('Нет приложения, обрабатывающего переход');
   await expect(page.locator('.b4-toast--error .b4-alert__text'))
     .toHaveText('Реквизит скопирован — вставьте его в приложении банка.');
-  // Ни HTML-листа, ни падения: остаёмся на S1.
   await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
   await expect(page.locator('#view-home')).toBeVisible();
   expect(pageErrors).toEqual([]);

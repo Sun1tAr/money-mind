@@ -12,10 +12,11 @@
  * `docs/ui/ИН-004/prototype/`.
  * ИН-006 (ЗД-028): docs/ui/ИН-006/UI-спецификация.md §3 (S1, CHOOSE), §5 (тексты),
  * §6 (доступность); ТР-015…ТР-018, ТР-021, ТР-022; КП-016…КП-019, КП-022, КП-023;
- * РШ-004, РШ-008; прототип `docs/ui/ИН-006/prototype/`. Кнопка-стрелка вызывает
- * `PaymentOpener.open` по типу счёта (link → браузер, app → приложение, bank →
- * системный chooser ОС, ADR-006); способ не настроен → тост и переход к форме;
- * кнопка «Категории» ведёт к S5.
+ * РШ-004, РШ-008; ADR-008; прототип `docs/ui/ИН-006/prototype/`. Кнопка-стрелка вызывает
+ * `PaymentOpener.open` по типу счёта (link → браузер, app → приложение, bank → собственный
+ * лист CHOOSE из встроенного справочника, ADR-008); выбор банка → внешний переход по пакету;
+ * «Моего банка нет в списке»/пустой справочник → копирование реквизита и подсказка;
+ * способ не настроен → тост и переход к форме; кнопка «Категории» ведёт к S5.
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации). Цвета/шрифты — только токены ДС.
@@ -190,6 +191,131 @@ function cardMarkup(occurrence, categoryNames) {
         <span class="b4-badge b4-badge--success mm-done-badge">${doneLabel}</span>
       </span>
     </article>`;
+}
+
+/* =========================================================================
+   Лист CHOOSE — выбор банка из встроенного справочника (ЗД-028, ADR-008).
+   -------------------------------------------------------------------------
+   Собственный HTML-лист (`mm-sheet`, как PICK), а не системный chooser ОС.
+   Список формируется из `BankInfo[]`, полученного от `PaymentOpener` (из
+   встроенного справочника): установленные банки активны, остальные неактивны
+   с видимой текстовой подсказкой «Приложение не установлено»; сортировка
+   «установленные первыми». Пустой/нечитаемый справочник и действие «Моего
+   банка нет в списке» копируют реквизит в буфер — внешнего перехода нет.
+   ========================================================================= */
+
+/**
+ * Копирует реквизит в буфер обмена. Точка подстановки `window.__MM_CLIPBOARD__`
+ * (как `__MM_SEED__`) — для сквозной проверки без реального буфера; вне неё используется
+ * `navigator.clipboard`. Недоступность буфера не мешает показать подсказку (реквизит
+ * пользователь может вставить вручную). Реквизит в логи не пишется (TM-N3).
+ */
+function copyRequisite(value) {
+  const text = String(value ?? '');
+  if (typeof window === 'undefined') return;
+  if (typeof window.__MM_CLIPBOARD__ === 'function') {
+    window.__MM_CLIPBOARD__(text);
+    return;
+  }
+  try {
+    const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : null;
+    if (clipboard && typeof clipboard.writeText === 'function') {
+      const result = clipboard.writeText(text);
+      if (result && typeof result.catch === 'function') result.catch(() => {});
+    }
+  } catch {
+    /* буфер недоступен — реквизит всё равно можно вставить вручную */
+  }
+}
+
+/** Разметка строки банка в листе CHOOSE: имя + подсказка у неустановленных. [ТР-018, КП-019/023] */
+function bankRowHtml(bank) {
+  const installed = bank.installed === true;
+  return `
+      <li>
+        <button class="mm-applist__item${installed ? '' : ' is-disabled'}" type="button"
+                data-bank-pick="${escapeHtml(bank.id)}"${installed ? '' : ' disabled aria-disabled="true"'}>
+          <span class="mm-applist__icon mm-applist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span>
+          <span class="mm-applist__name">
+            <span>${escapeHtml(bank.name)}</span>
+            ${installed ? '' : '<span class="mm-applist__hint">Приложение не установлено</span>'}
+          </span>
+        </button>
+      </li>`;
+}
+
+/**
+ * Открывает лист CHOOSE и добавляет его в `document.body`.
+ *
+ * @param {object} options
+ * @param {Array<{id: string, name: string, installed: boolean}>} options.banks — список из справочника.
+ * @param {(bankId: string) => void} [options.onPick] — выбор установленного банка.
+ * @param {() => void} [options.onMissing] — «Моего банка нет в списке» / пустой справочник (копирование).
+ * @returns {HTMLDialogElement} созданный диалог листа.
+ */
+function openBankSheet({ banks = [], onPick, onMissing } = {}) {
+  const list = Array.isArray(banks) ? banks.slice() : [];
+  // «Установленные первыми» (contracts §2) — устойчивая сортировка сохраняет порядок справочника.
+  list.sort((a, b) => Number(b.installed === true) - Number(a.installed === true));
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'b4-modal mm-sheet';
+  dialog.setAttribute('aria-labelledby', 'mm-bank-title');
+  dialog.innerHTML = `
+    <div class="b4-modal__head">
+      <h2 class="b4-modal__title" id="mm-bank-title">Выберите банк</h2>
+      <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-close aria-label="Закрыть">
+        <svg class="b4-icon"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="b4-modal__body">
+      <p class="b4-small b4-muted">Банки из встроенного справочника приложения. Список работает офлайн.</p>
+      <ul class="mm-applist mm-banklist" data-bank-list${list.length ? '' : ' hidden'}></ul>
+      <div class="mm-empty" data-bank-empty${list.length ? ' hidden' : ''}>
+        <span class="b4-icon-tile"><svg class="b4-icon b4-icon--24"><use href="#i-wallet"/></svg></span>
+        <p class="mm-empty__title">Список банков недоступен</p>
+        <p class="mm-empty__text">Скопируйте реквизит и вставьте его в приложении своего банка.</p>
+        <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-bank-copy>
+          <svg class="b4-icon"><use href="#i-file"/></svg> Скопировать реквизит
+        </button>
+      </div>
+    </div>
+    <div class="b4-modal__foot">
+      <button class="b4-btn b4-btn--ghost b4-btn--block mm-bank-missing" type="button" data-bank-missing>
+        Моего банка нет в списке
+      </button>
+      <button class="b4-btn b4-btn--secondary" type="button" data-close>Отмена</button>
+    </div>`;
+  document.body.appendChild(dialog);
+
+  const listEl = dialog.querySelector('[data-bank-list]');
+  if (list.length) {
+    listEl.innerHTML = list.map(bankRowHtml).join('');
+  }
+
+  const close = () => dialog.close();
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+  dialog.addEventListener('close', () => dialog.remove());
+  for (const button of dialog.querySelectorAll('[data-close]')) {
+    button.addEventListener('click', close);
+  }
+  listEl.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-bank-pick]');
+    if (!button || button.disabled) return;
+    if (typeof onPick === 'function') onPick(button.dataset.bankPick);
+    close();
+  });
+  const missing = () => {
+    if (typeof onMissing === 'function') onMissing();
+    close();
+  };
+  dialog.querySelector('[data-bank-missing]').addEventListener('click', missing);
+  dialog.querySelector('[data-bank-copy]').addEventListener('click', missing);
+
+  dialog.showModal();
+  return dialog;
 }
 
 /** Каркас экрана S1: панель, блоки состояний, фильтр, список, кнопка создания. */
@@ -443,11 +569,11 @@ export async function mountHome(root, ctx) {
   }
 
   /** Вызывает `PaymentOpener.open` по типу; отсутствие сервиса/сбой → безопасный результат. */
-  async function openPayment(method, value) {
+  async function openPayment(method, value, options) {
     const opener = ctx.paymentOpener;
     if (!opener || typeof opener.open !== 'function') return { ok: false, reason: 'no-handler' };
     try {
-      const result = await opener.open(method, value);
+      const result = await opener.open(method, value, options);
       return result && typeof result === 'object' ? result : { ok: false, reason: 'no-handler' };
     } catch {
       return { ok: false, reason: 'denied' };
@@ -462,31 +588,63 @@ export async function mountHome(root, ctx) {
   }
 
   /**
-   * Кнопка-стрелка: открыть способ оплаты по типу счёта. [ТР-015…ТР-018, ТР-021, КП-016…КП-019, КП-022]
+   * Тосты отказа внешнего перехода в банк (`no-handler`). [КП-022, КП-023, TM-N10]
+   * Реквизит нативный слой уже положил в буфер (ADR-008) — подсказываем вставить вручную.
+   */
+  function bankNoHandler() {
+    toast('error', 'Нет приложения, обрабатывающего переход',
+      'Реквизит скопирован — вставьте его в приложении банка.');
+  }
+
+  /** «Моего банка нет в списке»/пустой справочник: копирование реквизита и подсказка (внешнего перехода нет). */
+  function copyRequisiteAndNotify(value) {
+    copyRequisite(value);
+    toast('success', 'Реквизит скопирован', 'Вставьте его в приложении банка.');
+  }
+
+  /**
+   * Кнопка-стрелка: открыть способ оплаты по типу счёта. [ТР-015…ТР-018, ТР-021/022, КП-016…КП-023]
    *
    * Действие однозначно определяется `paymentMethod`: link → системный браузер, app → приложение,
-   * bank → системный chooser ОС (ADR-006). Для `bank` переход выполняет ОС на выборе пользователя:
-   * `PaymentOpener.open('bank', value)` вызывает `openBank` один раз и открывает chooser, а не
-   * предварительную «проверку настройки» (DEF-01); собственного HTML-листа CHOOSE нет (DEF-05).
-   * Пустой реквизит → `not-configured` (тост и форма счёта); нет обработчика (`no-handler`) для
-   * `bank` → тост с напоминанием о скопированном реквизите (реквизит уже в буфере, ADR-006).
+   * bank → `open('bank', value)` возвращает `choose` со списком банков из встроенного справочника —
+   * открывается собственный лист CHOOSE (не системный chooser; ADR-008, DEF-01/DEF-05). Выбор банка
+   * → `open('bank', value, {bankId})` выполняет внешний переход по пакету; нет обработчика →
+   * тост с напоминанием о скопированном реквизите. Пустой реквизит → `not-configured`
+   * (тост и форма счёта).
    */
   async function openPayMethod(method, value, id, title) {
     const result = await openPayment(method, value);
-    if (result.ok === false) {
-      if (result.reason === 'not-configured') {
-        payNotConfigured(id, title);
-        return;
-      }
-      if (method === 'bank') {
-        // Chooser ОС не нашёл обработчика `bank://` — реквизит уже скопирован в буфер. [ADR-006, TM-N10]
-        toast('error', 'Нет приложения, обрабатывающего переход',
-          'Реквизит скопирован — вставьте его в приложении банка.');
-        return;
-      }
-      toast('error', 'Не удалось открыть способ оплаты',
-        'На устройстве нет приложения, обрабатывающего этот переход.');
+    if (result.ok === true) return;
+    if (result.reason === 'choose') {
+      // Список банков из справочника: установленные активны, остальные неактивны (КП-019/023).
+      openBankSheet({
+        banks: Array.isArray(result.options) ? result.options : [],
+        onPick: (bankId) => openSelectedBank(value, bankId, id, title),
+        onMissing: () => copyRequisiteAndNotify(value),
+      });
+      return;
     }
+    if (result.reason === 'not-configured') {
+      payNotConfigured(id, title);
+      return;
+    }
+    if (method === 'bank') {
+      bankNoHandler();
+      return;
+    }
+    toast('error', 'Не удалось открыть способ оплаты',
+      'На устройстве нет приложения, обрабатывающего этот переход.');
+  }
+
+  /** Внешний переход по выбранному банку (`open('bank', value, {bankId})`). [КП-022] */
+  async function openSelectedBank(value, bankId, id, title) {
+    const result = await openPayment('bank', value, { bankId });
+    if (result.ok === true) return;
+    if (result.reason === 'not-configured') {
+      payNotConfigured(id, title);
+      return;
+    }
+    bankNoHandler();
   }
 
   // Клики экрана: подтверждение, способ оплаты, фильтр, показ подтверждённых, создание.
