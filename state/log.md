@@ -321,3 +321,4 @@
 | 2026-12-02T11:42:27Z | project-manager | G3 pass (commit 573b2fd); ИН-006: этап requirements | `state/gates/ИН-006/G3-573b2fd.json` |
 | 2026-12-02T11:45:10Z | requirements | ИН-006: дерево БЦ 5 / СЦ 5 / ТР 13 / КП 13 (36 узлов); gen-views --check=0 (42 узла) | `docs/tree.yaml` |
 | 2026-12-02T11:50:53Z | solution-ui | ИН-006: UI-спецификация + прототип (8 экранов, покрытие КП-016..028); прототип проверен в compose (HTTP 200) | `docs/ui/ИН-006/` |
+| 2026-12-02T11:54:15Z | project-manager | H4a rejected (ИН-006, rev 1): замечание - высота селекта «Категория» до уровня кнопок; возврат в solution-ui | `customer/approvals/ИН-006-H4a.md` |

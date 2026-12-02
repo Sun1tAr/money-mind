@@ -2,17 +2,27 @@
   "schema": "b4e/run@4",
   "project": "money-mind",
   "initiative": "ИН-006",
-  "flow": 1,
+  "flow": 2,
   "stage": "solution_ui",
   "entry": "planned",
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
   "base": "main",
-  "status": "waiting_human",
-  "waiting_hitl": "H4a",
-  "gates": { "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "loops": 1, "at": "2026-12-02T11:34:35Z" }, "G2": { "status": "passed", "verdict": "state/gates/ИН-006/G2-0c3c258.json", "loops": 0, "at": "2026-12-02T11:38:42Z" }, "G3": { "status": "passed", "verdict": "state/gates/ИН-006/G3-573b2fd.json", "loops": 0, "at": "2026-12-02T11:42:06Z" } },
+  "status": "in_progress",
+  "waiting_hitl": null,
+  "gates": {
+    "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "evidence": ["docs/initiatives/ИН-006/ТЗ.md"], "loops": 1, "at": "2026-12-02T11:34:35Z" },
+    "G2": { "status": "passed", "verdict": "state/gates/ИН-006/G2-0c3c258.json", "evidence": ["customer/approvals/ИН-006-H2.md"], "loops": 0, "at": "2026-12-02T11:38:42Z" },
+    "G3": { "status": "passed", "verdict": "state/gates/ИН-006/G3-573b2fd.json", "evidence": ["docs/initiatives/ИН-006/readers.md", "customer/approvals/ИН-006-H3.md"], "loops": 0, "at": "2026-12-02T11:42:06Z" },
+    "G4a": { "status": "not_run", "verdict": null, "evidence": [], "loops": 1, "at": null }
+  },
   "budgets": "configs/gate-budgets.yaml",
-  "hitl": { "H5": { "decision": "customer/decisions/ИН-006-H5.md", "at": "2026-12-02T11:28:39Z" }, "H2": { "approval": "customer/approvals/ИН-006-H2.md", "at": "2026-12-02T11:38:27Z" }, "H3": { "approval": "customer/approvals/ИН-006-H3.md", "at": "2026-12-02T11:41:50Z" } },
+  "hitl": {
+    "H5": { "status": "approved", "rev": 1, "at": "2026-12-02T11:28:39Z", "by": "PO", "record": "customer/decisions/ИН-006-H5.md" },
+    "H2": { "status": "approved", "rev": 1, "at": "2026-12-02T11:38:27Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H2.md" },
+    "H3": { "status": "approved", "rev": 1, "at": "2026-12-02T11:41:50Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H3.md" },
+    "H4a": { "status": "rejected", "rev": 1, "at": "2026-12-02T11:53:55Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H4a.md" }
+  },
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {},
   "stability": { "open": 0, "closed": 0, "registry": null },
@@ -21,5 +31,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T11:50:45Z"
+  "updated_at": "2026-12-02T11:53:55Z"
 }
