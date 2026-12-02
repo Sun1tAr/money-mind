@@ -308,3 +308,4 @@
 | 2026-12-02T10:50:00Z | project-manager | По решению заказчика: `docs/tree.yaml` восстановлен из commit `7047462`; убраны вернувшиеся дубли ИН-003; `gen-views --check`=0; правило о fetch/pull базовой ветки внесено в `AGENTS.md` (без коммита) | `docs/tree.yaml`, `AGENTS.md` |
 | 2026-12-02T10:50:00Z | archive | snapshot ИН-004: 38 docs + 15 customer → `archive/ИН-004/`; тонкая ссылка, индексы, `meta.yaml`, `accumulator-snapshot.yaml`; Handoff принят | `archive/ИН-004/` |
 | 2026-12-02T10:50:00Z | project-manager | G7 machine-verdict: `pass`; ИН-004 → `archived`; `run.json` → `idle`; коммит `b4e(ИН-004/G7): archived` | `state/gates/ИН-004/G7-e748425.json`, `state/run.json` |
+| 2026-12-02T11:26:46Z | accumulator | НК-014: intake ACCUMULATE (enhancement/arch, related ИН-005); пересечение с НК-011/НК-013 отмечено | `state/accumulator.yaml` |
