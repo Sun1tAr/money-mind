@@ -361,3 +361,4 @@
 | 2026-12-02T18:29:59Z | project-manager | G6 pass (commit 656f715); ИН-006 -> acceptance; H6 поставлен (локальная приёмка) | `state/gates/ИН-006/G6-656f715.json` |
 | 2026-12-02T18:36:49Z | project-manager | H6 pass (commit 656f715): локальная приёмка ИН-006; релиз state/releases/ИН-006-656f715.yaml; ИН -> stabilizing; H7 поставлен | `state/releases/ИН-006-656f715.yaml` |
 | 2026-12-02T18:46:56Z | project-manager | ДФ-001 (e2e не переносим в CI: toast.e2e.spec.ts:165, Brand/... вне репозитория; вскрыто шагом e2e НК-010); ИН-006 -> active; fix запущен | `state/stability/ИН-006.yaml` |
+| 2026-12-02T18:48:31Z | implementer | ДФ-001 fix: toast.e2e.spec.ts - skip при отсутствии контурного DS-источника (CI-переносимость); e2e 90/90; commit 24765e4 | `tests/ui/toast.e2e.spec.ts` |
