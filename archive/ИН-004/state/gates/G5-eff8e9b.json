@@ -1,0 +1,33 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G5",
+  "initiative": "ИН-004",
+  "commit": "eff8e9b",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-004: status=active, ожидается ['active']"
+      },
+      {
+        "id": "tasks",
+        "ok": true,
+        "detail": "docs/views/ИН-004/Задачи.md"
+      },
+      {
+        "id": "gen_views",
+        "ok": true,
+        "detail": "OK: 72 узлов; ИН: ИН-001 [archived], ИН-002 [planned], ИН-003 [archived], ИН-004 [active], ИН-005 [planned]\nНК: new 4 (зависших 0), triaged 0"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-02T07:19:02Z"
+}

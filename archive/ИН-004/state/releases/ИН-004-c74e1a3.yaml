@@ -1,0 +1,10 @@
+schema: b4e/release@1
+initiative: ИН-004
+commit: c74e1a3
+branch: feature/in-004-podtverzhdenie-summa-tegi-oplata
+workflow: "GitHub Actions: сборка APK при слиянии в main → GitHub Release"
+contours: ["github-release"]
+published_at: null
+note: >-
+  H6 принят заказчиком (2026-12-02). Публикация выполняется человеком: слияние ветки в `main`
+  запускает сборку `app-release.apk` и публикацию в GitHub Releases; после установки — H7.

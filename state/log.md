@@ -305,3 +305,6 @@
 | 2026-12-02T10:45:00Z | project-manager | G7 (базовый): `fail` (нет `archive/ИН-004/docs`); `accumulator` triage — НК по ИН-004 нет; `cicd` finalize — guides↔infra ок, stage n/a | `state/gates/ИН-004/G7-1e1ca13.json` |
 | 2026-12-02T10:45:00Z | archive | snapshot `FAILED` до переноса: `gen-views.py` невалиден — дубль `ТР-007`, `ИК-027`→`ЗД-014`, `ЗД-011` без `write_files`; `--archive` требует `released` | — |
 | 2026-12-02T10:45:00Z | project-manager | §11: причина — merge `dd7e59d` (слияние `main` в ветку ИН-004, человек) вернул устаревшие узлы ИН-003; закрытие ИН-004 приостановлено; эскалация заказчику (merge/push — за человеком) | `docs/tree.yaml` |
+| 2026-12-02T10:50:00Z | project-manager | По решению заказчика: `docs/tree.yaml` восстановлен из commit `7047462`; убраны вернувшиеся дубли ИН-003; `gen-views --check`=0; правило о fetch/pull базовой ветки внесено в `AGENTS.md` (без коммита) | `docs/tree.yaml`, `AGENTS.md` |
+| 2026-12-02T10:50:00Z | archive | snapshot ИН-004: 38 docs + 15 customer → `archive/ИН-004/`; тонкая ссылка, индексы, `meta.yaml`, `accumulator-snapshot.yaml`; Handoff принят | `archive/ИН-004/` |
+| 2026-12-02T10:50:00Z | project-manager | G7 machine-verdict: `pass`; ИН-004 → `archived`; `run.json` → `idle`; коммит `b4e(ИН-004/G7): archived` | `state/gates/ИН-004/G7-e748425.json`, `state/run.json` |
