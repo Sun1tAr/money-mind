@@ -230,3 +230,5 @@
 | 2026-12-02T06:25:00Z | заказчик | H2 approved: «yes» (ТЗ ИН-004 согласовано, ревизия 2) | `customer/approvals/ИН-004-H2-r2.md` |
 | 2026-12-02T06:25:00Z | project-manager | H2 зафиксирован; `waiting_hitl` очищен; прогон G2 | `state/run.json` |
 | 2026-12-02T06:25:00Z | project-manager | G2 machine-verdict: `pass` (commit d396496); поток 1 → `back_translation` | `state/gates/ИН-004/G2-d396496.json` |
+| 2026-12-02T06:30:00Z | back-translation | `back_translation`: `readers.md` (24 утверждения, 9 added_by_tz, расхождение R1); Handoff принят | `docs/initiatives/ИН-004/readers.md` |
+| 2026-12-02T06:35:00Z | project-manager | H3 поставлен заказчику: подтверждение обратного перевода + расхождение R1 | `docs/initiatives/ИН-004/readers.md` |
