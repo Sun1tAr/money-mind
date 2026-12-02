@@ -363,7 +363,8 @@ function createLazyNavigation(load) {
   return {
     openUrl: async (url) => (await resolve()).openUrl(url),
     launchApp: async (appId) => (await resolve()).launchApp(appId),
-    openBank: async (value) => (await resolve()).openBank(value),
+    listBanks: async () => (await resolve()).listBanks(),
+    openBank: async (bankId, value) => (await resolve()).openBank(bankId, value),
     listInstalledApps: async () => (await resolve()).listInstalledApps(),
   };
 }

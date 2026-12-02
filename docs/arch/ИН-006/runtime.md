@@ -28,8 +28,8 @@ Capacitor 6.x, nginx alpine, Python 3.x.
 **Новое ИН-006:**
 - **Playwright** (уже используется локально для `tests/ui/*.e2e.spec.ts`, скрипт `test:e2e`) —
   теперь запускается в CI; в CI устанавливается браузер (`npx playwright install --with-deps chromium`).
-- **Нативный мост** (`ExternalNavigationPlugin`): новых сервисов рантайма не вводит; код собирается
-  в APK вместе с оболочкой.
+- **Нативный мост** (`ExternalNavigationPlugin`): новых сервисов рантайма не вводит; код и ресурс
+  справочника банков (`assets/bank-directory.json`) собираются в APK вместе с оболочкой.
 
 ## 3. Локальная разработка (compose) — без изменений
 
@@ -56,12 +56,13 @@ docker compose -f infra/compose.local.yaml --profile prototype down
 
 ## 5. Android-манифест (delta)
 
-- **Package visibility:** узкий блок `<queries>` только для перечисления приложений листа PICK
-  (намерение `ACTION_MAIN`/`CATEGORY_LAUNCHER`). `QUERY_ALL_PACKAGES` не запрашивается. См. `adr/002`,
-  `contracts.md §5`.
-- **Переход в банк не требует `<queries>`:** системный chooser (`startActivity`) видимостью пакетов не
-  ограничен, предпроверка `queryIntentActivities` не выполняется — scheme `bank` в `<queries>` не
-  объявляется (правка G6; `adr/006`, DEF-02).
+- **Package visibility:** узкий блок `<queries>` — launcher-намерение для листа PICK
+  (`ACTION_MAIN`/`CATEGORY_LAUNCHER`) **и** точечные `<package>` по каждому банку встроенного
+  справочника (для определения «установлен» и явного intent). `QUERY_ALL_PACKAGES` не запрашивается.
+  См. `adr/008`, `contracts.md §5`.
+- **Справочник банков — ресурс поставки:** `android/app/src/main/assets/bank-directory.json`
+  включается в APK (офлайн, `adr/008`); обновление — релизом. Загрузка/валидация — нативный мост
+  (`ExternalNavigationPlugin`).
 - Компоненты навигации не экспортируются наружу; внешний контент в WebView не загружается
   (наследуется ИН-001).
 

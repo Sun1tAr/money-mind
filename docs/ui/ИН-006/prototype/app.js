@@ -487,13 +487,36 @@
       show('view-edit');
     }
 
+    /* CHOOSE — собственный лист со списком банков из встроенного справочника (ADR-008).
+       Установленные банки активны (тап → BA); остальные неактивны с видимой подсказкой
+       «Приложение не установлено». «Моего банка нет в списке» и пустое состояние → копирование
+       реквизита (внешнего перехода нет). Системный chooser ОС не используется. */
     var bankDlg = document.getElementById('dlg-bank-chooser');
+    var bankLoading = bankDlg ? $('[data-bank-loading]', bankDlg) : null;
     var bankList = bankDlg ? $('[data-bank-list]', bankDlg) : null;
     var bankEmpty = bankDlg ? $('[data-bank-empty]', bankDlg) : null;
-    function openBankChooser() {
-      if (bankList) bankList.hidden = false;
-      if (bankEmpty) bankEmpty.hidden = true;
-      if (bankDlg) bankDlg.showModal();
+    var bankRequisite = '';
+    var bankLoadTimer = null;
+
+    function bankShowState(state) {
+      if (bankLoading) bankLoading.hidden = state !== 'loading';
+      if (bankList) bankList.hidden = state !== 'list';
+      if (bankEmpty) bankEmpty.hidden = state !== 'empty';
+    }
+    function copyRequisite() {
+      if (bankRequisite && navigator.clipboard) {
+        try { navigator.clipboard.writeText(bankRequisite); } catch (e) { /* буфер недоступен — необязательно */ }
+      }
+      if (bankDlg && bankDlg.open) bankDlg.close();
+      window.b4Toast && window.b4Toast('info', 'Реквизит скопирован',
+        'Реквизит скопирован — вставьте его в приложении банка.');
+    }
+    function openBankChooser(value) {
+      bankRequisite = value || '';
+      bankShowState('loading');
+      if (bankDlg && !bankDlg.open) bankDlg.showModal();
+      if (bankLoadTimer) clearTimeout(bankLoadTimer);
+      bankLoadTimer = setTimeout(function () { bankShowState('list'); }, 650);
     }
 
     $$('[data-pay-jump]').forEach(function (btn) {
@@ -507,7 +530,7 @@
         } else if (mode === 'app') {
           openApp(card.dataset.payApp || 'Кошелёк');
         } else if (mode === 'bank') {
-          openBankChooser(title);
+          openBankChooser(card.dataset.payValue || '');
         } else {
           openPayNotSet(title);
         }
@@ -517,12 +540,26 @@
     if (bankDlg) {
       $$('[data-close]', bankDlg).forEach(function (b) { b.addEventListener('click', function () { bankDlg.close(); }); });
       $$('[data-bank-pick]', bankDlg).forEach(function (b) {
-        b.addEventListener('click', function () { var name = b.dataset.bankPick; bankDlg.close(); openBankApp(name); });
+        b.addEventListener('click', function () {
+          if (b.disabled || b.getAttribute('aria-disabled') === 'true') return; // неактивный банк
+          var name = b.dataset.bankPick;
+          if (bankRequisite && navigator.clipboard) { try { navigator.clipboard.writeText(bankRequisite); } catch (e) {} }
+          bankDlg.close();
+          openBankApp(name);
+        });
       });
-      var bankRetry = $('[data-bank-retry]', bankDlg);
-      if (bankRetry) bankRetry.addEventListener('click', function () { bankEmpty.hidden = true; bankList.hidden = false; });
-      var bankDemo = $('[data-bank-empty-demo]', bankDlg);
-      if (bankDemo) bankDemo.addEventListener('click', function () { bankList.hidden = true; bankEmpty.hidden = false; });
+      $$('[data-bank-copy]', bankDlg).forEach(function (b) { b.addEventListener('click', copyRequisite); });
+      $$('[data-bank-state]', bankDlg).forEach(function (b) {
+        b.addEventListener('click', function () { bankShowState(b.dataset.bankState); });
+      });
+      var bankNoHandler = $('[data-bank-nohandler]', bankDlg);
+      if (bankNoHandler) bankNoHandler.addEventListener('click', function () {
+        if (bankRequisite && navigator.clipboard) { try { navigator.clipboard.writeText(bankRequisite); } catch (e) {} }
+        bankDlg.close();
+        show('view-home');
+        window.b4Toast && window.b4Toast('warning', 'Нет приложения, обрабатывающего переход',
+          'Нет приложения, обрабатывающего переход. Реквизит скопирован — вставьте его в приложении банка.');
+      });
     }
 
     /* ---------- НК-011. Выбор приложения в режиме «Приложение» ----------
@@ -674,9 +711,16 @@
       b.addEventListener('click', function () {
         var d = document.getElementById(b.dataset.openSheet);
         if (!d) return;
-        if (b.dataset.openSheet === 'dlg-app-picker') { pickTargetForm = null; if (appList) appList.hidden = false; if (appEmpty) appEmpty.hidden = true; }
-        if (b.dataset.openSheet === 'dlg-bank-chooser') { if (bankList) bankList.hidden = false; if (bankEmpty) bankEmpty.hidden = true; }
-        d.showModal();
+        if (b.dataset.openSheet === 'dlg-app-picker') {
+          pickTargetForm = null;
+          if (appList) appList.hidden = false;
+          if (appEmpty) appEmpty.hidden = true;
+          d.showModal();
+        } else if (b.dataset.openSheet === 'dlg-bank-chooser') {
+          openBankChooser('+7 900 123-45-67'); // демо-реквизит из карточки «Интернет и связь»
+        } else {
+          d.showModal();
+        }
       });
     });
 

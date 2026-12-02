@@ -1,0 +1,20 @@
+schema: b4e/evidence@1
+initiative: ИН-006
+commit: 39847ab
+tests: pass
+lint: pass
+build: pass
+coverage: 98.76
+security:
+  high_critical: 0
+notes: >-
+  Короткий цикл стабилизации (ДФ-003 — справочник банков). Ветка
+  feature/in-006-sposoby-oplaty-kategorii, commit 39847ab.
+  unit 265/265 (coverage 98.76 % stmts, branch 94.06 %, функции 96.52 %; порог 70);
+  e2e 93/93 (Playwright/Chromium); lint exit 0; build exit 0; npm audit --audit-level=high exit 0.
+  Ревью G6 банковского справочника: approve (docs/reviews/ИН-006/ЗД-020-022-028-031.md).
+  Механизм: bank-directory.json (Сбер/ВТБ/Альфа/Т-Банк); open('bank',value)->choose;
+  open('bank',value,{bankId})->явный intent по пакету; ClipData/буфер; <queries> <package> без QUERY_ALL_PACKAGES.
+  Security: TM-N7/TM-N13 приняты Security Champion (customer/decisions/ИН-006-TM-N7-N13-acceptance.md).
+  H4a-r4, H4b-r3 утверждены.
+  Ограничение: Android SDK/эмулятор недоступны — Java/манифест не компилировались; внешние intent/chooser и чтение assets — ручная проверка на устройстве.

@@ -364,3 +364,22 @@
 | 2026-12-02T18:48:31Z | implementer | ДФ-001 fix: toast.e2e.spec.ts - skip при отсутствии контурного DS-источника (CI-переносимость); e2e 90/90; commit 24765e4 | `tests/ui/toast.e2e.spec.ts` |
 | 2026-12-02T18:50:31Z | reviewer | ДФ-001 fix: approve (0 замечаний) | `docs/reviews/ИН-006/ДФ-001.md` |
 | 2026-12-02T18:52:01Z | project-manager | ДФ-001 fixed & reviewed (G6 pass, commit 1b3cd49); повторная публикация (state/releases/ИН-006-1b3cd49.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-1b3cd49.json` |
+| 2026-12-02T20:02:00Z | project-manager | ДФ-002..ДФ-005 (H7: link/bank/PICK не работают в APK; UI категории) зарегистрированы; ИН-006 -> active; fix запущен | `state/stability/ИН-006.yaml` |
+| 2026-12-02T20:14:51Z | implementer | ДФ-005 исправлен (высота селекта категории + убрана кнопка «Новая»; commit 428e1c3, ИК-042); ДФ-002/003/004 - BLOCKED (по коду чисто; нужны данные с устройства; ДФ-003 архитектурный) | `src/ui/`, `tests/` |
+| 2026-12-02T20:16:12Z | solution-ui | ДФ-005: UI-спецификация синхронизирована (создание категорий - только S5; селект = высоте кнопок; КП-006 перенесён на S5) | `docs/ui/ИН-006/UI-спецификация.md` |
+| 2026-12-02T20:17:11Z | solution-architecture | ДФ-003: ADR-007 - список всех банков в Android недоступен; варианты и рекомендация (best-effort в ИН-006, новая ИН на надёжный переход) | `docs/arch/ИН-006/adr/007-bank-app-enumeration.md` |
+| 2026-12-02T20:19:31Z | project-manager | Пересмотр Q002 (ИН-006): разрешён встроенный справочник банков; запущено проектирование (solution-architecture) | `customer/decisions/ИН-006-Q002-revision.md` |
+| 2026-12-02T20:25:03Z | solution-architecture | ДФ-003: справочник банков спроектирован (ADR-008 + ревизии ADR-001/002/006/007; bank-directory.json; CHOOSE из справочника); NEEDS_UI_CHANGE; нужен перечень банков от заказчика | `docs/arch/ИН-006/adr/008-bank-directory.md` |
+| 2026-12-02T20:26:47Z | solution-ui | ДФ-003: UI-спецификация ревизована (CHOOSE = лист из справочника банков; состояния/тексты; ADR-008) | `docs/ui/ИН-006/UI-спецификация.md` |
+| 2026-12-02T20:27:14Z | requirements | ДФ-003: ТР-018/021/022, КП-019/022/023, СЦ-009 приведены к ADR-008 (справочник банков) | `docs/tree.yaml` |
+| 2026-12-02T20:30:03Z | project-manager | Разведка банков (ДФ-003): Сбер ru.sberbankmobile; ВТБ ru.vtb24.mobilebanking.android; Альфа ru.alfabank.mobile.android; Т-Банк com.idamob.tinkoff.android; deep link не стандартизован | `state/packets/ИН-006-solution_architecture-rsh-bank-directory.md` |
+| 2026-12-02T20:30:29Z | solution-architecture | ДФ-003: РШ-008 обновлён под справочник банков (ADR-008; choice/rationale/alternatives, ui_refs) | `docs/tree.yaml` |
+| 2026-12-02T20:32:16Z | decomposition | ДФ-003: ЗД-020/021/022/028 обновлены под справочник; +ЗД-031 (bank-directory.json); DAG ацикличен, КП-019/022/023 покрыты | `docs/tree.yaml` |
+| 2026-12-02T20:32:46Z | solution-ui | ДФ-003: РШ-004 обновлён (kind ui; CHOOSE = лист из справочника банков) | `docs/tree.yaml` |
+| 2026-12-02T20:33:06Z | project-manager | ДФ-003: запущена реализация банковского справочника (ЗД-020/021/022/028/031) | `state/packets/ИН-006-implementation-bank-directory.md` |
+| 2026-12-02T20:42:35Z | implementer | ДФ-003: банковский справочник реализован (ЗД-020/021/022/028/031; Сбер/ВТБ/Альфа/Т-Банк); unit 265, e2e 93; commits ef03415..1f7c6a8 | `src/`, `android/` |
+| 2026-12-02T20:44:04Z | delivery-lead | H4b рев.3: approve (рекомендация), risk high, Security Champion required; C-01..C-06 | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T20:46:47Z | reviewer | G6 банковского справочника: approve (0 блокеров; F-01..F-04 не блокируют) | `docs/reviews/ИН-006/ЗД-020-022-028-031.md` |
+| 2026-12-02T20:48:14Z | solution-ui | ДФ-003: прототип CHOOSE синхронизирован с ADR-008 (список банков из справочника; состояния) | `docs/ui/ИН-006/prototype/` |
+| 2026-12-02T21:00:47Z | project-manager | H4a-r4 approved (CHOOSE из справочника + состав банков); H4b-r3 approved (Delivery Lead + Security Champion; TM-N7/TM-N13) | `customer/approvals/ИН-006-H4b-r3.md` |
+| 2026-12-02T21:01:56Z | project-manager | G4a/G4b/G6 перепроверены (pass, commit 39847ab); повторная публикация (state/releases/ИН-006-39847ab.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-39847ab.json` |
