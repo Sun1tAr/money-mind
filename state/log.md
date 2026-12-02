@@ -383,3 +383,4 @@
 | 2026-12-02T20:48:14Z | solution-ui | ДФ-003: прототип CHOOSE синхронизирован с ADR-008 (список банков из справочника; состояния) | `docs/ui/ИН-006/prototype/` |
 | 2026-12-02T21:00:47Z | project-manager | H4a-r4 approved (CHOOSE из справочника + состав банков); H4b-r3 approved (Delivery Lead + Security Champion; TM-N7/TM-N13) | `customer/approvals/ИН-006-H4b-r3.md` |
 | 2026-12-02T21:01:56Z | project-manager | G4a/G4b/G6 перепроверены (pass, commit 39847ab); повторная публикация (state/releases/ИН-006-39847ab.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-39847ab.json` |
+| 2026-12-02T21:25:43Z | solution-architecture | ДФ-002/003/004: диагноз - тестировался APK без кода ИН-006 (устаревшие ассеты; cap sync/apk-job блокирован); не WebView | `docs/arch/ИН-006/mobile-bridge-diagnostics.md` |
