@@ -10,7 +10,7 @@
   "base": "main",
   "status": "in_progress",
   "waiting_hitl": null,
-  "gates": {},
+  "gates": { "G1": { "status": "failed", "verdict": "state/gates/ИН-006/G1-9feb264.json", "loops": 1, "at": "2026-12-02T11:33:19Z" } },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": { "H5": { "decision": "customer/decisions/ИН-006-H5.md", "at": "2026-12-02T11:28:39Z" } },
   "recovery": { "initiative_block_recoveries": 0 },
