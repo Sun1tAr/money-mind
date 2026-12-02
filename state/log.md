@@ -309,3 +309,5 @@
 | 2026-12-02T10:50:00Z | archive | snapshot ИН-004: 38 docs + 15 customer → `archive/ИН-004/`; тонкая ссылка, индексы, `meta.yaml`, `accumulator-snapshot.yaml`; Handoff принят | `archive/ИН-004/` |
 | 2026-12-02T10:50:00Z | project-manager | G7 machine-verdict: `pass`; ИН-004 → `archived`; `run.json` → `idle`; коммит `b4e(ИН-004/G7): archived` | `state/gates/ИН-004/G7-e748425.json`, `state/run.json` |
 | 2026-12-02T11:26:46Z | accumulator | НК-014: intake ACCUMULATE (enhancement/arch, related ИН-005); пересечение с НК-011/НК-013 отмечено | `state/accumulator.yaml` |
+| 2026-12-02T11:30:55Z | project-manager | H5 approved: разрядка ГР-004 → ИН-006 «Способы оплаты: открытие по стрелке, выбор приложения и банка; управление категориями; e2e в CI»; depends_on [ИН-004, ИН-001] | `customer/decisions/ИН-006-H5.md` |
+| 2026-12-02T11:30:55Z | accumulator | convert ГР-004 → ИН-006 planned; НК-010…НК-014 → converted; gen-views --check=0 (6 ИН) | `docs/tree.yaml` |
