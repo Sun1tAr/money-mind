@@ -192,4 +192,11 @@
 | 2026-12-02T05:10:00Z | project-manager | G6 (повторный) machine-verdict: `pass` (commit f7559cf, 10/10 approve, security 0); ИН-003 → `acceptance`; H6-r2 поставлен | `state/gates/ИН-003/G6-f7559cf.json` |
 | 2026-12-02T05:20:00Z | заказчик | H6-r2: дефект на stage — на S1 «назад» должен закрывать приложение, без тоста | чат |
 | 2026-12-02T05:20:00Z | project-manager | ДФ-002 записан (high, open); решение зафиксировано; ИН-003 → `active`; запуск `requirements` | `state/stability/ИН-003.yaml`, `customer/decisions/ИН-003-s1-back-close.md` |
+| 2026-12-02T05:30:00Z | requirements | дельта: ТР-007/КП-007 (S1 закрывает), БЦ-003/СЦ-003 согласованы | `docs/tree.yaml` |
+| 2026-12-02T05:35:00Z | solution-ui | дельта: UI-спецификация/прототип S1 закрытие (без тоста), РШ-007 | `docs/ui/ИН-003/` |
+| 2026-12-02T05:40:00Z | solution-architecture | дельта: ADR-001/architecture §5 S1 → exitApp, РШ-015 | `docs/arch/ИН-003/` |
+| 2026-12-02T05:45:00Z | decomposition | дельта: контракт ЗД-014 (S1 exit) | `docs/tree.yaml` |
+| 2026-12-02T05:50:00Z | implementer | ЗД-014 fix: S1 «назад» → `App.exitApp()`, без тоста; nav 7/7, ui 39/39; commit ee85f13 | `src/ui/app.js`, `tests/ui/navigation.e2e.spec.ts` |
+| 2026-12-02T05:55:00Z | reviewer | ДФ-002: **approve** (S1 выход, прочие экраны без изменений) | `docs/reviews/ИН-003/ДФ-002.md` |
+| 2026-12-02T05:55:00Z | project-manager | ДФ-002 → fixed; запуск повторного G6 | `state/stability/ИН-003.yaml` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |

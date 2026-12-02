@@ -25,6 +25,6 @@ defects:
     severity: high
     commit_found: f7559cf
     found_at: 2026-12-02T05:20:00Z
-    status: open
-    fix_commit: null
-    closed_by: null
+    status: fixed
+    fix_commit: ee85f13
+    closed_by: "reviewer approve (docs/reviews/ИН-003/ДФ-002.md); e2e 39/39; S1 → exitApp без тоста"
