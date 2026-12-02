@@ -508,6 +508,46 @@ test('кнопка «Категории» на S1 ведёт к управлен
     .toEqual(['categories']);
 });
 
+// --- ИН-006 (ДФ-002/003/004): «О приложении» — версия сборки и доступность моста ---
+
+test('«О приложении»: на web показывается fallback версии и отсутствие моста', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+
+  const button = page.locator('#view-home [data-about]');
+  await expect(button).toHaveAttribute('aria-label', 'О приложении');
+  await expect(button).toHaveAttribute('data-tooltip', 'О приложении');
+  await button.click();
+
+  const dialog = page.locator('dialog.mm-about[open]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('#mm-about-title')).toHaveText('О приложении');
+  await expect(dialog.locator('.mm-about__name')).toHaveText('Money Mind');
+  await expect(dialog.locator('[data-about-version]')).toHaveText('версия недоступна (web)');
+  await expect(dialog.locator('[data-about-bridge]')).toHaveText('Нативный мост: нет');
+
+  await dialog.locator('[data-close]').last().click();
+  await expect(page.locator('dialog.mm-about[open]')).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
+
+test('«О приложении»: на устройстве показываются версия, номер сборки и наличие моста', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await page.evaluate(() => {
+    const w = window as unknown as { __MM_APP_INFO__?: unknown; __MM_NATIVE_BRIDGE__?: boolean };
+    w.__MM_APP_INFO__ = { name: 'Money Mind', version: '0.5.7', build: '42', id: 'com.b4e.moneymind' };
+    w.__MM_NATIVE_BRIDGE__ = true;
+  });
+
+  await page.locator('#view-home [data-about]').click();
+
+  const dialog = page.locator('dialog.mm-about[open]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.mm-about__name')).toHaveText('Money Mind');
+  await expect(dialog.locator('[data-about-version]')).toHaveText('Версия 0.5.7 (сборка 42)');
+  await expect(dialog.locator('[data-about-bridge]')).toHaveText('Нативный мост: есть');
+  expect(pageErrors).toEqual([]);
+});
+
 // --- Чип категории на карточке (НК-003, РШ-002) -------------------------------
 
 test('чип категории: у счёта с категорией показано её название, у счёта без категории — нет', async ({ page }) => {

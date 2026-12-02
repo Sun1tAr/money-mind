@@ -383,3 +383,11 @@
 | 2026-12-02T20:48:14Z | solution-ui | ДФ-003: прототип CHOOSE синхронизирован с ADR-008 (список банков из справочника; состояния) | `docs/ui/ИН-006/prototype/` |
 | 2026-12-02T21:00:47Z | project-manager | H4a-r4 approved (CHOOSE из справочника + состав банков); H4b-r3 approved (Delivery Lead + Security Champion; TM-N7/TM-N13) | `customer/approvals/ИН-006-H4b-r3.md` |
 | 2026-12-02T21:01:56Z | project-manager | G4a/G4b/G6 перепроверены (pass, commit 39847ab); повторная публикация (state/releases/ИН-006-39847ab.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-39847ab.json` |
+| 2026-12-02T21:25:43Z | solution-architecture | ДФ-002/003/004: диагноз - тестировался APK без кода ИН-006 (устаревшие ассеты; cap sync/apk-job блокирован); не WebView | `docs/arch/ИН-006/mobile-bridge-diagnostics.md` |
+| 2026-12-02T21:28:37Z | cicd | ДФ-002/003/004: сборка APK исправлена (порядок build-cap sync-assemble; пост-проверка артефакта check-apk-assets.sh; инъекция versionCode/versionName; deploy.md) | `.github/workflows/ci.yml`, `infra/scripts/check-apk-assets.sh` |
+| 2026-12-02T21:31:12Z | project-manager | По запросу заказчика: О приложении - показ версии сборки + диагностика моста (запущено) | `state/packets/ИН-006-implementation-about-version.md` |
+| 2026-12-02T21:31:49Z | project-manager | Android-диагностика внесена в перечень инструкций заказчика (guides/README.md + customer/README.md) | `customer/guides/android-diagnostics.md` |
+| 2026-12-02T21:34:51Z | implementer | О приложении: диалог с версией сборки (App.getInfo) + доступность нативного моста; versionCode 2 / versionName 0.5.1; unit 265, e2e 95; commits 31fc92f, da54160 | `src/ui/screens/home.js`, `android/app/build.gradle` |
+| 2026-12-02T21:37:59Z | reviewer | О приложении: approve (O-01..O-03 Info) | `docs/reviews/ИН-006/ИК-044-about-version.md` |
+| 2026-12-02T21:39:14Z | project-manager | G6 pass (eb274c0, 9/9 approve); повторная публикация (state/releases/ИН-006-eb274c0.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-eb274c0.json` |
+| 2026-12-02T21:43:54Z | project-manager | Конфликты с main: слит origin/main в ветку (стратегия ours; на main была параллельная копия работы ИН-006 - коммит 0f87016, автор заказчик); origin/main теперь предок ветки - PR без конфликтов | `d8ae70d` |

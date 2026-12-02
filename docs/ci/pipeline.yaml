@@ -28,6 +28,17 @@
 # Покрытие: КП-027 (шаг e2e в CI) и КП-028 (e2e защищает навигацию, заголовки дней, тосты).
 # Версия релиза изменена на 0.5.x (ИН-006): tag v0.5.<run_number> вместо v0.0.<run_number>.
 # Обоснование: docs/arch/ИН-006/runtime.md §4; docs/arch/ИН-006/threat-model.md §5.
+#
+# ИН-006, исправление ДФ-002/003/004 (сборка/поставка APK; docs/arch/ИН-006/mobile-bridge-diagnostics.md):
+#   - job apk: порядок сборки зафиксирован `npm ci` → `npm run build` → `npx cap sync android` →
+#     `./gradlew assembleRelease` (web-UI обязательно до cap sync, иначе в Android-ассеты попадёт
+#     устаревший бандл — первопричина ДФ-002/003/004);
+#   - пост-проверки артефакта — `infra/scripts/check-apk-assets.sh`: после cap sync android-assets
+#     содержат `ExternalNavigation` и подключённый `@capacitor/app`; после сборки то же проверяется
+#     внутри app-release.apk; несоответствие валит job, stale APK не публикуется;
+#   - versionCode/versionName инкрементируются на каждый релиз: перед сборкой патчится build.gradle
+#     в рабочей копии раннера (versionCode = run_number, versionName = 0.5.<run_number>, совпадает
+#     с тегом Release); файл в репозитории не меняется.
 schema: b4e/ci@1
 project: money-mind
 
@@ -72,9 +83,12 @@ jobs:
     steps:
       - setup: [jdk17, android-sdk-34, gradle]   # android-sdk-34: android-actions/setup-android@v4.0.4 (packages: platform-tools) + sdkmanager platforms;android-34 и build-tools;34.0.0. v3 запрашивал удалённый пакет `tools` → падение «Failed to find package 'tools'» (ДФ-004)
       - branding: "launcher-ресурсы из infra/assets/app-icon.svg: bash infra/scripts/gen-launcher-icons.sh (@capacitor/assets@3.0.5, librsvg2-bin) — ТР-002/КП-002"
-      - build: [npm ci, "npm run build", "npx cap sync android"]   # npx cap sync регистрирует плагин @capacitor/app (backButton, ТР-004..ТР-007)
+      - build: [npm ci, "npm run build", "npx cap sync android"]   # порядок обязателен: build web-UI → cap sync (иначе в ассеты попадёт устаревший бандл); cap sync регистрирует плагин @capacitor/app (backButton, ТР-004..ТР-007)
+      - verify-assets: "bash infra/scripts/check-apk-assets.sh — после cap sync: android-assets содержат ExternalNavigation и @capacitor/app (падение при устаревших ассетах)"
       - sign: "keystore из GitHub Secrets → android/keystore.properties"
+      - version: "патч android/app/build.gradle в раннере: versionCode = github.run_number, versionName = 0.5.<run_number> (ИН-006; файл в репозитории не меняется)"
       - release: ["chmod +x android/gradlew", "./gradlew assembleRelease"]
+      - verify-apk: "bash infra/scripts/check-apk-assets.sh android/app/build/outputs/apk/release/app-release.apk — падает, если в собранном APK устаревшие ассеты"
     artifacts: [app-release.apk]
 
   release:                                  # только слияние в main; needs: apk
@@ -88,7 +102,7 @@ jobs:
     artifacts: [app-release.apk, app-release.sha256]
 
 artifacts:
-  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; публикуется как asset GitHub Release (tag v0.5.<run_number>, ИН-006), привязан к commit; постоянная ссылка releases/download/<tag>/app-release.apk; срок хранения artifact — 90 дней"
+  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; versionCode = github.run_number, versionName = 0.5.<run_number> (ИН-006); публикуется как asset GitHub Release (tag v0.5.<run_number>, ИН-006), привязан к commit; постоянная ссылка releases/download/<tag>/app-release.apk; срок хранения artifact — 90 дней"
   app-release.sha256: "контрольная сумма APK для проверки целостности при скачивании"
   sbom.spdx.json: "SPDX SBOM сборки; срок хранения 30 дней"
   playwright-report: "HTML-отчёт Playwright e2e (ИН-006); сохраняется только при падении e2e; срок хранения 14 дней"

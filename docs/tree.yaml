@@ -1094,4 +1094,11 @@ nodes:
   - КП-019
   - КП-023
   sbom_ref: null
+- id: ИК-044
+  type: ИК
+  parent: ЗД-028
+  commit: 31fc92f
+  test_refs:
+  - tests/ui/home.e2e.spec.ts
+  sbom_ref: null
 
