@@ -221,3 +221,5 @@
 | 2026-12-02T06:00:00Z | project-manager | `/b4e-continue` money-mind: активная ИН-004 в `blocked` (§10.3, инфраструктура); `waiting_hitl` пуст, решения заказчика нет — рабочие агенты не запускались; эскалация заказчику/PO: подключить провайдера/подписку, сменить модель или приостановить | `state/run.json`, `customer/README.md` |
 | 2026-12-02T06:05:00Z | заказчик | Решение по блокеру: «Провайдер/подписка подключены — повторить» | `customer/decisions/ИН-004-infra-unblock.md` |
 | 2026-12-02T06:05:00Z | project-manager | Блокер снят; ИН-004 → `in_progress`; повторный запуск `understanding` (r3) с исходным Task Packet | `state/run.json`, `state/packets/ИН-004-understanding-r3.md` |
+| 2026-12-02T06:10:00Z | understanding | `understanding` r3: Q005 закрыт в ТЗ (§2, §3, §4.3, §7, §8), scope узла ИН-004 уточнён; Handoff принят | `docs/initiatives/ИН-004/ТЗ.md`, `docs/tree.yaml` |
+| 2026-12-02T06:10:00Z | project-manager | G1 machine-verdict: `pass` (commit e5c7d38); H2 поставлен заказчику (согласование ТЗ) | `state/gates/ИН-004/G1-e5c7d38.json` |
