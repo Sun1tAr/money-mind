@@ -914,3 +914,10 @@ nodes:
   test_refs:
   - tests/services/confirmation-service.test.ts
   sbom_ref: null
+- id: ИК-024
+  type: ИК
+  parent: ЗД-004
+  commit: c92331a
+  test_refs:
+  - tests/services/category-service.test.ts
+  sbom_ref: null
