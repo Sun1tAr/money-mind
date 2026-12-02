@@ -276,3 +276,6 @@
 | 2026-12-02T09:25:00Z | implementer | ЗД-004: CategoryService (list/create); тесты 156/156; commit c92331a; Handoff принят | `src/services/`, `tests/services/` |
 | 2026-12-02T09:25:00Z | implementer | ЗД-005: ConfirmationService (фактическая сумма, F4); тесты 11/11; commit 54fd7e5; Handoff принят | `src/services/`, `tests/services/` |
 | 2026-12-02T09:25:00Z | project-manager | Волна 3 завершена; запуск волны 4: ЗД-006 ‖ ЗД-007 | `state/run.json` |
+| 2026-12-02T09:35:00Z | implementer | ЗД-006: AccountService (category_id, способ оплаты, очистка у доходов); тесты 175/175; commit 0f4906c; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:35:00Z | implementer | ЗД-007: MonthViewService (фильтр по категории); тесты 161/161, покрытие 100%; commit a006bde; Handoff принят | `src/services/`, `tests/services/` |
+| 2026-12-02T09:35:00Z | project-manager | Волна 4 завершена; запуск волны 5: ЗД-008 ‖ ЗД-009 (UI) | `state/run.json` |

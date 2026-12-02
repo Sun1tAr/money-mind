@@ -34,8 +34,10 @@
     "ЗД-003": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "477e083", "write_files": ["src/domain/validation.ts", "tests/domain/validation.test.ts"], "parallel_group": "pg-2", "packet": "state/packets/ИН-004-implementation-ЗД-003.md", "handoff": null },
     "ЗД-004": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "c92331a", "write_files": ["src/services/category-service.ts", "tests/services/category-service.test.ts"], "parallel_group": "pg-3", "packet": "state/packets/ИН-004-implementation-ЗД-004.md", "handoff": null },
     "ЗД-005": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "54fd7e5", "write_files": ["src/services/confirmation-service.ts", "tests/services/confirmation-service.test.ts"], "parallel_group": "pg-3", "packet": "state/packets/ИН-004-implementation-ЗД-005.md", "handoff": null },
-    "ЗД-006": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/services/account-service.ts", "tests/services/account-service.test.ts"], "parallel_group": "pg-4", "packet": "state/packets/ИН-004-implementation-ЗД-006.md", "handoff": null },
-    "ЗД-007": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/services/month-view-service.ts", "tests/services/month-view-service.test.ts"], "parallel_group": "pg-4", "packet": "state/packets/ИН-004-implementation-ЗД-007.md", "handoff": null }
+    "ЗД-006": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "0f4906c", "write_files": ["src/services/account-service.ts", "tests/services/account-service.test.ts"], "parallel_group": "pg-4", "packet": "state/packets/ИН-004-implementation-ЗД-006.md", "handoff": null },
+    "ЗД-007": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "a006bde", "write_files": ["src/services/month-view-service.ts", "tests/services/month-view-service.test.ts"], "parallel_group": "pg-4", "packet": "state/packets/ИН-004-implementation-ЗД-007.md", "handoff": null },
+    "ЗД-008": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/ui/screens/home.js", "src/ui/screens/confirm-dialog.js", "src/ui/styles/home.css", "tests/ui/home.e2e.spec.ts", "tests/ui/confirm-amount.e2e.spec.ts"], "parallel_group": "pg-5", "packet": "state/packets/ИН-004-implementation-ЗД-008.md", "handoff": null },
+    "ЗД-009": { "status": "in_progress", "loops": 0, "interruption_recoveries": 0, "commit": null, "write_files": ["src/ui/screens/account-form.js", "src/ui/screens/category-dialog.js", "src/ui/styles/form.css", "tests/ui/account-form.e2e.spec.ts"], "parallel_group": "pg-5", "packet": "state/packets/ИН-004-implementation-ЗД-009.md", "handoff": null }
   },
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-004.yaml" },
   "release": null,
@@ -43,5 +45,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "2026-12-02T09:25:00Z"
+  "updated_at": "2026-12-02T09:35:00Z"
 }
