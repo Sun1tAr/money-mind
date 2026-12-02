@@ -32,7 +32,7 @@
     "ЗД-020": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "c6223ee", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-020.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-020.md" },
     "ЗД-021": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "53630cf", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-021.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-021.md" },
     "ЗД-022": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "7b23593", "parallel_group": "pg-2", "packet": "state/packets/ИН-006-implementation-ЗД-022.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-022.md" },
-    "ЗД-023": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-2" },
+    "ЗД-023": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "ec717c2", "parallel_group": "pg-2", "packet": "state/packets/ИН-006-implementation-ЗД-023.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-023.md" },
     "ЗД-024": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-3" },
     "ЗД-025": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-3" },
     "ЗД-026": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-4" },

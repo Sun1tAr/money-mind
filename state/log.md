@@ -338,3 +338,4 @@
 | 2026-12-02T12:34:53Z | implementer | ЗД-020: типы (AppInfo/OpenResult/CategoryView) + валидация (normalizeCategoryName, уникальность); 185/186 (fail - ЗД-023); commit c6223ee; ИК-031 | `src/domain/`, `tests/domain/` |
 | 2026-12-02T12:40:17Z | implementer | ЗД-021: нативный мост ExternalNavigation + package visibility (<queries>), TS-обёртка; 203/204 (fail - ЗД-023); commit 53630cf; ИК-032 | `android/`, `src/native/` |
 | 2026-12-02T12:45:51Z | implementer | ЗД-022: PaymentOpener (диспетчер по типу; формат банка F-03: ACTION_VIEW + bank://pay); 219/220; commit 7b23593; ИК-033 | `src/services/payment-opener.ts` |
+| 2026-12-02T12:49:19Z | implementer | ЗД-023: репозитории категорий (rename/remove, единая транзакция F-06, счётчики); 231/231; commit ec717c2; ИК-034 | `src/data/category-repository.ts`, `src/data/account-repository.ts` |
