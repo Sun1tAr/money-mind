@@ -961,3 +961,12 @@ nodes:
   test_refs:
   - КП-021
   sbom_ref: null
+- id: ИК-037
+  type: ИК
+  parent: ЗД-026
+  commit: 15fe680
+  test_refs:
+  - КП-024
+  - КП-025
+  - КП-026
+  sbom_ref: null
