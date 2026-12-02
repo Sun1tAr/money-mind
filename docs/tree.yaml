@@ -928,3 +928,10 @@ nodes:
   test_refs:
   - tests/services/month-view-service.test.ts
   sbom_ref: null
+- id: ИК-026
+  type: ИК
+  parent: ЗД-006
+  commit: 0f4906c
+  test_refs:
+  - tests/services/account-service.test.ts
+  sbom_ref: null
