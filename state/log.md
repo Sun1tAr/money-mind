@@ -229,3 +229,4 @@
 | 2026-12-02T06:20:00Z | project-manager | G1 machine-verdict: `pass` (commit c79156d); H2-r2 поставлен заказчику (повторное согласование ТЗ) | `state/gates/ИН-004/G1-c79156d.json` |
 | 2026-12-02T06:25:00Z | заказчик | H2 approved: «yes» (ТЗ ИН-004 согласовано, ревизия 2) | `customer/approvals/ИН-004-H2-r2.md` |
 | 2026-12-02T06:25:00Z | project-manager | H2 зафиксирован; `waiting_hitl` очищен; прогон G2 | `state/run.json` |
+| 2026-12-02T06:25:00Z | project-manager | G2 machine-verdict: `pass` (commit d396496); поток 1 → `back_translation` | `state/gates/ИН-004/G2-d396496.json` |
