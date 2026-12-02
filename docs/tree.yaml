@@ -801,3 +801,10 @@ nodes:
   test_refs:
   - tests/ui/navigation.e2e.spec.ts
   sbom_ref: null
+- id: ИК-018
+  type: ИК
+  parent: ЗД-017
+  commit: '72b9c6d'
+  test_refs:
+  - tests/ui/toast.e2e.spec.ts
+  sbom_ref: null
