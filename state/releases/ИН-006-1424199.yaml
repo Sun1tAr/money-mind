@@ -1,0 +1,12 @@
+schema: b4e/release@1
+initiative: ИН-006
+commit: 1424199
+workflow: null
+contours:
+- stage
+published_at: null
+notes: >-
+  Публикация после исправления корня ДФ-002/003/004 (thenable-прокси Capacitor -> wrapBridge). G6 pass
+  на 1424199 (unit 268, e2e 100, coverage 98.95%). Сборка APK (GitHub Actions, тег v0.5.<номер>) и
+  проверка на устройстве — при слиянии feature/in-006-sposoby-oplaty-kategorii в main (заказчик,
+  слияние «Create a merge commit»).

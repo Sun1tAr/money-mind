@@ -681,6 +681,60 @@ test('КП-016/КП-019/КП-022: кнопка-стрелка открывает
   expect(pageErrors).toEqual([]);
 });
 
+// --- ДФ-002/ДФ-003: стрелка «перейти к оплате» на карточке S1 — реальная композиция ---
+//
+// Регрессия: прокси, который возвращает `registerPlugin`, ведёт себя как «thenable» —
+// любое свойство (включая `then`) отдаёт обёртку метода плагина. Возвращая такой прокси
+// из async-функции, мы получаем вечный `pending`: промис ассимилирует прокси и вызывает
+// `proxy.then(resolve, reject)`, но обёртка `then` колбэки не вызывает. Тогда
+// `PaymentOpener.open` не завершается, и нажатие стрелки на карточке не даёт ни перехода,
+// ни тоста (ДФ-002/003). Модуль `src/native/external-navigation.ts` (`importBridge` →
+// `wrapBridge`) оборачивает прокси обычным объектом. Проверяем на реальной композиции
+// (без подмены `__MM_NAVIGATION__`), что вызов порта *завершается*, а нажатие стрелки
+// доходит до видимого результата.
+
+/** Счета со способами «Ссылка» и «Банк» для проверки нажатия стрелки. */
+const ARROW_SEED = {
+  accounts: [
+    { id: 'p-link', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10, categoryId: null, paymentMethod: 'link', paymentValue: 'https://example.ru/pay/arenda' },
+    { id: 'p-bank', type: 'out', title: 'Кредит', amountMinor: 2500000, planDay: 15, dueDay: 20, categoryId: null, paymentMethod: 'bank', paymentValue: '4111 1111 1111 1111' },
+  ],
+};
+
+test('ДФ-002/ДФ-003: нажатие стрелки на карточке завершается рабочим механизмом (порт навигации не зависает)', async ({ page }) => {
+  await openHome(page, ARROW_SEED);
+
+  // Порт навигации реальной композиции (без подмены): вызов должен завершиться, а не зависнуть.
+  const settled = await page.evaluate(async () => {
+    const app = (window as unknown as {
+      mmApp: { services: { navigation: { openUrl: (u: string) => Promise<unknown> } } };
+    }).mmApp;
+    let state = 'pending';
+    app.services.navigation.openUrl('https://example.ru/pay/arenda').then(
+      (value) => { state = `resolved:${JSON.stringify(value)}`; },
+      (error) => { state = `rejected:${String((error as Error)?.message || error)}`; },
+    );
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return state;
+  });
+  expect(settled).not.toBe('pending');
+  expect(settled.startsWith('resolved:')).toBe(true);
+
+  // «Ссылка»: обработчик доходит до результата. На web нативного плагина нет, поэтому
+  // мост отдаёт `denied` → тост об ошибке перехода (главное — клик не «молчит»).
+  await card(page, 'p-link').locator('.mm-payjump').click();
+  await expect(page.locator('.b4-toast .b4-alert__title')).toHaveText('Не удалось открыть способ оплаты');
+
+  // «Банк»: открывается собственный лист CHOOSE. На web справочник недоступен → пустое
+  // состояние листа (лист виден, не зависает).
+  await card(page, 'p-bank').locator('.mm-payjump').click();
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('#mm-bank-title')).toHaveText('Выберите банк');
+  await expect(sheet.locator('[data-bank-empty] .mm-empty__title')).toHaveText('Список банков недоступен');
+  expect(pageErrors).toEqual([]);
+});
+
 test('КП-020: режим «Приложение» открывает лист PICK из системного списка (композиция)', async ({ page }) => {
   await openAppWithNavigation(page, { accounts: [] }, { apps: SYSTEM_APPS });
 

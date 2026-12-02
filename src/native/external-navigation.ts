@@ -174,18 +174,44 @@ export class NativeExternalNavigation implements ExternalNavigation {
 /** Загрузчик нативного моста. Точка подмены для тестов и для композиции приложения. */
 export type BridgeLoader = () => Promise<ExternalNavigationBridge>;
 
-/** Загрузчик по умолчанию: динамический импорт Capacitor и регистрация плагина. */
+/**
+ * Оборачивает объект плагина в обычный адаптер с методами порта (без свойства `then`).
+ *
+ * Прокси, который возвращает `registerPlugin`, ведёт себя как «thenable»: обращение к
+ * **любому** свойству, включая `then`, отдаёт обёртку метода плагина. Если такой прокси
+ * вернуть из `async`-функции, её промис попытается «усыновить» его и вызовет
+ * `proxy.then(resolve, reject)`; обёртка `then` — метод плагина, колбэки она не вызывает,
+ * поэтому промис зависает навсегда. Тогда `PaymentOpener.open` не завершается, и нажатие
+ * стрелки «перейти к оплате» на карточке не даёт ни перехода, ни тоста (ДФ-002/003).
+ * Адаптер с явными методами (без `then`) разрывает ассимиляцию. Контракт порта не меняется.
+ */
+export function wrapBridge(plugin: ExternalNavigationBridge): ExternalNavigationBridge {
+  return {
+    openUrl: (options) => plugin.openUrl(options),
+    launchApp: (options) => plugin.launchApp(options),
+    listBanks: () => plugin.listBanks(),
+    openBank: (options) => plugin.openBank(options),
+    listInstalledApps: () => plugin.listInstalledApps(),
+  };
+}
+
+/**
+ * Загрузчик по умолчанию: динамический импорт Capacitor, регистрация плагина и адаптация
+ * прокси через `wrapBridge` (иначе промис зависает на `then`-ассимиляции, см. выше).
+ */
 async function importBridge(): Promise<ExternalNavigationBridge> {
   const { registerPlugin } = (await import('@capacitor/core')) as {
     registerPlugin: <T>(name: string) => T;
   };
-  return registerPlugin<ExternalNavigationBridge>('ExternalNavigation');
+  return wrapBridge(registerPlugin<ExternalNavigationBridge>('ExternalNavigation'));
 }
 
 /**
  * Создаёт мост внешней навигации. Динамический импорт `@capacitor/core` выполняется только
  * при вызове на устройстве, поэтому модуль остаётся загружаемым в среде без нативного слоя
  * (тесты подставляют загрузчик `loadBridge`).
+ *
+ * Возвращает `NativeExternalNavigation` (не thenable), поэтому возврат из `async` безопасен.
  */
 export async function createExternalNavigation(
   loadBridge: BridgeLoader = importBridge,

@@ -18,32 +18,27 @@ defects:
     переход в браузер не осуществляется.
   severity: high
   commit_found: 1b3cd49
-  status: open
-  fix_commit: null
+  status: fixed
+  fix_commit: 3847458
   closed_by: null
   note: >-
-    По коду не воспроизводится: плагин ExternalNavigation зарегистрирован (MainActivity до
-    super.onCreate), @PluginMethod на всех методах, <queries> узкий, заглушки нет.
-    Заказчик на сборке 0.5.47 (свежая, «нативный мост есть»): при нажатии стрелки НЕ появляется
-    ни тоста, ни перехода (и для ссылки, и для номера карты) — «тихий» отказ. chrome://inspect
-    недоступен для release-APK (отладка WebView выключена). Добавлена самопроверка моста в
-    «О приложении» (openUrl/listInstalledApps/listBanks) для снятия сырого ответа на устройстве.
+    Корень (найден на сборке 0.5.51): thenable-прокси Capacitor — async `importBridge`/
+    `createExternalNavigation` возвращали прокси плагина, промис не завершался → вся цепочка
+    стрелки «висела» (ни перехода, ни тоста). Исправлено `wrapBridge` (external-navigation.ts).
+    Подтверждение — на устройстве.
 - id: ДФ-003
-  ref: КП-019/КП-022/КП-023 (bank); НК-013/НК-014
+  ref: КП-019/КП-022/КП-023 (bank)
   text: >-
     При нажатии стрелки со способом «Банк» (установлен номер карты) переход в приложение банка
     не осуществляется.
   severity: high
   commit_found: 1b3cd49
   status: fixed
-  fix_commit: 1f7c6a8
+  fix_commit: 3847458
   closed_by: null
   note: >-
-    Перепроектировано (пересмотр Q002, ADR-008): встроенный справочник банков bank-directory.json
-    (Сбер ru.sberbankmobile, ВТБ ru.vtb24.mobilebanking.android, Альфа ru.alfabank.mobile.android,
-    Т-Банк com.idamob.tinkoff.android). open('bank',value)→choose(список из справочника)→
-    open('bank',value,{bankId})→явный intent по пакету (ClipData, fallback); <queries> <package>.
-    Реализовано (ef03415..1f7c6a8); подтверждение — на устройстве.
+    Тот же корень (thenable-прокси Capacitor; стрелка не доходила до `openBank`). Плюс перепроектирование
+    (ADR-008, справочник банков). Подтверждение — на устройстве (выбор банка → приложение банка).
 - id: ДФ-004
   ref: КП-020 (PICK — выбор приложения); НК-011
   text: >-
@@ -51,12 +46,13 @@ defects:
     (список приложений не открывается).
   severity: high
   commit_found: 1b3cd49
-  status: open
-  fix_commit: null
+  status: fixed
+  fix_commit: 3847458
   closed_by: null
   note: >-
-    По коду не воспроизводится (мост/регистрация/queries чисты). Пустое состояние PICK = мост
-    вернул []; нужны данные с устройства (та же гипотеза, что и ДФ-002).
+    Тот же корень: `listInstalledApps` через сервисный порт «висел» (thenable-прокси) → пустой
+    список/инфо-окно. Диагностика работала, т.к. шла через `Capacitor.Plugins.*`. Исправлено
+    `wrapBridge`. Подтверждение — на устройстве.
 - id: ДФ-005
   ref: КП-021/КП-024 (UI формы счёта)
   text: >-
