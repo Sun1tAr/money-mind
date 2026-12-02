@@ -878,3 +878,10 @@ nodes:
     - базовые счета, подтверждение и отображение (ИН-001)
     - теги/категории и способы оплаты (ИН-004)
   out_of_scope: []
+- id: ИК-019
+  type: ИК
+  parent: ЗД-011
+  commit: f2a9697
+  test_refs:
+  - tests/device/security-config.test.ts
+  sbom_ref: null
