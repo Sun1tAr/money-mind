@@ -311,3 +311,4 @@
 | 2026-12-02T11:26:46Z | accumulator | НК-014: intake ACCUMULATE (enhancement/arch, related ИН-005); пересечение с НК-011/НК-013 отмечено | `state/accumulator.yaml` |
 | 2026-12-02T11:30:55Z | project-manager | H5 approved: разрядка ГР-004 → ИН-006 «Способы оплаты: открытие по стрелке, выбор приложения и банка; управление категориями; e2e в CI»; depends_on [ИН-004, ИН-001] | `customer/decisions/ИН-006-H5.md` |
 | 2026-12-02T11:30:55Z | accumulator | convert ГР-004 → ИН-006 planned; НК-010…НК-014 → converted; gen-views --check=0 (6 ИН) | `docs/tree.yaml` |
+| 2026-12-02T11:31:49Z | project-manager | Старт ИН-006 (entry: planned, поток 1, understanding): active; ветка feature/in-006-sposoby-oplaty-kategorii от main; gen-views --check=0 | `state/run.json` |

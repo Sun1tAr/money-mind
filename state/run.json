@@ -1,14 +1,14 @@
 {
   "schema": "b4e/run@4",
   "project": "money-mind",
-  "initiative": null,
-  "flow": null,
-  "stage": null,
-  "entry": null,
-  "input": null,
-  "branch": null,
-  "base": null,
-  "status": "idle",
+  "initiative": "ИН-006",
+  "flow": 1,
+  "stage": "understanding",
+  "entry": "planned",
+  "input": "state/input/ИН-006.md",
+  "branch": "feature/in-006-sposoby-oplaty-kategorii",
+  "base": "main",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {},
   "budgets": "configs/gate-budgets.yaml",
@@ -20,6 +20,6 @@
   "risk": null,
   "break": null,
   "blockers": [],
-  "started_at": null,
-  "updated_at": "2026-12-02T11:28:39Z"
+  "started_at": "2026-12-02T11:31:23Z",
+  "updated_at": "2026-12-02T11:31:23Z"
 }

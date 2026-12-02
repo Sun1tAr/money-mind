@@ -76,7 +76,7 @@ nodes:
   type: ИН
   title: 'Способы оплаты: открытие по стрелке, выбор приложения и банка; управление
     категориями; e2e в CI'
-  status: planned
+  status: active
   depends_on:
   - ИН-004
   - ИН-001
