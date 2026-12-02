@@ -341,3 +341,4 @@
 | 2026-12-02T12:49:19Z | implementer | ЗД-023: репозитории категорий (rename/remove, единая транзакция F-06, счётчики); 231/231; commit ec717c2; ИК-034 | `src/data/category-repository.ts`, `src/data/account-repository.ts` |
 | 2026-12-02T12:53:22Z | implementer | ЗД-024: CategoryService (rename/remove с confirmed, listWithCounts); 244/244; commit 8a6f411; ИК-035 | `src/services/category-service.ts` |
 | 2026-12-02T12:56:15Z | implementer | ЗД-025: AccountService payment_value режима app (непрозрачный id/null); 250/250; commit d5b561d; ИК-036 | `src/services/account-service.ts` |
+| 2026-12-02T13:01:35Z | implementer | ЗД-026: UI S5 Категории + D4/D5; e2e 12/12 (ui 74), unit 250; commit 15fe680; ИК-037 | `src/ui/screens/categories.js` |
