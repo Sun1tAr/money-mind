@@ -255,6 +255,10 @@ button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
 .sys-btn__dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; }
 .sys-btn__square { width: 14px; height: 14px; border-radius: 3px; border: 2px solid #fff; }
 
+/* ---------- Экран «Приложение закрыто» (ДФ-002, демонстрация) ---------- */
+.mm-closed { padding-top: var(--space-16); }
+.mm-closed .mm-launcher__icon { width: 64px; height: 64px; box-shadow: var(--shadow-2); }
+
 /* ---------- Переключатель типа счёта: варианты на своих половинах (замечание H4a-r3) ----------
    ДС .b4-segmented по умолчанию inline-flex и сжимается к левому краю.
    Растягиваем на всю ширину формы, каждый вариант — равная половина. */

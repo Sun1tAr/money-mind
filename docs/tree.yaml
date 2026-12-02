@@ -516,11 +516,11 @@ nodes:
   type: РШ
   parent: ТР-007
   kind: ui
-  choice: Системная «назад» на S1 не выходит из приложения (тост-подсказка «Вы в приложении»)
-  rationale: "Ответ заказчика H1 Q002 — на главном экране «назад» остаётся в приложении"
-  alternatives: [закрывать приложение]
-  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
-  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002)
+  choice: "«Назад» на S1 (кнопка в приложении и системная) закрывает приложение; тост не показывается"
+  rationale: "Решение заказчика (дефект ДФ-002) — отменяет часть H1 Q002; на S1 приложение закрывается, без подсказки-тоста"
+  alternatives: [оставаться в приложении с тостом, оставаться в приложении без реакции]
+  ui_refs: [screen:view-home, element:sys-bar, action:mmBackClose]
+  evidence: customer/decisions/ИН-003-s1-back-close.md; ТЗ §3 НК-005
 - id: РШ-008
   type: РШ
   parent: ТР-008
