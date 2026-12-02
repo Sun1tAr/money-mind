@@ -15,3 +15,16 @@ defects:
     status: fixed
     fix_commit: 179a7b2
     closed_by: "npm audit --audit-level=high = 0 (exit 0); reviewer approve (docs/reviews/ИН-003/ДФ-001.md)"
+  - id: ДФ-002
+    ref: ЗД-014 (системная кнопка «назад»)
+    text: >-
+      На главном экране (S1) нажатие «назад» (кнопка в приложении и системная кнопка телефона)
+      показывает тост (U-11/U-12) и остаётся в приложении. Требуется: на S1 «назад» закрывает
+      приложение, тост не показывается (решение ИН-003-s1-back-close; отменяет часть H1 Q002
+      и принятые ТР-007/КП-007).
+    severity: high
+    commit_found: f7559cf
+    found_at: 2026-12-02T05:20:00Z
+    status: open
+    fix_commit: null
+    closed_by: null

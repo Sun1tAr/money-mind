@@ -189,4 +189,7 @@
 | 2026-12-02T05:00:00Z | implementer | ДФ-001 fix: override `tar` → `^8.0.5`; `npm audit --audit-level=high` = 0; тесты 101/101; commit 179a7b2 | `package.json`, `package-lock.json` |
 | 2026-12-02T05:05:00Z | reviewer | ДФ-001: **approve** (high устранён, поставка не ослаблена) | `docs/reviews/ИН-003/ДФ-001.md` |
 | 2026-12-02T05:05:00Z | project-manager | ДФ-001 → fixed; запуск повторного G6 | `state/stability/ИН-003.yaml` |
+| 2026-12-02T05:10:00Z | project-manager | G6 (повторный) machine-verdict: `pass` (commit f7559cf, 10/10 approve, security 0); ИН-003 → `acceptance`; H6-r2 поставлен | `state/gates/ИН-003/G6-f7559cf.json` |
+| 2026-12-02T05:20:00Z | заказчик | H6-r2: дефект на stage — на S1 «назад» должен закрывать приложение, без тоста | чат |
+| 2026-12-02T05:20:00Z | project-manager | ДФ-002 записан (high, open); решение зафиксировано; ИН-003 → `active`; запуск `requirements` | `state/stability/ИН-003.yaml`, `customer/decisions/ИН-003-s1-back-close.md` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |
