@@ -227,3 +227,5 @@
 | 2026-12-02T06:15:00Z | project-manager | Уточнение зафиксировано (не согласие H2); запуск `understanding` (r4) на правку §4.4 | `state/packets/ИН-004-understanding-r4.md` |
 | 2026-12-02T06:20:00Z | understanding | `understanding` r4: §4.4 — скрытие способа оплаты у доходов в форме создания, редактирования и карточке; §2/§3/§8/§9 обновлены; Handoff принят | `docs/initiatives/ИН-004/ТЗ.md` |
 | 2026-12-02T06:20:00Z | project-manager | G1 machine-verdict: `pass` (commit c79156d); H2-r2 поставлен заказчику (повторное согласование ТЗ) | `state/gates/ИН-004/G1-c79156d.json` |
+| 2026-12-02T06:25:00Z | заказчик | H2 approved: «yes» (ТЗ ИН-004 согласовано, ревизия 2) | `customer/approvals/ИН-004-H2-r2.md` |
+| 2026-12-02T06:25:00Z | project-manager | H2 зафиксирован; `waiting_hitl` очищен; прогон G2 | `state/run.json` |
