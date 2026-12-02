@@ -11,11 +11,11 @@
  * КП-007, КП-012; РШ-001, РШ-003, РШ-005, РШ-006; прототип
  * `docs/ui/ИН-004/prototype/`.
  * ИН-006 (ЗД-028): docs/ui/ИН-006/UI-спецификация.md §3 (S1, CHOOSE), §5 (тексты),
- * §6 (доступность); ТР-015…ТР-018, ТР-022; КП-016…КП-019, КП-023; РШ-004, РШ-008;
- * прототип `docs/ui/ИН-006/prototype/`. Кнопка-стрелка вызывает
- * `PaymentOpener.open` по типу счёта (link → браузер, app → приложение,
- * bank → лист CHOOSE); способ не настроен → тост и переход к форме; кнопка
- * «Категории» ведёт к S5.
+ * §6 (доступность); ТР-015…ТР-018, ТР-021, ТР-022; КП-016…КП-019, КП-022, КП-023;
+ * РШ-004, РШ-008; прототип `docs/ui/ИН-006/prototype/`. Кнопка-стрелка вызывает
+ * `PaymentOpener.open` по типу счёта (link → браузер, app → приложение, bank →
+ * системный chooser ОС, ADR-006); способ не настроен → тост и переход к форме;
+ * кнопка «Категории» ведёт к S5.
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации). Цвета/шрифты — только токены ДС.
@@ -25,7 +25,6 @@
  * оплаты, ЗД-022).
  */
 import { createConfirmDialog } from './confirm-dialog.js';
-import { openChooseSheet } from './choose-sheet.js';
 
 /** Краткие названия месяцев для дат на карточке («10 ноя»). [UI §3 S1, T-05] */
 const MONTHS_ABBR = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -455,14 +454,6 @@ export async function mountHome(root, ctx) {
     }
   }
 
-  /** Системный список приложений банка для листа CHOOSE; собственного справочника нет. [КП-023] */
-  function listBankApps() {
-    const opener = ctx.paymentOpener;
-    return opener && typeof opener.listInstalledApps === 'function'
-      ? opener.listInstalledApps()
-      : Promise.resolve([]);
-  }
-
   /** Краевое «способ не настроен»: тост и переход к форме счёта. [UI §3 S1, §5; ТР-015] */
   function payNotConfigured(id, title) {
     toast('warning', 'Способ оплаты не настроен',
@@ -471,34 +462,26 @@ export async function mountHome(root, ctx) {
   }
 
   /**
-   * Кнопка-стрелка: открыть способ оплаты по типу счёта. [ТР-015…ТР-018, КП-016…КП-019]
+   * Кнопка-стрелка: открыть способ оплаты по типу счёта. [ТР-015…ТР-018, ТР-021, КП-016…КП-019, КП-022]
    *
-   * link/app — внешний переход через `PaymentOpener.open` (браузер/приложение); bank —
-   * лист CHOOSE с системным выбором приложения банка (РШ-004, РШ-008, КП-023); способ
-   * не настроен → тост и форма счёта. Действие однозначно определяется `paymentMethod`.
+   * Действие однозначно определяется `paymentMethod`: link → системный браузер, app → приложение,
+   * bank → системный chooser ОС (ADR-006). Для `bank` переход выполняет ОС на выборе пользователя:
+   * `PaymentOpener.open('bank', value)` вызывает `openBank` один раз и открывает chooser, а не
+   * предварительную «проверку настройки» (DEF-01); собственного HTML-листа CHOOSE нет (DEF-05).
+   * Пустой реквизит → `not-configured` (тост и форма счёта); нет обработчика (`no-handler`) для
+   * `bank` → тост с напоминанием о скопированном реквизите (реквизит уже в буфере, ADR-006).
    */
   async function openPayMethod(method, value, id, title) {
-    if (method === 'bank') {
-      // CHOOSE — представление системного выбора. Перед показом листа проверяем настройку
-      // способа через диспетчер (пустой реквизит → not-configured). [КП-019, КП-023]
-      const result = await openPayment('bank', value);
-      if (result.ok === false && result.reason === 'not-configured') {
-        payNotConfigured(id, title);
-        return;
-      }
-      openChooseSheet({
-        listBanks: listBankApps,
-        // Внешний переход в приложение банка выполняет ОС через `openBank` (неявный intent +
-        // системный chooser, РШ-004); выбор строки закрывает лист. [КП-022]
-        onSelect: () => {},
-      });
-      return;
-    }
-
     const result = await openPayment(method, value);
     if (result.ok === false) {
       if (result.reason === 'not-configured') {
         payNotConfigured(id, title);
+        return;
+      }
+      if (method === 'bank') {
+        // Chooser ОС не нашёл обработчика `bank://` — реквизит уже скопирован в буфер. [ADR-006, TM-N10]
+        toast('error', 'Нет приложения, обрабатывающего переход',
+          'Реквизит скопирован — вставьте его в приложении банка.');
         return;
       }
       toast('error', 'Не удалось открыть способ оплаты',

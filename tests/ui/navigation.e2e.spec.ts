@@ -480,11 +480,12 @@ test('КП-015: создание счёта, отображение на S1 и �
 //
 // Проверяется, что `createApp` (app.js) собирает в контексте `PaymentOpener`
 // (ЗД-022) поверх порта нативного моста `ExternalNavigation` (ЗД-021),
-// `CategoryService` (ЗД-024) и открывает маршрут S5 (ЗД-026); листы PICK/CHOOSE
-// (ЗД-027/ЗД-028) доступны через сервисы контекста. Порт моста подставляется
-// точкой `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`): реальный
-// `LocalPaymentOpener` композиции вызывает этот порт, вызовы фиксируются в
-// `window.__MM_NAV_CALLS__`, системный список приложений — `__MM_NAV_APPS__`.
+// `CategoryService` (ЗД-024) и открывает маршрут S5 (ЗД-026); лист PICK
+// (ЗД-027) доступен через сервисы контекста, а режим «Банк» (ЗД-028) открывает
+// системный chooser ОС через `openBank` (без HTML-листа, ADR-006). Порт моста
+// подставляется точкой `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`):
+// реальный `LocalPaymentOpener` композиции вызывает этот порт, вызовы фиксируются
+// в `window.__MM_NAV_CALLS__`, системный список приложений — `__MM_NAV_APPS__`.
 // Так проверяется интеграция без запуска ОС (внешние intent'ы — ручная проверка).
 // Покрываются КП-016, КП-020, КП-024, КП-028.
 
@@ -494,7 +495,7 @@ interface NavCall {
 }
 
 interface NavOptions {
-  /** Системный список приложений (PICK/CHOOSE) — ответ `listInstalledApps`. */
+  /** Системный список приложений (лист PICK) — ответ `listInstalledApps`. */
   apps?: Array<{ id: string; label: string }>;
 }
 
@@ -641,6 +642,8 @@ test('КП-016: кнопка-стрелка открывает способ оп
     { kind: 'launchApp', value: 'com.example.wallet' },
     { kind: 'openBank', value: 'bank://pay?requisite=4111%201111%201111%201111' },
   ]);
+  // Режим «Банк» открывает системный chooser ОС, а не HTML-лист (ADR-006, DEF-01/05).
+  await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
 
