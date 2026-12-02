@@ -3,21 +3,21 @@
   "project": "money-mind",
   "initiative": "ИН-006",
   "flow": 3,
-  "stage": "implementation",
+  "stage": "stabilizing",
   "entry": "planned",
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": { "id": "H7", "who": "заказчик", "record": "customer/approvals/ИН-006-H7.md", "rev": 1, "asked_at": "2026-12-03T00:10:00Z" },
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "evidence": ["docs/initiatives/ИН-006/ТЗ.md"], "loops": 1, "at": "2026-12-02T11:34:35Z" },
     "G2": { "status": "passed", "verdict": "state/gates/ИН-006/G2-0c3c258.json", "evidence": ["customer/approvals/ИН-006-H2.md"], "loops": 0, "at": "2026-12-02T11:38:42Z" },
     "G3": { "status": "passed", "verdict": "state/gates/ИН-006/G3-573b2fd.json", "evidence": ["docs/initiatives/ИН-006/readers.md", "customer/approvals/ИН-006-H3.md"], "loops": 0, "at": "2026-12-02T11:42:06Z" },
-    "G4a": { "status": "passed", "verdict": "state/gates/ИН-006/G4a-5bbd28e.json", "evidence": ["docs/ui/ИН-006/UI-спецификация.md", "docs/ui/ИН-006/prototype/", "customer/approvals/ИН-006-H4a-r3.md"], "loops": 3, "at": "2026-12-02T11:59:56Z" },
-    "G4b": { "status": "passed", "verdict": "state/gates/ИН-006/G4b-656f715.json", "evidence": ["docs/arch/ИН-006/", "docs/arch/ИН-006/H4b.md", "customer/approvals/ИН-006-H4b-r2.md"], "loops": 1, "at": "2026-12-02T18:28:05Z" },
+    "G4a": { "status": "passed", "verdict": "state/gates/ИН-006/G4a-39847ab.json", "evidence": ["docs/ui/ИН-006/UI-спецификация.md", "docs/ui/ИН-006/prototype/", "customer/approvals/ИН-006-H4a-r4.md"], "loops": 4, "at": "2026-12-03T00:05:00Z" },
+    "G4b": { "status": "passed", "verdict": "state/gates/ИН-006/G4b-39847ab.json", "evidence": ["docs/arch/ИН-006/", "docs/arch/ИН-006/H4b.md", "customer/approvals/ИН-006-H4b-r3.md"], "loops": 2, "at": "2026-12-03T00:05:00Z" },
     "G5": { "status": "passed", "verdict": "state/gates/ИН-006/G5-1d8cc68.json", "evidence": ["docs/views/ИН-006/Задачи.md", ".github/workflows/ci.yml"], "loops": 0, "at": "2026-12-02T12:20:59Z" },
-    "G6": { "status": "passed", "verdict": "state/gates/ИН-006/G6-1b3cd49.json", "evidence": ["state/evidence/ИН-006/1b3cd49/g6.yaml", "docs/reviews/ИН-006/"], "loops": 1, "at": "2026-12-02T18:51:24Z" }
+    "G6": { "status": "passed", "verdict": "state/gates/ИН-006/G6-39847ab.json", "evidence": ["state/evidence/ИН-006/39847ab/g6.yaml", "docs/reviews/ИН-006/"], "loops": 1, "at": "2026-12-03T00:06:00Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -44,10 +44,10 @@
     "ЗД-030": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1d8cc68", "parallel_group": "pg-7", "packet": "state/packets/ИН-006-implementation-ЗД-030.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-030.md" }
   },
   "stability": { "open": 2, "closed": 0, "registry": "state/stability/ИН-006.yaml" },
-  "release": { "commit": "1b3cd49", "workflow": null, "contours": ["stage"] },
+  "release": { "commit": "39847ab", "workflow": null, "contours": ["stage"] },
   "risk": "high",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-03T00:00:00Z"
+  "updated_at": "2026-12-03T00:10:00Z"
 }

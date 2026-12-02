@@ -1,0 +1,12 @@
+schema: b4e/release@1
+initiative: ИН-006
+commit: 39847ab
+workflow: null
+contours:
+- stage
+published_at: null
+notes: >-
+  Повторная публикация после исправления ДФ-003 (встроенный справочник банков, ADR-008) и ДФ-005.
+  G6 pass на 39847ab (unit 265, e2e 93, coverage 98.76%). Сборка APK (GitHub Actions, тег v0.5.<номер>)
+  и проверка на device/stage — при слиянии feature/in-006-sposoby-oplaty-kategorii в main (заказчик).
+  Открыты ДФ-002/ДФ-004 (проверяются на этой сборке).
