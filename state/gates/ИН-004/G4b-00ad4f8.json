@@ -1,0 +1,39 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G4b",
+  "initiative": "ИН-004",
+  "commit": "00ad4f8",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-004: status=active, ожидается ['active']"
+      },
+      {
+        "id": "arch",
+        "ok": true,
+        "detail": "docs/arch/ИН-004"
+      },
+      {
+        "id": "h4b",
+        "ok": true,
+        "detail": "docs/arch/ИН-004/H4b.md"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": [
+      {
+        "id": "h4b_approve",
+        "ok": true,
+        "detail": "customer\\approvals\\ИН-004-H4b.md"
+      }
+    ]
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-02T07:10:48Z"
+}

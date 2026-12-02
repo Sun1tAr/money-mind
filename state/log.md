@@ -256,3 +256,5 @@
 | 2026-12-02T08:00:00Z | project-manager | Views перегенерированы (`--check`=0, 61 узел); H4b поставлен: нужна подпись Security Champion (risk high) | `docs/arch/ИН-004/H4b.md` |
 | 2026-12-02T08:10:00Z | Security Champion | H4b approved: «подтверждаю» (risk high, меры защиты приняты) | `customer/approvals/ИН-004-H4b.md` |
 | 2026-12-02T08:10:00Z | project-manager | H4b зафиксирован (Delivery Lead + Security Champion); прогон G4b | `state/run.json` |
+| 2026-12-02T08:10:00Z | project-manager | G4b machine-verdict: `pass` (commit 00ad4f8); `risk: high`; до G5 — закрыть F1 (управление категориями), оформить F2 (запуск приложения банка) | `state/gates/ИН-004/G4b-00ad4f8.json` |
+| 2026-12-02T08:15:00Z | project-manager | Вопрос заказчику по scope F1/F2 (в ИН-004 или в накопитель); `run.json` → waiting_human | `state/log.md` |

@@ -2,19 +2,20 @@
   "schema": "b4e/run@4",
   "project": "money-mind",
   "initiative": "ИН-004",
-  "flow": 1,
+  "flow": 2,
   "stage": "solution_architecture",
   "entry": "ИН",
   "input": "state/input/ИН-004.md",
   "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
   "base": "feature/in-003-kosmetika-branding-nav@6a4331c",
-  "status": "in_progress",
+  "status": "waiting_human",
   "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-004/G1-c79156d.json", "evidence": ["docs/initiatives/ИН-004/ТЗ.md", "docs/tree.yaml#ИН-004"], "loops": 0, "at": "2026-12-02T06:20:00Z" },
     "G2": { "status": "passed", "verdict": "state/gates/ИН-004/G2-d396496.json", "evidence": ["customer/approvals/ИН-004-H2-r2.md"], "loops": 0, "at": "2026-12-02T06:25:00Z" },
     "G3": { "status": "passed", "verdict": "state/gates/ИН-004/G3-f4a5985.json", "evidence": ["docs/initiatives/ИН-004/readers.md", "customer/approvals/ИН-004-H3.md"], "loops": 0, "at": "2026-12-02T06:40:00Z" },
-    "G4a": { "status": "passed", "verdict": "state/gates/ИН-004/G4a-3cd591f.json", "evidence": ["docs/ui/ИН-004/UI-спецификация.md", "docs/ui/ИН-004/prototype/", "customer/approvals/ИН-004-H4a-r3.md"], "loops": 2, "at": "2026-12-02T07:40:00Z" }
+    "G4a": { "status": "passed", "verdict": "state/gates/ИН-004/G4a-3cd591f.json", "evidence": ["docs/ui/ИН-004/UI-спецификация.md", "docs/ui/ИН-004/prototype/", "customer/approvals/ИН-004-H4a-r3.md"], "loops": 2, "at": "2026-12-02T07:40:00Z" },
+    "G4b": { "status": "passed", "verdict": "state/gates/ИН-004/G4b-00ad4f8.json", "evidence": ["docs/arch/ИН-004/", "docs/arch/ИН-004/H4b.md", "customer/approvals/ИН-004-H4b.md"], "loops": 0, "at": "2026-12-02T08:10:00Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -28,9 +29,9 @@
   "tasks": {},
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-004.yaml" },
   "release": null,
-  "risk": "normal",
+  "risk": "high",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "  "updated_at": "2026-12-02T08:00:00Z"
+  "updated_at": "2026-12-02T08:10:00Z"
 }
