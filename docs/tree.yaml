@@ -1108,4 +1108,11 @@ nodes:
   test_refs:
   - tests/ui/home.e2e.spec.ts
   sbom_ref: null
+- id: ИК-046
+  type: ИК
+  parent: ЗД-028
+  commit: bc4c393
+  test_refs:
+  - tests/ui/navigation.e2e.spec.ts
+  sbom_ref: null
 
