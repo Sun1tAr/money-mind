@@ -8,7 +8,7 @@
 Доставка APK конечному пользователю — через **GitHub Release** (asset `app-release.apk`,
 постоянная ссылка `releases/download/<tag>/app-release.apk`). Self-hosted сервер
 (VPS/домен/TLS/Docker-хост) **не используется**: решение заказчика —
-`customer/decisions/ИН-001-delivery-github-release.md`. Поэтому в `infra/` остаётся только
+`archive/ИН-001/decisions/ИН-001-delivery-github-release.md`. Поэтому в `infra/` остаётся только
 локальная среда.
 
 | Файл | Назначение |

@@ -302,3 +302,6 @@
 | 2026-12-02T10:30:00Z | project-manager | H7 поставлен заказчику: сборка релиза (слияние в main) и проверка на устройстве | `state/run.json` |
 | 2026-12-02T10:40:00Z | заказчик | H7 approved: «закрывай / все ок» (стабилизация подтверждена) | `customer/approvals/ИН-004-H7.md` |
 | 2026-12-02T10:40:00Z | project-manager | H7 зафиксирован; прогон гейта H7; предложение `/b4e-close` (G7) | `state/run.json` |
+| 2026-12-02T10:45:00Z | project-manager | G7 (базовый): `fail` (нет `archive/ИН-004/docs`); `accumulator` triage — НК по ИН-004 нет; `cicd` finalize — guides↔infra ок, stage n/a | `state/gates/ИН-004/G7-1e1ca13.json` |
+| 2026-12-02T10:45:00Z | archive | snapshot `FAILED` до переноса: `gen-views.py` невалиден — дубль `ТР-007`, `ИК-027`→`ЗД-014`, `ЗД-011` без `write_files`; `--archive` требует `released` | — |
+| 2026-12-02T10:45:00Z | project-manager | §11: причина — merge `dd7e59d` (слияние `main` в ветку ИН-004, человек) вернул устаревшие узлы ИН-003; закрытие ИН-004 приостановлено; эскалация заказчику (merge/push — за человеком) | `docs/tree.yaml` |
