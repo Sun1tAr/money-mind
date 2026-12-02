@@ -391,3 +391,7 @@
 | 2026-12-02T21:37:59Z | reviewer | О приложении: approve (O-01..O-03 Info) | `docs/reviews/ИН-006/ИК-044-about-version.md` |
 | 2026-12-02T21:39:14Z | project-manager | G6 pass (eb274c0, 9/9 approve); повторная публикация (state/releases/ИН-006-eb274c0.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-eb274c0.json` |
 | 2026-12-02T21:43:54Z | project-manager | Конфликты с main: слит origin/main в ветку (стратегия ours; на main была параллельная копия работы ИН-006 - коммит 0f87016, автор заказчик); origin/main теперь предок ветки - PR без конфликтов | `d8ae70d` |
+| 2026-12-02T22:15:36Z | implementer | О приложении: самопроверка моста (openUrl/listInstalledApps/listBanks + PluginHeaders); unit 265, e2e 99; commits 7b33212, aea0bd7 | `src/ui/screens/home.js`, `src/ui/app.js` |
+| 2026-12-02T22:17:32Z | reviewer | самопроверка моста: approve (O-01..O-04 Info) | `docs/reviews/ИН-006/ИК-045-about-selftest.md` |
+| 2026-12-02T22:18:36Z | project-manager | G6 pass (514cfb6, 10/10 approve); публикация (state/releases/ИН-006-514cfb6.yaml); ИН остаётся active (ДФ-002/004 open) - ждём диагностику с устройства | `state/gates/ИН-006/G6-514cfb6.json` |
+| 2026-12-02T22:25:44Z | project-manager | Конфликты с main (squash PR #12 -> 1720c63): origin/main слит в ветку (стратегия ours, наше дерево); origin/main теперь предок - PR без конфликтов | `62426db` |

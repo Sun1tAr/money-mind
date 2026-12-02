@@ -425,6 +425,83 @@ export async function aboutBuild() {
 }
 
 /* =========================================================================
+   Самопроверка нативного моста для «О приложении» — ИН-006 (ДФ-002/003/004).
+   -------------------------------------------------------------------------
+   Диалог «О приложении» (S1) должен уметь вызвать Capacitor-плагин
+   `ExternalNavigation` напрямую (`Capacitor.Plugins.ExternalNavigation.*`), минуя
+   сервисный слой (`navigation`/`PaymentOpener`), и показать «сырой» ответ/ошибку
+   на экране — без adb и Chrome. Это позволяет прямо на устройстве увидеть, работает
+   ли мост в собранном APK (docs/arch/ИН-006/mobile-bridge-diagnostics.md §3).
+   Методы отдают данные без исключений: отсутствие плагина/метода или сбой вызова —
+   текстовое `error`; веб-предпросмотр не падает. Реквизиты здесь не передаются,
+   поэтому в логи ничего секретного не попадает (TM-N3).
+   ========================================================================= */
+
+/** Текст ошибки из произвольного исключения (без стека). */
+function errorText(error) {
+  if (error && typeof error.message === 'string' && error.message) return error.message;
+  return String(error);
+}
+
+/**
+ * Создаёт объект самопроверки нативного моста для диалога «О приложении».
+ *
+ * @returns {{
+ *   environment: () => {platform: string, native: boolean, available: boolean, pluginNames: string[]},
+ *   call: (action: 'openUrl'|'listInstalledApps'|'listBanks') =>
+ *     Promise<{ok: true, value: unknown}|{ok: false, error: string}>,
+ * }}
+ */
+export function createNativeDiagnostics() {
+  /** «Сырой» плагин `ExternalNavigation` из реестра Capacitor (или undefined). */
+  function rawPlugin() {
+    try {
+      const plugins = Capacitor && Capacitor.Plugins ? Capacitor.Plugins : null;
+      return plugins ? plugins.ExternalNavigation : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  return {
+    /** Снимок среды: платформа, признак нативной сборки, наличие моста, имена `PluginHeaders`. */
+    environment() {
+      let platform = 'неизвестно';
+      let native = false;
+      let pluginNames = [];
+      try { platform = String(Capacitor.getPlatform()); } catch { /* среда без Capacitor */ }
+      try { native = Capacitor.isNativePlatform() === true; } catch { /* среда без Capacitor */ }
+      try {
+        const headers = Array.isArray(Capacitor.PluginHeaders) ? Capacitor.PluginHeaders : [];
+        pluginNames = headers
+          .map((header) => (header && typeof header.name === 'string' ? header.name : null))
+          .filter((name) => Boolean(name));
+      } catch { /* PluginHeaders недоступны в web-предпросмотре */ }
+      return { platform, native, available: rawPlugin() !== undefined, pluginNames };
+    },
+
+    /** Прямой вызов метода плагина; результат/ошибка — данными, без проброса исключения. */
+    async call(action) {
+      const plugin = rawPlugin();
+      if (!plugin) {
+        return { ok: false, error: 'плагин ExternalNavigation недоступен (web-предпросмотр?)' };
+      }
+      if (typeof plugin[action] !== 'function') {
+        return { ok: false, error: `метод ${action} отсутствует в плагине` };
+      }
+      try {
+        const value = action === 'openUrl'
+          ? await plugin.openUrl({ url: 'https://example.com' })
+          : await plugin[action]();
+        return { ok: true, value };
+      } catch (error) {
+        return { ok: false, error: errorText(error) };
+      }
+    },
+  };
+}
+
+/* =========================================================================
    Завершение приложения по «назад» на S1 — ЗД-014 (дефект ДФ-002).
    ========================================================================= */
 
@@ -499,6 +576,8 @@ export function createApp({ root, repositories, now = new Date() }) {
   // композиция для экранов S1 (стрелка/CHOOSE) и S2/S3 (PICK). [РШ-001, ЗД-029]
   const navigation = selectNavigation();
   const paymentOpener = new LocalPaymentOpener(navigation);
+  // Самопроверка нативного моста для диалога «О приложении» (ИН-006, ДФ-002/003/004).
+  const diagnostics = createNativeDiagnostics();
 
   const context = {
     period: periodOf(now),
@@ -515,6 +594,8 @@ export function createApp({ root, repositories, now = new Date() }) {
     navigation,
     // Диагностика «О приложении» (S1): версия сборки и доступность моста. [ДФ-002/003/004]
     aboutBuild,
+    // Самопроверка моста (кнопки диалога «О приложении») — прямой вызов плагина. [ИН-006]
+    diagnostics,
     navigate,
   };
 

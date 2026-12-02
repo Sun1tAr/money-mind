@@ -76,7 +76,7 @@ nodes:
   type: ИН
   title: 'Способы оплаты: открытие по стрелке, выбор приложения и банка; управление
     категориями; e2e в CI'
-  status: stabilizing
+  status: active
   depends_on:
   - ИН-004
   - ИН-001
@@ -1098,6 +1098,13 @@ nodes:
   type: ИК
   parent: ЗД-028
   commit: 31fc92f
+  test_refs:
+  - tests/ui/home.e2e.spec.ts
+  sbom_ref: null
+- id: ИК-045
+  type: ИК
+  parent: ЗД-028
+  commit: 7b33212
   test_refs:
   - tests/ui/home.e2e.spec.ts
   sbom_ref: null
