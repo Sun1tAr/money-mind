@@ -101,15 +101,51 @@ export interface AppInfo {
 }
 
 /**
+ * Запись встроенного справочника банков — ресурс поставки
+ * `android/app/src/main/assets/bank-directory.json` (ADR-008). В UI не выходит: веб-слой
+ * получает только `BankInfo { id, name, installed }`.
+ */
+export interface BankEntry {
+  /** Стабильный ключ (латиница); сохраняется в UI-выборе и передаётся в `openBank`. */
+  id: string;
+  /** Отображаемое имя банка (лист CHOOSE). */
+  name: string;
+  /** Пакет приложения банка — целевой пакет явного intent и запись в `<queries>`. */
+  packageName: string;
+  /** Шаблон URI с меткой `{requisite}`; если задан — открытие через `ACTION_VIEW` (ADR-008). */
+  deepLink?: string | null;
+  /** Имя query-параметра реквизита, если он передаётся не меткой `{requisite}`. */
+  requisiteParam?: string | null;
+  /** `https://`-адрес приложения (информационно). */
+  appLink?: string | null;
+}
+
+/**
+ * Элемент листа CHOOSE (режим «Банк»): `id`/`name` из справочника, `installed` вычисляет
+ * нативный слой (`PackageManager`); список сортируется «установленные первыми». [ADR-008]
+ * Веб-слой получает только эти три поля — содержимое справочника (пакеты, deep links)
+ * в UI не выходит. [contracts ИН-006 §2]
+ */
+export interface BankInfo {
+  id: string;
+  name: string;
+  /** Приложение банка установлено (пакет виден и найден через `PackageManager`). */
+  installed: boolean;
+}
+
+/**
  * Результат попытки открыть способ оплаты счёта. [contracts ИН-006 §2, §3]
  * - `ok: true` — переход выполнен;
- * - `not-configured` — способ не задан или реквизит пуст;
- * - `no-handler` — система не нашла обработчика intent;
- * - `denied` — нативная операция отклонена (нет разрешения/доступа).
+ * - `not-configured` — способ не задан, реквизит пуст или банка нет в справочнике;
+ * - `no-handler` — система не нашла обработчика intent (пакет не установлен, exception);
+ * - `denied` — нативная операция отклонена (нет разрешения/доступа);
+ * - `choose` — режим «Банк» до выбора: внешнего перехода нет, `options` — список банков
+ *   из справочника для листа CHOOSE (возможно пустой). [ADR-008]
  */
 export type OpenResult =
   | { ok: true }
-  | { ok: false; reason: 'not-configured' | 'no-handler' | 'denied' };
+  | { ok: false; reason: 'not-configured' | 'no-handler' | 'denied' }
+  | { ok: false; reason: 'choose'; options: BankInfo[] };
 
 /**
  * Факт подтверждения счёта за период (месяц). Уникально по (`accountId`, `period`);

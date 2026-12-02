@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "2026-12-02",
+  "banks": [
+    {
+      "id": "sberbank",
+      "name": "Сбер",
+      "packageName": "ru.sberbankmobile",
+      "deepLink": null,
+      "requisiteParam": null,
+      "appLink": null
+    },
+    {
+      "id": "vtb",
+      "name": "ВТБ",
+      "packageName": "ru.vtb24.mobilebanking.android",
+      "deepLink": null,
+      "requisiteParam": null,
+      "appLink": null
+    },
+    {
+      "id": "alfabank",
+      "name": "Альфа",
+      "packageName": "ru.alfabank.mobile.android",
+      "deepLink": null,
+      "requisiteParam": null,
+      "appLink": null
+    },
+    {
+      "id": "tbank",
+      "name": "Т-Банк",
+      "packageName": "com.idamob.tinkoff.android",
+      "deepLink": null,
+      "requisiteParam": null,
+      "appLink": null
+    }
+  ]
+}
