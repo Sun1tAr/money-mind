@@ -389,3 +389,4 @@
 | 2026-12-02T21:31:49Z | project-manager | Android-диагностика внесена в перечень инструкций заказчика (guides/README.md + customer/README.md) | `customer/guides/android-diagnostics.md` |
 | 2026-12-02T21:34:51Z | implementer | О приложении: диалог с версией сборки (App.getInfo) + доступность нативного моста; versionCode 2 / versionName 0.5.1; unit 265, e2e 95; commits 31fc92f, da54160 | `src/ui/screens/home.js`, `android/app/build.gradle` |
 | 2026-12-02T21:37:59Z | reviewer | О приложении: approve (O-01..O-03 Info) | `docs/reviews/ИН-006/ИК-044-about-version.md` |
+| 2026-12-02T21:39:14Z | project-manager | G6 pass (eb274c0, 9/9 approve); повторная публикация (state/releases/ИН-006-eb274c0.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-eb274c0.json` |
