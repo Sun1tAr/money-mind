@@ -11,6 +11,13 @@
 # launcher-ресурсы собираются скриптом infra/scripts/gen-launcher-icons.sh из
 # infra/assets/app-icon.svg (копия утверждённого исходника). Обработка системной
 # «назад» — плагин @capacitor/app (зависимость npm, ставится `npm ci`).
+#
+# ИН-004 (дельта поставки, risk: high): триггеры и среды не меняются, новых секретов нет.
+# В задание quality добавлены проверки обязательных security-контролей:
+#   - миграция схемы v1 -> v2 и allow-list схем http(s) — unit-тестами (tests/data/*, tests/domain/validation.test.ts);
+#   - статические контроли (allowBackup=false, usesCleartextTraffic=false, запрет логирования
+#     реквизитов) — infra/scripts/check-security-controls.sh.
+# Обоснование: docs/arch/ИН-004/threat-model.md §5; customer/approvals/ИН-004-H4b.md.
 name: ci
 
 on:
@@ -101,6 +108,21 @@ jobs:
 
       - name: Validate local compose
         run: docker compose -f infra/compose.local.yaml config -q
+
+      - name: Migration and validation tests (ИН-004)
+        # Обязательные контроли TM-N4 (allow-list схем http(s)) и TM-N5 (транзакционная
+        # миграция v1 -> v2) доказываются тестами: миграция на подготовленной БД версии 1
+        # и валидация payment_value. Шаг делает эти проверки явными для evidence G6.
+        run: |
+          node --test --experimental-strip-types \
+            tests/data/schema-diff.test.ts \
+            tests/data/repositories.test.ts \
+            tests/domain/validation.test.ts
+
+      - name: Security controls (ИН-004)
+        # Жёсткие контроли risk: high: allowBackup=false (TM-N2), usesCleartextTraffic=false
+        # (TM-N4), запрет логирования реквизитов (TM-N3). Скрипт только читает файлы.
+        run: bash infra/scripts/check-security-controls.sh
 
       - name: Upload SBOM
         if: always()

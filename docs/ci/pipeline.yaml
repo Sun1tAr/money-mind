@@ -10,6 +10,15 @@
 #     @capacitor/assets@3.0.5 — версия зафиксирована);
 #   - обработка системной «назад»: плагин @capacitor/app (npm-зависимость, `npm ci`).
 # Дизайн-система: сборка использует актуальный источник Brand/Design/start/ (копия в src/ui/ds/).
+#
+# ИН-004 (дельта, risk: high): триггеры, среды и секреты не меняются; новых джобов нет.
+# В задание quality добавлены проверки обязательных security-контролей
+# (docs/arch/ИН-004/threat-model.md §5; customer/approvals/ИН-004-H4b.md):
+#   - migration-and-validation: миграция схемы v1 -> v2 (TM-N5) и allow-list схем http(s)
+#     (TM-N4) — явный прогон tests/data/{schema-diff,repositories}.test.ts и tests/domain/validation.test.ts;
+#   - security-controls: allowBackup=false (TM-N2), usesCleartextTraffic=false (TM-N4),
+#     запрет логирования реквизитов (TM-N3) — infra/scripts/check-security-controls.sh.
+# Доставка и инструкции заказчику не меняются (GitHub Release; customer/guides/deploy.md).
 schema: b4e/ci@1
 project: money-mind
 
@@ -41,6 +50,8 @@ jobs:
       - sca                                 # npm audit --audit-level=high
       - sbom                                # anchore/sbom-action → sbom.spdx.json
       - compose-config                      # docker compose -f <compose_local> config -q
+      - migration-and-validation            # ИН-004: tests/data/{schema-diff,repositories}.test.ts + tests/domain/validation.test.ts (TM-N4, TM-N5)
+      - security-controls                   # ИН-004: infra/scripts/check-security-controls.sh (TM-N2 allowBackup=false, TM-N3 нет логирования реквизитов, TM-N4 usesCleartextTraffic=false)
     artifacts: [sbom.spdx.json]
 
   apk:                                      # только слияние в main
