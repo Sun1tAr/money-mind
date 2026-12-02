@@ -9,8 +9,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { validate, validateAmount, validateCategoryName } from '../../src/domain/validation.ts';
-import type { FieldError } from '../../src/domain/types.ts';
+import { normalizeCategoryName, validate, validateAmount, validateCategoryName } from '../../src/domain/validation.ts';
+import type { AppInfo, CategoryView, FieldError, OpenResult } from '../../src/domain/types.ts';
 
 const MSG_TITLE = 'Укажите наименование счёта';
 const MSG_AMOUNT = 'Укажите сумму в рублях';
@@ -244,14 +244,23 @@ test('paymentValue: для bank — непустая строка (номер к
   }
 });
 
-test('paymentValue: для app — пусто', () => {
+test('КП-021/F-08: paymentValue при app — пусто (не выбрано) или непустой идентификатор приложения', () => {
+  // приложение не выбрано — значение пусто
   assert.deepEqual(validate(validInput({ paymentMethod: 'app' })), []);
   assert.deepEqual(validate(validInput({ paymentMethod: 'app', paymentValue: '' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'app', paymentValue: '   ' })), []);
   assert.deepEqual(validate(validInput({ paymentMethod: 'app', paymentValue: null })), []);
-  assert.deepEqual(
-    fields(validate(validInput({ paymentMethod: 'app', paymentValue: 'https://a.example' }))),
-    ['paymentValue'],
-  );
+  // приложение выбрано — непрозрачный непустой идентификатор (формат не проверяется)
+  assert.deepEqual(validate(validInput({ paymentMethod: 'app', paymentValue: 'com.example.bank' })), []);
+  assert.deepEqual(validate(validInput({ paymentMethod: 'app', paymentValue: '  com.example.bank  ' })), []);
+  // нестроковое «сырое» значение отклоняется
+  for (const value of [12345, {}, [], true]) {
+    assert.deepEqual(
+      fields(validate(validInput({ paymentMethod: 'app', paymentValue: value }))),
+      ['paymentValue'],
+      `value=${JSON.stringify(value)}`,
+    );
+  }
 });
 
 test('paymentValue: без способа (null) значение тоже должно быть пустым (инвариант 6)', () => {
@@ -294,4 +303,71 @@ test('ИН-004: собираются все ошибки одновременн�
     validInput({ type: 'out', amountMinor: -1, paymentMethod: 'link', paymentValue: 'nope' }),
   );
   assert.deepEqual(fields(errors).sort(), ['amountMinor', 'paymentValue']);
+});
+
+// --- ИН-006 / ЗД-020: типы открытия оплаты, нормализация имени и уникальность (F-01, F-08) ---
+
+test('ИН-006: типы AppInfo, OpenResult, CategoryView объявлены и структурно корректны', () => {
+  const app: AppInfo = { id: 'com.example.bank', label: 'Банк', icon: 'data:image/png;base64,AA' };
+  assert.equal(app.id, 'com.example.bank');
+  assert.equal(app.label, 'Банк');
+  assert.equal(app.icon, 'data:image/png;base64,AA');
+  const minimal: AppInfo = { id: 'com.example', label: 'Пример' };
+  assert.equal(minimal.icon, undefined);
+
+  const results: OpenResult[] = [
+    { ok: true },
+    { ok: false, reason: 'not-configured' },
+    { ok: false, reason: 'no-handler' },
+    { ok: false, reason: 'denied' },
+  ];
+  assert.deepEqual(results, [
+    { ok: true },
+    { ok: false, reason: 'not-configured' },
+    { ok: false, reason: 'no-handler' },
+    { ok: false, reason: 'denied' },
+  ]);
+
+  const view: CategoryView = { id: 'cat-1', name: 'Дом', createdAt: 1, updatedAt: 2, accountCount: 3 };
+  assert.equal(view.accountCount, 3);
+  assert.equal(view.name, 'Дом');
+});
+
+test('ИН-006/F-01: нормализация имени — trim + Unicode-lowercase (кириллица)', () => {
+  assert.equal(normalizeCategoryName('  Дом  '), 'дом');
+  assert.equal(normalizeCategoryName('ДОМ'), 'дом');
+  assert.equal(normalizeCategoryName('дом'), 'дом');
+  assert.equal(normalizeCategoryName('  ЖИЛЬЁ  '), 'жильё');
+  assert.equal(normalizeCategoryName('Аренда'), 'аренда');
+  assert.equal(normalizeCategoryName('Home'), 'home');
+  // разные регистры кириллицы дают один ключ; разные имена — разные ключи
+  assert.equal(normalizeCategoryName('Дом'), normalizeCategoryName('доМ'));
+  assert.notEqual(normalizeCategoryName('Дом'), normalizeCategoryName('Дома'));
+});
+
+test('КП-024/F-01: имя категории уникально без учёта регистра (кириллица)', () => {
+  const existing = ['Дом', 'Отпуск'];
+  for (const duplicate of ['Дом', 'дом', 'ДОМ', '  доМ  ']) {
+    const errors = validateCategoryName(duplicate, existing);
+    assert.deepEqual(fields(errors), ['name'], `duplicate=${JSON.stringify(duplicate)}`);
+    assert.equal(errors[0].message, MSG_CATEGORY_NAME);
+  }
+  // другое имя (в т.ч. отличное по нормализованному ключу) принимается
+  assert.deepEqual(validateCategoryName('Жильё', existing), []);
+  assert.deepEqual(validateCategoryName('Дома', existing), []);
+  // без списка существующих имён уникальность не проверяется
+  assert.deepEqual(validateCategoryName('Дом'), []);
+});
+
+test('ИН-006/F-01: уникальность сравнивается по нормализованному ключу обеих сторон', () => {
+  assert.deepEqual(fields(validateCategoryName('Отпуск', ['  отпуск '])), ['name']);
+  assert.deepEqual(fields(validateCategoryName('  ОТПУСК  ', ['Отпуск'])), ['name']);
+  assert.deepEqual(validateCategoryName('Отпуск2', ['Отпуск']), []);
+});
+
+test('ИН-006: уникальность не отменяет проверку непустоты и длины', () => {
+  assert.deepEqual(fields(validateCategoryName('', ['Дом'])), ['name']);
+  assert.deepEqual(fields(validateCategoryName('   ', ['Дом'])), ['name']);
+  assert.deepEqual(fields(validateCategoryName('а'.repeat(41), ['Дом'])), ['name']);
+  assert.deepEqual(validateCategoryName('а'.repeat(40), ['Дом']), []);
 });
