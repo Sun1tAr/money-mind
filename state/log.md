@@ -266,3 +266,7 @@
 | 2026-12-02T08:45:00Z | decomposition | `decomposition`: 11 ЗД (ЗД-001…011), DAG ацикличен, КП 15/15, parallel_group pg-1…pg-6; Handoff принят | `docs/tree.yaml`, `docs/views/ИН-004/` |
 | 2026-12-02T08:45:00Z | cicd | `cicd`: скрипт security-контролей, CI-шаги, дельта `deploy.md`; серверного контура нет (N/A); Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
 | 2026-12-02T08:45:00Z | project-manager | G5 machine-verdict: `pass` (commit eff8e9b); поток 3 → `implementation`; волна 1: ЗД-001 ‖ ЗД-011 | `state/gates/ИН-004/G5-eff8e9b.json` |
+| 2026-12-02T09:00:00Z | implementer | ЗД-001: схема v2, типы, миграция v1→v2 (транзакционная); тесты 115/115, покрытие 99.32%; commit a4698a7; Handoff принят с замечанием | `src/data/`, `src/domain/`, `tests/data/` |
+| 2026-12-02T09:00:00Z | project-manager | Отклонение ЗД-001: механическая правка версии схемы в `tests/data/repositories.test.ts`, `tests/device/sqlite-driver.test.ts` вне write_files (следствие бампа schema_version; ЗД-002 зависит от ЗД-001, конфликта нет) — принято с фиксацией; `sqlite-driver.test.ts` не входит ни в одну ЗД (замечание к decomposition) | `state/run.json` |
+| 2026-12-02T09:05:00Z | implementer | ЗД-011: Android-оболочка (allow-list WebView, allowBackup=false, запрет логирования реквизитов); тесты 5/5; commit f2a9697; Handoff принят | `android/`, `tests/device/` |
+| 2026-12-02T09:05:00Z | project-manager | Views перегенерированы (`--check`=0, 74 узла); волна 1 завершена; запуск волны 2: ЗД-002 ‖ ЗД-003 | `docs/views/ИН-004/` |
