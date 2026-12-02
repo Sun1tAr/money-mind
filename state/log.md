@@ -254,3 +254,5 @@
 | 2026-12-02T07:50:00Z | solution-architecture | `solution_architecture`: arch, data-model v2 (actual_amount, CATEGORY, payment_method), ADR×4, STRIDE; РШ-007…017; `risk: high` (ПДн); Handoff принят | `docs/arch/ИН-004/`, `docs/tree.yaml` |
 | 2026-12-02T08:00:00Z | delivery-lead | H4b: `approve` (рекомендация), `risk: high`, Security Champion required; замечания F1–F4 (условия до G5/G6) | `docs/arch/ИН-004/H4b.md` |
 | 2026-12-02T08:00:00Z | project-manager | Views перегенерированы (`--check`=0, 61 узел); H4b поставлен: нужна подпись Security Champion (risk high) | `docs/arch/ИН-004/H4b.md` |
+| 2026-12-02T08:10:00Z | Security Champion | H4b approved: «подтверждаю» (risk high, меры защиты приняты) | `customer/approvals/ИН-004-H4b.md` |
+| 2026-12-02T08:10:00Z | project-manager | H4b зафиксирован (Delivery Lead + Security Champion); прогон G4b | `state/run.json` |
