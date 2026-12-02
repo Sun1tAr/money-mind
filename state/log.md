@@ -313,3 +313,4 @@
 | 2026-12-02T11:30:55Z | accumulator | convert ГР-004 → ИН-006 planned; НК-010…НК-014 → converted; gen-views --check=0 (6 ИН) | `docs/tree.yaml` |
 | 2026-12-02T11:31:49Z | project-manager | Старт ИН-006 (entry: planned, поток 1, understanding): active; ветка feature/in-006-sposoby-oplaty-kategorii от main; gen-views --check=0 | `state/run.json` |
 | 2026-12-02T11:34:55Z | project-manager | G1 pass (commit e20e877, loops 1); IN-006: H2 raised - TZ approval (README updated) | `state/gates/ИН-006/G1-e20e877.json` |
+| 2026-12-02T11:37:54Z | project-manager | Записаны ответы заказчика ИН-006-Q001..Q003 (customer/decisions/ИН-006-Q-answers.md); вопросы убраны из inbox | `customer/decisions/ИН-006-Q-answers.md` |
