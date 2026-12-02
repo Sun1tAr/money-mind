@@ -1,0 +1,12 @@
+schema: b4e/release@1
+initiative: ИН-006
+commit: 514cfb6
+workflow: null
+contours:
+- stage
+published_at: null
+notes: >-
+  Публикация после добавления самопроверки моста («О приложении» → Диагностика). G6 pass на 514cfb6
+  (unit 265, e2e 99, coverage 98.76%). Сборка APK (GitHub Actions, тег v0.5.<номер>) и снятие
+  диагностики на устройстве — при слиянии feature/in-006-sposoby-oplaty-kategorii в main (заказчик).
+  Открыты ДФ-002/004 (тихий отказ внешних переходов) — ждём сырые ответы плагина из блока «Диагностика».
