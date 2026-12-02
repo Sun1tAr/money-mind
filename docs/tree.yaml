@@ -937,6 +937,14 @@ nodes:
   sbom_ref: null
 - id: ИК-027
   type: ИК
+  parent: ЗД-008
+  commit: a1dce01
+  test_refs:
+  - tests/ui/home.e2e.spec.ts
+  - tests/ui/confirm-amount.e2e.spec.ts
+  sbom_ref: null
+- id: ИК-027
+  type: ИК
   parent: ЗД-009
   commit: aa50b5a
   test_refs:
