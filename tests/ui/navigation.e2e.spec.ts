@@ -11,9 +11,14 @@
  * (плагин `@capacitor/app`) и направляется в единый маршрутизатор (UI-спецификация §3,
  * `docs/arch/ИН-003/adr/001-back-button-capacitor.md`). В браузере событие плагина
  * не возникает, поэтому сценарий вызывает тот же обработчик напрямую —
- * `window.mmApp.back()`; вызов `App.exitApp()` в обработчике отсутствует.
- * Инвариант «приложение не закрывается» проверяется наблюдаемо: после нажатия
- * страница остаётся на `index.html`, точка монтирования `#app` не выгружена.
+ * `window.mmApp.back()`.
+ *
+ * На S1 «назад» (кнопка в приложении и системная) завершает приложение вызовом
+ * `App.exitApp()`, тост не показывается. В браузере вкладка не закрывается, поэтому
+ * запрос выхода наблюдается через точку подстановки `window.__MM_EXIT__`
+ * (см. `installExitSpy`); на S2/S3/S4/D1 выход не запрашивается. Инвариант «вне S1
+ * приложение не закрывается» проверяется наблюдаемо: после нажатия страница остаётся
+ * на `index.html`, точка монтирования `#app` не выгружена.
  *
  * Запуск (из каталога projects/money-mind):
  *   npm run build && npx playwright test tests/ui/navigation.e2e.spec.ts
@@ -163,9 +168,41 @@ async function expectStillInApp(page: Page) {
   await expect(page.locator('#app')).toBeVisible();
 }
 
+/**
+ * Точка подстановки выхода из приложения: заменяет `App.exitApp()` счётчиком, чтобы
+ * проверить запрос выхода, не закрывая вкладку браузера (на устройстве выход выполняет
+ * плагин `@capacitor/app`). [ЗД-014, ДФ-002]
+ */
+async function installExitSpy(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __MM_EXIT_CALLS__: number; __MM_EXIT__: () => void };
+    w.__MM_EXIT_CALLS__ = 0;
+    w.__MM_EXIT__ = () => {
+      w.__MM_EXIT_CALLS__ += 1;
+    };
+  });
+}
+
+/** Число запросов выхода из приложения, зафиксированных подстановкой `__MM_EXIT__`. */
+async function exitCalls(page: Page): Promise<number> {
+  return page.evaluate(
+    () => (window as unknown as { __MM_EXIT_CALLS__?: number }).__MM_EXIT_CALLS__ ?? 0,
+  );
+}
+
+/** Имитирует кнопку «назад» в интерфейсе приложения (предпросмотр): `window.mmBack`. */
+async function inAppBack(page: Page) {
+  await page.evaluate(() => {
+    const back = (window as unknown as { mmBack?: () => void }).mmBack;
+    if (typeof back !== 'function') throw new Error('кнопка «назад» приложения (window.mmBack) не найдена');
+    back();
+  });
+}
+
 // --- КП-004: системная «назад» на S2/S3 возвращает на S1 ----------------------
 
 test('КП-004: «назад» на экране создания счёта (S2) возвращает на S1 и не закрывает приложение', async ({ page }) => {
+  await installExitSpy(page);
   await openHome(page, { accounts: [] });
   await openCreate(page);
 
@@ -173,10 +210,12 @@ test('КП-004: «назад» на экране создания счёта (S2
 
   await expect(page.locator('#view-home')).toBeVisible();
   await expectStillInApp(page);
+  expect(await exitCalls(page)).toBe(0);
   expect(pageErrors).toEqual([]);
 });
 
 test('КП-004: «назад» на экране редактирования счёта (S3) возвращает на S1 и не закрывает приложение', async ({ page }) => {
+  await installExitSpy(page);
   await openHome(page, {
     accounts: [
       { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
@@ -188,12 +227,14 @@ test('КП-004: «назад» на экране редактирования с
 
   await expect(page.locator('#view-home')).toBeVisible();
   await expectStillInApp(page);
+  expect(await exitCalls(page)).toBe(0);
   expect(pageErrors).toEqual([]);
 });
 
 // --- КП-005: системная «назад» на S4 -----------------------------------------
 
 test('КП-005: «назад» на экране успеха (S4) выполняет переход внутри приложения', async ({ page }) => {
+  await installExitSpy(page);
   await openHome(page, { accounts: [] });
   await openCreate(page);
   await page.locator('#view-create input[name="title"]').fill('Интернет');
@@ -207,12 +248,14 @@ test('КП-005: «назад» на экране успеха (S4) выполн�
 
   await expect(page.locator('#view-home')).toBeVisible();
   await expectStillInApp(page);
+  expect(await exitCalls(page)).toBe(0);
   expect(pageErrors).toEqual([]);
 });
 
 // --- КП-006: системная «назад» в модальном диалоге удаления (D1) ---------------
 
 test('КП-006: «назад» при открытом диалоге удаления закрывает диалог и остаётся на S3', async ({ page }) => {
+  await installExitSpy(page);
   await openHome(page, {
     accounts: [
       { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
@@ -231,12 +274,14 @@ test('КП-006: «назад» при открытом диалоге удале
     'Приложение не закрыто — вы остаётесь на экране счёта.',
   );
   await expectStillInApp(page);
+  expect(await exitCalls(page)).toBe(0);
   expect(pageErrors).toEqual([]);
 });
 
-// --- КП-007: системная «назад» на S1 остаётся в приложении --------------------
+// --- КП-007: «назад» на S1 завершает приложение, без тоста --------------------
 
-test('КП-007: «назад» на главном экране (S1) остаётся в приложении с тостом-подсказкой', async ({ page }) => {
+test('КП-007: системная «назад» на главном экране (S1) запрашивает выход из приложения и не показывает тост', async ({ page }) => {
+  await installExitSpy(page);
   await openHome(page, {
     accounts: [
       { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
@@ -245,18 +290,32 @@ test('КП-007: «назад» на главном экране (S1) остаё�
 
   await systemBack(page);
 
+  expect(await exitCalls(page)).toBe(1);
+  await expect(page.locator('.b4-toast')).toHaveCount(0);
   await expect(page.locator('#view-home')).toBeVisible();
-  await expect(page.locator('.b4-toast--info .b4-alert__title')).toHaveText('Вы в приложении');
-  await expect(page.locator('.b4-toast--info .b4-alert__text')).toHaveText(
-    'На главном экране системная «назад» не закрывает приложение.',
-  );
-  await expectStillInApp(page);
   expect(pageErrors).toEqual([]);
 });
 
-// --- Инвариант: серия «назад» не выводит из приложения ------------------------
+test('КП-007: кнопка «назад» в интерфейсе приложения на S1 запрашивает выход и не показывает тост', async ({ page }) => {
+  await installExitSpy(page);
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
+    ],
+  });
 
-test('инвариант: нажатия «назад» на S2, S4, S1, S3 не выводят из приложения', async ({ page }) => {
+  await inAppBack(page);
+
+  expect(await exitCalls(page)).toBe(1);
+  await expect(page.locator('.b4-toast')).toHaveCount(0);
+  await expect(page.locator('#view-home')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+// --- Инвариант: выход запрашивается только на S1 ------------------------------
+
+test('инвариант: выход запрашивается только на S1; «назад» на S2/S4/S3 не выводит из приложения', async ({ page }) => {
+  await installExitSpy(page);
   await openHome(page, {
     accounts: [
       { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 4500000, planDay: 5, dueDay: 10 },
@@ -266,6 +325,7 @@ test('инвариант: нажатия «назад» на S2, S4, S1, S3 не
   await openCreate(page);
   await systemBack(page);
   await expect(page.locator('#view-home')).toBeVisible();
+  expect(await exitCalls(page)).toBe(0);
 
   await openCreate(page);
   await page.locator('#view-create input[name="title"]').fill('Связь');
@@ -276,13 +336,16 @@ test('инвариант: нажатия «назад» на S2, S4, S1, S3 не
   await page.waitForSelector('#view-success');
   await systemBack(page);
   await expect(page.locator('#view-home')).toBeVisible();
+  expect(await exitCalls(page)).toBe(0);
 
-  await systemBack(page); // на S1 остаёмся в приложении
+  await systemBack(page); // на S1 запрашивается выход из приложения
+  expect(await exitCalls(page)).toBe(1);
   await expect(page.locator('#view-home')).toBeVisible();
 
   await openEdit(page, 'a1');
   await systemBack(page);
   await expect(page.locator('#view-home')).toBeVisible();
+  expect(await exitCalls(page)).toBe(1);
 
   await expectStillInApp(page);
   expect(pageErrors).toEqual([]);
