@@ -193,8 +193,12 @@
                 <span class="mm-month__count" data-month-count>6 счетов</span>
               </div>
 
-              <!-- Фильтр по категориям (НК-003; ТР-006, КП-007) -->
-              <div class="mm-filter" data-category-filter role="group" aria-label="Фильтр счетов по категории">
+              <!-- Фильтр по категориям (НК-003; ТР-006, КП-007). По умолчанию скрыт,
+                   открывается по действию — кнопкой «Фильтр по категориям» (правка H4a-r2 №3). -->
+              <button class="b4-btn b4-btn--soft b4-btn--s mm-filter-toggle" type="button" data-filter-toggle aria-expanded="false" aria-controls="category-filter">
+                <svg class="b4-icon"><use href="#i-funnel"/></svg> <span data-filter-toggle-text>Фильтр по категориям</span>
+              </button>
+              <div class="mm-filter" id="category-filter" data-category-filter hidden role="group" aria-label="Фильтр счетов по категории">
                 <span class="mm-filter__label"><svg class="b4-icon"><use href="#i-funnel"/></svg> Категория</span>
                 <div class="mm-filter__chips">
                   <button class="mm-chip is-active" data-filter="all" aria-pressed="true">Все</button>
@@ -256,11 +260,11 @@
                     <span class="mm-card__tags"><span class="mm-chip mm-chip--sm">Дом</span></span>
                   </span>
                 </button>
-                <button class="mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Аренда офиса»: ссылка. Перейти к способу оплаты">
-                  <svg class="b4-icon"><use href="#i-link"/></svg> Способ оплаты <svg class="b4-icon"><use href="#i-chevron-right"/></svg>
-                </button>
                 <span class="mm-card__side">
                   <span class="mm-amount">− 45 000 ₽</span>
+                  <button class="b4-btn b4-btn--ghost b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Аренда офиса»: ссылка. Перейти к способу оплаты">
+                    <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
+                  </button>
                   <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Аренда офиса»">
                     <svg class="b4-icon"><use href="#i-check"/></svg>
                   </button>
@@ -279,11 +283,11 @@
                     <span class="mm-card__tags"><span class="mm-chip mm-chip--sm">Дом</span></span>
                   </span>
                 </button>
-                <button class="mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Интернет и связь»: данные карты или телефона. Перейти к способу оплаты">
-                  <svg class="b4-icon"><use href="#i-wallet"/></svg> Способ оплаты <svg class="b4-icon"><use href="#i-chevron-right"/></svg>
-                </button>
                 <span class="mm-card__side">
                   <span class="mm-amount">− 1 200 ₽</span>
+                  <button class="b4-btn b4-btn--ghost b4-btn--round b4-btn--icon mm-payjump" data-pay-jump type="button" aria-label="Способ оплаты счёта «Интернет и связь»: данные карты или телефона. Перейти к способу оплаты">
+                    <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
+                  </button>
                   <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm aria-label="Подтвердить оплату счёта «Интернет и связь»">
                     <svg class="b4-icon"><use href="#i-check"/></svg>
                   </button>
@@ -398,7 +402,7 @@
               <!-- Способ оплаты (НК-006; ТР-007…ТР-010; КП-008…КП-011). У дохода скрыт (НК-007; ТР-012). -->
               <div class="b4-field" data-pay-field>
                 <span class="b4-label">Способ оплаты</span>
-                <div class="b4-segmented" role="radiogroup" aria-label="Способ оплаты">
+                <div class="b4-segmented mm-pay-seg" role="radiogroup" aria-label="Способ оплаты">
                   <label><input type="radio" name="pay" value="link" checked><span><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span></label>
                   <label><input type="radio" name="pay" value="app"><span><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение</span></label>
                   <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Карта/телефон</span></label>
@@ -502,7 +506,7 @@
               <!-- Способ оплаты (НК-006): сохранён режим «Ссылка» (КП-008) -->
               <div class="b4-field" data-pay-field>
                 <span class="b4-label">Способ оплаты</span>
-                <div class="b4-segmented" role="radiogroup" aria-label="Способ оплаты">
+                <div class="b4-segmented mm-pay-seg" role="radiogroup" aria-label="Способ оплаты">
                   <label><input type="radio" name="pay" value="link" checked><span><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка</span></label>
                   <label><input type="radio" name="pay" value="app"><span><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение</span></label>
                   <label><input type="radio" name="pay" value="bank"><span><svg class="b4-icon"><use href="#i-wallet"/></svg> Карта/телефон</span></label>

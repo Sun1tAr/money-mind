@@ -493,6 +493,31 @@
       });
     }
 
+    /* ---------- НК-003. Фильтр скрыт по умолчанию, открывается по действию
+       (правка H4a-r2 №3): панель чипов показывает кнопка «Фильтр по категориям». */
+    var filterPanel = $('[data-category-filter]', home);
+    var filterToggle = $('[data-filter-toggle]', home);
+    function syncFilterToggle() {
+      if (!filterToggle) return;
+      var active = filterPanel ? $('.mm-chip.is-active', filterPanel) : null;
+      var key = active ? active.dataset.filter : 'all';
+      var label = $('[data-filter-toggle-text]', filterToggle);
+      var hasFilter = !!key && key !== 'all';
+      filterToggle.classList.toggle('is-active', hasFilter);
+      if (label) label.textContent = hasFilter ? ('Категория: ' + (active.textContent || '').trim()) : 'Фильтр по категориям';
+    }
+    if (filterToggle && filterPanel) {
+      filterToggle.addEventListener('click', function () {
+        var willShow = filterPanel.hidden;
+        filterPanel.hidden = !willShow;
+        filterToggle.setAttribute('aria-expanded', String(willShow));
+        if (willShow) {
+          var act = $('.mm-chip.is-active', filterPanel);
+          if (act) act.focus();
+        }
+      });
+    }
+
     /* ---------- НК-003. Клики по чипам фильтра ---------- */
     home.addEventListener('click', function (e) {
       var el = e.target.closest('[data-filter]');
@@ -506,6 +531,7 @@
         c.setAttribute('aria-pressed', String(on));
       });
       applyCategoryFilter();
+      syncFilterToggle();
     });
 
     /* Обновлять фильтр и после переключения показа подтверждённых */
@@ -577,5 +603,6 @@
 
     /* Начальное состояние: применяем фильтр «Все» и текущее скрытие подтверждённых */
     applyCategoryFilter();
+    syncFilterToggle();
   });
 })();

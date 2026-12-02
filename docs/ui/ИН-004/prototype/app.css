@@ -305,15 +305,24 @@ button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
 /* ---------- Способ оплаты: компоненты формы (НК-006) ---------- */
 .mm-inline { display: flex; align-items: center; gap: var(--space-2); }
 
-/* Подпись режима «Способ оплаты» на карточке + переход (ТР-011, КП-012) */
-.mm-payjump {
-  flex: none; align-self: center;
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 6px 8px; border: 0; border-radius: var(--radius-md);
-  background: transparent; cursor: pointer;
-  color: var(--link); font-size: 12px; font-weight: 600;
-  transition: background-color var(--dur-hover) var(--ease);
+/* Сегментированный переключатель «Способ оплаты»: подпись с переносом, иконка над
+   текстом, чтобы длинная подпись «Карта/телефон» помещалась целиком (правка H4a-r2 №1). */
+.mm-pay-seg label { min-width: 0; }
+.mm-pay-seg span {
+  flex-direction: column; align-items: center; gap: 2px;
+  height: auto; min-height: 32px; padding: 6px;
+  white-space: normal; text-align: center; line-height: 1.15;
+  overflow-wrap: anywhere;
 }
-.mm-payjump:hover { background: var(--interactive-soft); }
-.mm-payjump:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.mm-payjump .b4-icon { width: 14px; height: 14px; }
+
+/* Переход к способу оплаты на карточке: круглая кнопка-стрелка над кнопкой
+   подтверждения (правка H4a-r2 №4; ТР-011, КП-012). */
+.mm-payjump {
+  --btn-h: 30px;
+  flex: none; align-self: center;
+  color: var(--interactive-text);
+}
+.mm-payjump .b4-icon { width: 16px; height: 16px; }
+
+/* Фильтр по категориям скрыт по умолчанию, открывается по действию (правка H4a-r2 №3). */
+.mm-filter-toggle { justify-self: start; }
