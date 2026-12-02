@@ -27,19 +27,21 @@ defects:
     рантайм/сборка: тестируемый APK может быть старше ИН-006 (сборка ИН-006 в CI упала на ДФ-001),
     либо мост не скомпилирован в APK. Нужны данные с устройства (см. note внизу).
 - id: ДФ-003
-  ref: КП-019/КП-022 (bank → приложение банка); НК-013/НК-014
+  ref: КП-019/КП-022/КП-023 (bank); НК-013/НК-014
   text: >-
     При нажатии стрелки со способом «Банк» (установлен номер карты) переход в приложение банка
     не осуществляется.
   severity: high
   commit_found: 1b3cd49
-  status: open
-  fix_commit: null
+  status: fixed
+  fix_commit: 1f7c6a8
   closed_by: null
   note: >-
-    Архитектурный аспект: схема bank://pay?requisite=… не регистрируется реальными банковскими
-    приложениями (признано adr/006/contracts§7) — chooser открывается без обработчика. Требуется
-    решение (свой справочник банков / SBP / ACTION_SEND-подход) — вероятно, отдельная ИН.
+    Перепроектировано (пересмотр Q002, ADR-008): встроенный справочник банков bank-directory.json
+    (Сбер ru.sberbankmobile, ВТБ ru.vtb24.mobilebanking.android, Альфа ru.alfabank.mobile.android,
+    Т-Банк com.idamob.tinkoff.android). open('bank',value)→choose(список из справочника)→
+    open('bank',value,{bankId})→явный intent по пакету (ClipData, fallback); <queries> <package>.
+    Реализовано (ef03415..1f7c6a8); подтверждение — на устройстве.
 - id: ДФ-004
   ref: КП-020 (PICK — выбор приложения); НК-011
   text: >-
