@@ -256,7 +256,7 @@
     var backLog = document.getElementById('back-log');
     function updateBackLog() {
       if (!backLog) return;
-      var name = { 'view-home': 'S1', 'view-create': 'S2', 'view-edit': 'S3', 'view-success-create': 'S4' };
+      var name = { 'view-home': 'S1', 'view-create': 'S2', 'view-edit': 'S3', 'view-success-create': 'S4', 'view-closed': 'закрыто' };
       backLog.textContent = name[activeView()] || 'S1';
     }
     function mmBack() {
@@ -268,8 +268,11 @@
         return;
       }
       var v = activeView();
-      if (v === 'view-home') {              // S1: остаёмся в приложении
-        window.b4Toast && window.b4Toast('info', 'Вы в приложении', 'На главном экране системная «назад» не закрывает приложение.');
+      if (v === 'view-home') {              // S1: «назад» закрывает приложение, без тоста (ДФ-002)
+        show('view-closed');
+        try { window.close(); } catch (e) {}
+      } else if (v === 'view-closed') {     // приложение уже закрыто — ничего не делаем
+        /* no-op */
       } else {                              // S2/S3/S4 → предыдущий экран (главный)
         show('view-home');
       }
@@ -295,6 +298,7 @@
       history.replaceState({ mm: 'view-home' }, '');
       window.addEventListener('popstate', function () {
         var current = activeView();
+        if (current === 'view-closed') { return; }  // приложение закрыто — не возвращаемся в него
         if (current !== 'view-home') {
           _origShow('view-home');           // без pushState — не плодим записи истории
         } else {

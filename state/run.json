@@ -56,10 +56,10 @@
     },
     "G6": {
       "status": "passed",
-      "verdict": "state/gates/ИН-003/G6-fe05b7a.json",
-      "evidence": ["state/evidence/ИН-003/fe05b7a/g6.yaml", "docs/reviews/ИН-003/"],
-      "loops": 0,
-      "at": "2026-12-02T00:06:15Z"
+      "verdict": "state/gates/ИН-003/G6-f7559cf.json",
+      "evidence": ["state/evidence/ИН-003/f7559cf/g6.yaml", "docs/reviews/ИН-003/"],
+      "loops": 1,
+      "at": "2026-12-02T03:46:53Z"
     },
     "H6": {
       "status": "passed",
@@ -146,7 +146,7 @@
     "ЗД-017": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "72b9c6d", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-017.md" },
     "ЗД-018": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "f64f26d", "parallel_group": "pg-home-header", "packet": "state/packets/ИН-003-implementation-ЗД-018.md" }
   },
-  "stability": { "open": 0, "closed": 1, "registry": "state/stability/ИН-003.yaml" },
+  "stability": { "open": 0, "closed": 2, "registry": "state/stability/ИН-003.yaml" },
   "release": { "commit": "fe05b7a", "contours": ["stage"], "record": "state/releases/ИН-003-fe05b7a.yaml", "delivery": "github-release" },
   "risk": "normal",
   "break": null,
