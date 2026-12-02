@@ -1,0 +1,7 @@
+# НК с related_initiative = ИН-006 (на момент закрытия). Записей нет.
+# Источник ИН-006 — группа ГР-004, НК-010…НК-014 (converted_to = ИН-006),
+# они записаны в state/accumulator.yaml с related_initiative ИН-003/ИН-005.
+schema: b4e/accumulator@1
+project: money-mind
+initiative: ИН-006
+items: []

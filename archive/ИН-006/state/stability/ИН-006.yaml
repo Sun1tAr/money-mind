@@ -1,0 +1,74 @@
+schema: b4e/stability@1
+initiative: ИН-006
+defects:
+- id: ДФ-001
+  ref: КП-027/КП-028 (e2e в CI); tests/ui/toast.e2e.spec.ts (КП-011, ИН-003)
+  text: >-
+    Шаг "E2E tests (Playwright)" в job quality падал (exit 1): тест
+    tests/ui/toast.e2e.spec.ts:165 проверял контурный источник ДС по пути вне репозитория.
+  severity: high
+  commit_found: 9cb8b6c
+  status: fixed
+  fix_commit: 24765e4
+  closed_by: null
+- id: ДФ-002
+  ref: КП-017 (link → браузер); НК-014
+  text: >-
+    При нажатии стрелки «перейти к оплате» со способом «Ссылка» (например https://example.com)
+    переход в браузер не осуществляется.
+  severity: high
+  commit_found: 1b3cd49
+  status: fixed
+  fix_commit: 3847458
+  closed_by: null
+  note: >-
+    Корень (найден на сборке 0.5.51): thenable-прокси Capacitor — async `importBridge`/
+    `createExternalNavigation` возвращали прокси плагина, промис не завершался → вся цепочка
+    стрелки «висела» (ни перехода, ни тоста). Исправлено `wrapBridge` (external-navigation.ts).
+    Подтверждение — на устройстве.
+- id: ДФ-003
+  ref: КП-019/КП-022/КП-023 (bank)
+  text: >-
+    При нажатии стрелки со способом «Банк» (установлен номер карты) переход в приложение банка
+    не осуществляется.
+  severity: high
+  commit_found: 1b3cd49
+  status: fixed
+  fix_commit: 3847458
+  closed_by: null
+  note: >-
+    Тот же корень (thenable-прокси Capacitor; стрелка не доходила до `openBank`). Плюс перепроектирование
+    (ADR-008, справочник банков). Подтверждение — на устройстве (выбор банка → приложение банка).
+- id: ДФ-004
+  ref: КП-020 (PICK — выбор приложения); НК-011
+  text: >-
+    Невозможно выбрать приложение: при нажатии кнопки «Выбрать» показывается информационное окно
+    (список приложений не открывается).
+  severity: high
+  commit_found: 1b3cd49
+  status: fixed
+  fix_commit: 3847458
+  closed_by: null
+  note: >-
+    Тот же корень: `listInstalledApps` через сервисный порт «висел» (thenable-прокси) → пустой
+    список/инфо-окно. Диагностика работала, т.к. шла через `Capacitor.Plugins.*`. Исправлено
+    `wrapBridge`. Подтверждение — на устройстве.
+- id: ДФ-005
+  ref: КП-021/КП-024 (UI формы счёта)
+  text: >-
+    Высота поля «Категория» при создании и редактировании счёта не соответствует кнопке «Новая».
+    Кроме того, при управлении категориями в отдельном окне кнопку «Новая» следует убрать.
+  severity: medium
+  commit_found: 1b3cd49
+  status: fixed
+  fix_commit: 428e1c3
+  closed_by: null
+  note: >-
+    Исправлено: правило высоты селекта перенесено в src/ui/styles/form.css; кнопка «Новая» удалена
+    из формы (управление категориями — S5). Меняет UI-спецификацию S2/S3 — требуется синхронизация
+    (solution-ui).
+notes: >-
+  Дефекты выявлены заказчиком на H7. Для ДФ-002/004 нужны данные с устройства: версия/сборка APK
+  (собран ли из ИН-006 ветки/main), результат window.Capacitor.PluginHeaders в WebView (chrome://inspect),
+  adb logcat -s Capacitor, точный текст тоста (denied vs no-handler). ДФ-003 — архитектурный
+  (нестандартная схема bank://), нужно решение.

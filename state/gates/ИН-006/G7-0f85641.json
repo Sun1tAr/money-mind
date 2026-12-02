@@ -1,0 +1,43 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G7",
+  "initiative": "ИН-006",
+  "commit": "0f85641",
+  "machine": {
+    "verdict": "fail",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-006: status=stabilizing, ожидается ['archived', 'released', 'stabilizing']"
+      },
+      {
+        "id": "archive_docs",
+        "ok": false,
+        "detail": "archive/ИН-006/docs"
+      },
+      {
+        "id": "docs_clean",
+        "ok": true,
+        "detail": "документы ИН удалены"
+      },
+      {
+        "id": "inbox_clean",
+        "ok": true,
+        "detail": "inbox чист по ИН"
+      },
+      {
+        "id": "accumulator_triaged",
+        "ok": true,
+        "detail": "НК в new: 0"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "fail",
+  "blocked": [],
+  "at": "2026-12-02T23:26:48Z"
+}

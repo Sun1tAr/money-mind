@@ -1,0 +1,17 @@
+schema: b4e/evidence@1
+initiative: ИН-006
+commit: "1424199"
+tests: pass
+lint: pass
+build: pass
+coverage: 98.95
+security:
+  high_critical: 0
+notes: >-
+  Короткий цикл стабилизации: исправлен корень ДФ-002/003 (thenable-прокси Capacitor).
+  Ветка feature/in-006-sposoby-oplaty-kategorii, commit 1424199.
+  unit 268/268 (coverage 98.95 % stmts, branch 94.17 %; порог 70); e2e 100/100; lint exit 0; build exit 0; audit exit 0.
+  Ревью: карточка-стрелка approve (docs/reviews/ИН-006/ИК-046-card-arrow.md).
+  Исправление: wrapBridge в src/native/external-navigation.ts (адаптер без then) — async-цепочка завершается;
+  стрелка на карточке теперь вызывает рабочий механизм (ссылка→браузер/тост; банк→CHOOSE).
+  Ограничение: Android SDK/эмулятор недоступны; внешние intent — ручная проверка на устройстве.
