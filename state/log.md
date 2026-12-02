@@ -219,3 +219,5 @@
 | 2026-12-02T05:50:00Z | project-manager | Q005 зафиксирован; запись снята из `inbox.md`; передача `understanding` (r3) | `customer/decisions/ИН-004-H1-Q005.md` |
 | 2026-12-02T05:53:00Z | project-manager | `understanding` (r3) прервался до Handoff дважды: ошибка провайдера «Free usage limit reached»; рабочее дерево чистое; §10.3 — инфраструктурная ошибка, операция остановлена, эскалация | `state/packets/ИН-004-understanding-r3.md` |
 | 2026-12-02T06:00:00Z | project-manager | `/b4e-continue` money-mind: активная ИН-004 в `blocked` (§10.3, инфраструктура); `waiting_hitl` пуст, решения заказчика нет — рабочие агенты не запускались; эскалация заказчику/PO: подключить провайдера/подписку, сменить модель или приостановить | `state/run.json`, `customer/README.md` |
+| 2026-12-02T06:05:00Z | заказчик | Решение по блокеру: «Провайдер/подписка подключены — повторить» | `customer/decisions/ИН-004-infra-unblock.md` |
+| 2026-12-02T06:05:00Z | project-manager | Блокер снят; ИН-004 → `in_progress`; повторный запуск `understanding` (r3) с исходным Task Packet | `state/run.json`, `state/packets/ИН-004-understanding-r3.md` |

@@ -8,7 +8,7 @@
   "input": "state/input/ИН-004.md",
   "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
   "base": "feature/in-003-kosmetika-branding-nav@6a4331c",
-  "status": "blocked",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-004/G1-f50f510.json", "evidence": ["docs/initiatives/ИН-004/ТЗ.md", "docs/tree.yaml#ИН-004"], "loops": 0, "at": "2026-12-02T05:44:00Z" }
@@ -23,9 +23,7 @@
   "release": null,
   "risk": "normal",
   "break": null,
-  "blockers": [
-    { "type": "infrastructure", "at": "2026-12-02T05:53:00Z", "detail": "Запуск subagent недоступен: провайдер отвечает «Free usage limit reached». `understanding` (r3, правка §4.3 ТЗ по Q005) прервался дважды до Handoff; рабочее дерево чистое. Требуется решение заказчика: подключить провайдера/подписку, сменить модель или приостановить." }
-  ],
+  "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "2026-12-02T05:45:00Z"
+  "updated_at": "2026-12-02T06:05:00Z"
 }
