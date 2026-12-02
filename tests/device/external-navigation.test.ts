@@ -222,10 +222,15 @@ test('F-04/TM-N8: манифест содержит узкий блок <queries
     /android\.intent\.category\.LAUNCHER/,
     'нет категории LAUNCHER для листа PICK (КП-020)',
   );
-  assert.match(
+});
+
+test('DEF-02: манифест не объявляет ACTION_VIEW в <queries> (режим «Банк» не опирается на видимость)', () => {
+  // Системный chooser не ограничен package visibility, поэтому scheme bank в <queries> не нужна
+  // (ADR-006). Лишний ACTION_VIEW/https в <queries> — признак старого механизма (DEF-02).
+  assert.doesNotMatch(
     manifest,
     /android\.intent\.action\.VIEW/,
-    'нет обработчиков ACTION_VIEW для перехода в банк (КП-019/КП-022)',
+    'в манифесте остался ACTION_VIEW (режим «Банк» должен работать без предпроверки видимости)',
   );
 });
 
@@ -272,13 +277,42 @@ test('КП-020: listInstalledApps перечисляет приложения ч
   );
 });
 
-test('КП-019/КП-023: openBank строит неявный intent и системный chooser', () => {
-  assert.match(pluginSource, /Intent\.createChooser\s*\(/, 'нет системного chooser (КП-023)');
+/** Тело метода `openBank` (до следующего приватного хелпера) — проверки без остальных методов. */
+const openBankBody = (() => {
+  const start = pluginSource.indexOf('public void openBank(');
+  const end = pluginSource.indexOf('private static JSObject ok()', start);
+  return start >= 0 && end > start ? pluginSource.slice(start, end) : '';
+})();
+
+test('КП-019/КП-023: openBank строит неявный intent ACTION_VIEW и системный chooser', () => {
+  assert.ok(openBankBody, 'не найден метод openBank');
+  assert.match(openBankBody, /Intent\.ACTION_VIEW/, 'openBank не строит ACTION_VIEW (F-03)');
+  assert.match(openBankBody, /Intent\.createChooser\s*\(/, 'нет системного chooser (КП-023)');
+  assert.match(
+    openBankBody,
+    /createChooser\s*\([^)]*"Выберите приложение банка"/,
+    'chooser без заголовка «Выберите приложение банка»',
+  );
   assert.doesNotMatch(
-    pluginSource,
+    openBankBody,
     /setPackage\s*\(/,
     'неявный intent банка не должен быть привязан к пакету (setPackage)',
   );
+});
+
+test('DEF-02: openBank не делает предпроверку queryIntentActivities (chooser не ограничен видимостью)', () => {
+  assert.ok(openBankBody, 'не найден метод openBank');
+  // На Android 11+ предпроверка фильтруется видимостью пакетов и даёт ложный no-handler (ADR-006).
+  assert.doesNotMatch(
+    openBankBody,
+    /queryIntentActivities\s*\(/,
+    'openBank вызывает queryIntentActivities — ложный no-handler на Android 11+ (DEF-02)',
+  );
+});
+
+test('DEF-02: openBank кладёт реквизит в ClipData/буфер обмена', () => {
+  assert.ok(openBankBody, 'не найден метод openBank');
+  assert.match(openBankBody, /ClipData/, 'реквизит не кладётся в ClipData/буфер обмена (ADR-006)');
 });
 
 test('TM-N3: Java-плагин не логирует реквизиты', () => {

@@ -1,6 +1,9 @@
 package com.b4e.moneymind;
 
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -27,11 +30,12 @@ import java.util.Set;
  *
  * Безопасность (threat-model ИН-006 §5):
  * - F-04/TM-N8: перечисление приложений опирается на узкий блок {@code <queries>} в манифесте
- *   ({@code ACTION_MAIN}/{@code CATEGORY_LAUNCHER} и {@code ACTION_VIEW}); {@code QUERY_ALL_PACKAGES}
- *   не запрашивается и не используется;
+ *   ({@code ACTION_MAIN}/{@code CATEGORY_LAUNCHER}); {@code QUERY_ALL_PACKAGES}
+ *   не запрашивается и не используется. Режим «Банк» на package visibility не опирается:
+ *   системный chooser видимостью пакетов не ограничен (ADR-006);
  * - TM-N7/F-08: режим «Приложение» — явный intent по имени пакета ({@code getLaunchIntentForPackage}),
  *   что снижает риск перехвата; режим «Банк» — неявный intent + системный chooser (свой справочник
- *   банков не ведётся);
+ *   банков не ведётся), реквизит дополнительно в {@code ClipData}/буфере обмена (ADR-006);
  * - TM-N4/TM-E1: {@code openUrl} принимает только абсолютный {@code http(s)} URL; прочие схемы
  *   отклоняются ({@code denied});
  * - TM-N3: реквизиты способа оплаты ({@code value}) не читаются сверх необходимого и не пишутся
@@ -126,9 +130,14 @@ public class ExternalNavigationPlugin extends Plugin {
     /**
      * Режим «Банк»: неявный intent по реквизиту + системный chooser ОС. [КП-019, КП-022, КП-023]
      *
-     * Пакет не задаётся: приложение банка выбирает система. Формат deep link/intent не
-     * стандартизован (contracts §7) — значение передаётся вызывающим (PaymentOpener, ЗД-022);
-     * при отсутствии обработчиков возвращается {@code no-handler} (пустое состояние, D2).
+     * Предпроверки {@code queryIntentActivities} нет: на Android 11+ (API 30+) она фильтруется
+     * видимостью пакетов и даёт ложный {@code no-handler}, тогда как системный chooser видимостью
+     * не ограничен (ADR-006, DEF-02). Формат deep link/intent зафиксирован (F-03): action
+     * {@code ACTION_VIEW}, URI {@code bank://pay?requisite=…} (значение передаёт PaymentOpener,
+     * ЗД-022). Реквизит дополнительно кладётся в {@code ClipData} и буфер обмена: если выбранное
+     * приложение не разбирает URI, пользователь вставляет значение вручную (ADR-006, TM-N7).
+     * При отсутствии обработчика {@code ActivityNotFoundException} → {@code no-handler}
+     * (приложение не падает, D2/TM-N10).
      */
     @PluginMethod
     public void openBank(PluginCall call) {
@@ -137,15 +146,18 @@ public class ExternalNavigationPlugin extends Plugin {
             call.resolve(failure("not-configured"));
             return;
         }
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setData(Uri.parse(value.trim()));
-        PackageManager packageManager = getContext().getPackageManager();
-        if (packageManager.queryIntentActivities(intent, 0).isEmpty()) {
-            call.resolve(failure("no-handler"));
-            return;
+        String requisite = value.trim();
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(requisite));
+        // Реквизит — и в данных интента, и в ClipData/буфере обмена (ADR-006).
+        ClipData clip = ClipData.newPlainText("requisite", requisite);
+        intent.setClipData(clip);
+        ClipboardManager clipboard =
+            (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(clip);
         }
         try {
-            Intent chooser = Intent.createChooser(intent, null);
+            Intent chooser = Intent.createChooser(intent, "Выберите приложение банка");
             getContext().startActivity(chooser);
             call.resolve(ok());
         } catch (ActivityNotFoundException e) {
