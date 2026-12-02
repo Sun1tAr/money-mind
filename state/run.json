@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-006",
   "flow": 3,
-  "stage": "implementation",
+  "stage": "review",
   "entry": "planned",
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
