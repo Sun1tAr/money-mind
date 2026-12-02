@@ -375,3 +375,4 @@
 | 2026-12-02T20:30:03Z | project-manager | Разведка банков (ДФ-003): Сбер ru.sberbankmobile; ВТБ ru.vtb24.mobilebanking.android; Альфа ru.alfabank.mobile.android; Т-Банк com.idamob.tinkoff.android; deep link не стандартизован | `state/packets/ИН-006-solution_architecture-rsh-bank-directory.md` |
 | 2026-12-02T20:30:29Z | solution-architecture | ДФ-003: РШ-008 обновлён под справочник банков (ADR-008; choice/rationale/alternatives, ui_refs) | `docs/tree.yaml` |
 | 2026-12-02T20:32:16Z | decomposition | ДФ-003: ЗД-020/021/022/028 обновлены под справочник; +ЗД-031 (bank-directory.json); DAG ацикличен, КП-019/022/023 покрыты | `docs/tree.yaml` |
+| 2026-12-02T20:32:46Z | solution-ui | ДФ-003: РШ-004 обновлён (kind ui; CHOOSE = лист из справочника банков) | `docs/tree.yaml` |
