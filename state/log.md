@@ -235,3 +235,5 @@
 | 2026-12-02T06:40:00Z | заказчик | H3 approved: обратный перевод верен; R1 — фактическую сумму хранить, поле добавить | `customer/approvals/ИН-004-H3.md` |
 | 2026-12-02T06:40:00Z | project-manager | H3 зафиксирован; прогон G3 | `state/run.json` |
 | 2026-12-02T06:40:00Z | project-manager | G3 machine-verdict: `pass` (commit f4a5985); поток 1 → `requirements` | `state/gates/ИН-004/G3-f4a5985.json` |
+| 2026-12-02T06:45:00Z | requirements | `requirements`: дерево ИН-004 — БЦ 5, СЦ 5, ТР 14, КП 15; R1 отражён (ТР-002/КП-002); Handoff принят | `docs/tree.yaml` |
+| 2026-12-02T06:50:00Z | project-manager | Views перегенерированы (`--check`=0, 44 узла); поток 2 → `solution_ui` | `docs/views/ИН-004/` |

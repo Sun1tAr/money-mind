@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-004",
   "flow": 1,
-  "stage": "requirements",
+  "stage": "solution_ui",
   "entry": "ИН",
   "input": "state/input/ИН-004.md",
   "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
@@ -29,5 +29,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "2026-12-02T06:45:00Z"
+  "updated_at": "2026-12-02T06:50:00Z"
 }
