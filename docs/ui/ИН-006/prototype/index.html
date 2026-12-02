@@ -18,7 +18,7 @@
     <div>
       <p class="b4-overline b4-muted">B⁴e Старт · ИН-006</p>
       <h1 class="b4-title" style="margin-top:6px">Money Mind</h1>
-      <p class="b4-small b4-muted" style="margin-top:6px">Четыре правки к ИН-001/ИН-004: открытие способа оплаты по стрелке по типу счёта (НК-014), выбор приложения в режиме «Приложение» (НК-011), управление категориями (НК-012), внешний переход в приложение банка (НК-013). НК-010 (e2e в CI) UI не затрагивает. Цвета и шрифты — только токены дизайн-системы.</p>
+      <p class="b4-small b4-muted" style="margin-top:6px">Четыре правки к ИН-001/ИН-004: открытие способа оплаты по стрелке по типу счёта (НК-014), выбор приложения в режиме «Приложение» (НК-011), управление категориями (НК-012), внешний переход в приложение банка из встроенного справочника (НК-013, ADR-008). НК-010 (e2e в CI) UI не затрагивает. Цвета и шрифты — только токены дизайн-системы.</p>
     </div>
 
     <div class="proto-nav__group">
@@ -53,7 +53,7 @@
       <span class="b4-small b4-muted">С кнопки-стрелки на карточке по типу счёта:</span>
       <span class="b4-small b4-secondary"><svg class="b4-icon"><use href="#i-link"/></svg> Ссылка → BR браузер</span>
       <span class="b4-small b4-secondary"><svg class="b4-icon"><use href="#i-grid"/></svg> Приложение → AP приложение</span>
-      <span class="b4-small b4-secondary"><svg class="b4-icon"><use href="#i-wallet"/></svg> Банк → CHOOSE выбор банка</span>
+      <span class="b4-small b4-secondary"><svg class="b4-icon"><use href="#i-wallet"/></svg> Банк → CHOOSE лист из справочника</span>
       <button class="proto-nav__link" data-nav="view-browser">
         <svg class="b4-icon"><use href="#i-link"/></svg> BR. Браузер
       </button>
@@ -63,16 +63,16 @@
       <button class="proto-nav__link" data-nav="view-bank-app">
         <svg class="b4-icon"><use href="#i-wallet"/></svg> BA. Приложение банка
       </button>
+      <button class="proto-nav__link" data-open-sheet="dlg-bank-chooser">
+        <svg class="b4-icon"><use href="#i-wallet"/></svg> CHOOSE. Выбор банка
+      </button>
     </div>
 
     <div class="proto-nav__group">
-      <span class="proto-nav__label">Системный выбор (Q001/Q002)</span>
-      <span class="b4-small b4-muted">Листы ОС: список приложений и выбор приложения банка.</span>
+      <span class="proto-nav__label">Системный выбор (Q001)</span>
+      <span class="b4-small b4-muted">Лист ОС: список приложений устройства. Режим «Банк» использует собственный лист CHOOSE из справочника (ADR-008).</span>
       <button class="proto-nav__link" data-open-sheet="dlg-app-picker">
         <svg class="b4-icon"><use href="#i-grid"/></svg> PICK. Выбор приложения
-      </button>
-      <button class="proto-nav__link" data-open-sheet="dlg-bank-chooser">
-        <svg class="b4-icon"><use href="#i-wallet"/></svg> CHOOSE. Выбор банка
       </button>
     </div>
 
@@ -312,7 +312,7 @@
 
               <!-- 8 ноября · расход, не подтверждён, без ссылки (краевой) -->
               <h2 class="mm-day-heading" data-day-heading="8">8 ноября</h2>
-              <article class="mm-card mm-card--out" data-type="out" data-done="0" data-day="8" data-order="2" data-category="Дом" data-amount="1200" data-pay="bank">
+              <article class="mm-card mm-card--out" data-type="out" data-done="0" data-day="8" data-order="2" data-category="Дом" data-amount="1200" data-pay="bank" data-pay-value="+7 900 123-45-67">
                 <button class="mm-card__main" data-go="view-edit" aria-label="Открыть счёт «Интернет и связь»">
                   <span class="mm-card__title">Интернет и связь</span>
                   <span class="mm-card__meta">
@@ -720,7 +720,7 @@
         <!-- ============ ЭКРАН BA: ПРИЛОЖЕНИЕ БАНКА (имитация внешнего перехода; НК-013; ТР-021; КП-022) ============ -->
         <section class="view" id="view-bank-app" hidden aria-label="Приложение банка">
           <header class="app-bar">
-            <span class="app-bar__title">Приложение банка<small data-bank-app-sub>системный выбор</small></span>
+            <span class="app-bar__title">Приложение банка<small data-bank-app-sub>из справочника</small></span>
           </header>
           <div class="app-content">
             <div class="mm-external">
@@ -873,36 +873,66 @@
   </div>
 </dialog>
 
-<!-- ============ ЛИСТ ОС CHOOSE: ВЫБОР ПРИЛОЖЕНИЯ БАНКА (НК-013/НК-014; ТР-018, ТР-022; КП-019, КП-023; Q002) ============ -->
+<!-- ============ ЛИСТ CHOOSE: ВЫБОР БАНКА ИЗ СПРАВОЧНИКА (НК-013/НК-014; ТР-018, ТР-021, ТР-022; КП-019, КП-022, КП-023; ADR-008) ============ -->
 <dialog class="b4-modal mm-sheet" id="dlg-bank-chooser" aria-labelledby="dlg-bank-title">
   <div class="b4-modal__head">
-    <h2 class="b4-modal__title" id="dlg-bank-title">Выберите приложение банка</h2>
+    <h2 class="b4-modal__title" id="dlg-bank-title">Выберите банк</h2>
     <button class="b4-btn b4-btn--ghost b4-btn--icon" data-close aria-label="Закрыть">
       <svg class="b4-icon"><use href="#i-close"/></svg>
     </button>
   </div>
   <div class="b4-modal__body">
-    <p class="b4-small b4-muted">Системный выбор приложений, установленных на устройстве (Q002). Собственный справочник банков не используется (ТР-022).</p>
-    <ul class="mm-applist" data-bank-list>
-      <li><button class="mm-applist__item" type="button" data-bank-pick="Банк А">
-        <span class="mm-applist__icon mm-applist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span> Банк А
+    <p class="b4-small b4-muted">Список формируется из встроенного офлайн-справочника банков поставки (ADR-008). Системный chooser ОС в основном потоке не используется.</p>
+
+    <!-- Состояние: загрузка справочника -->
+    <div data-bank-loading hidden>
+      <p class="b4-small b4-muted" role="status">Загрузка списка банков…</p>
+      <ul class="mm-banklist" aria-hidden="true" style="margin-top:8px">
+        <li><span class="mm-banklist__skel"><span class="b4-skeleton b4-skeleton--circle" style="width:32px;height:32px"></span><span class="b4-skeleton" style="width:40%"></span></span></li>
+        <li><span class="mm-banklist__skel"><span class="b4-skeleton b4-skeleton--circle" style="width:32px;height:32px"></span><span class="b4-skeleton" style="width:55%"></span></span></li>
+        <li><span class="mm-banklist__skel"><span class="b4-skeleton b4-skeleton--circle" style="width:32px;height:32px"></span><span class="b4-skeleton" style="width:48%"></span></span></li>
+      </ul>
+    </div>
+
+    <!-- Состояние: список банков из справочника (установленные первыми) -->
+    <ul class="mm-banklist" data-bank-list>
+      <li><button class="mm-banklist__item" type="button" data-bank-pick="Сбербанк" aria-label="Открыть приложение банка «Сбербанк»">
+        <span class="mm-banklist__icon mm-banklist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span> Сбербанк
       </button></li>
-      <li><button class="mm-applist__item" type="button" data-bank-pick="Банк Б">
-        <span class="mm-applist__icon mm-applist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span> Банк Б
+      <li><button class="mm-banklist__item" type="button" data-bank-pick="ВТБ" aria-label="Открыть приложение банка «ВТБ»">
+        <span class="mm-banklist__icon mm-banklist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span> ВТБ
       </button></li>
-      <li><button class="mm-applist__item" type="button" data-bank-pick="Банк В">
-        <span class="mm-applist__icon mm-applist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span> Банк В
+      <li><button class="mm-banklist__item" type="button" data-bank-pick="Альфа-Банк" aria-disabled="true" disabled aria-label="Альфа-Банк — приложение не установлено">
+        <span class="mm-banklist__icon mm-banklist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span> Альфа-Банк
+        <span class="mm-banklist__meta">Приложение не установлено</span>
+      </button></li>
+      <li><button class="mm-banklist__item" type="button" data-bank-pick="Т-Банк" aria-disabled="true" disabled aria-label="Т-Банк — приложение не установлено">
+        <span class="mm-banklist__icon mm-banklist__icon--bank"><svg class="b4-icon"><use href="#i-wallet"/></svg></span> Т-Банк
+        <span class="mm-banklist__meta">Приложение не установлено</span>
       </button></li>
     </ul>
+
+    <!-- Состояние: справочник пуст/невалиден -->
     <div class="mm-empty" data-bank-empty hidden>
       <span class="b4-icon-tile"><svg class="b4-icon b4-icon--24"><use href="#i-wallet"/></svg></span>
-      <p class="mm-empty__title">Нет приложений банков, доступных системе</p>
-      <p class="mm-empty__text">Установите приложение банка или повторите попытку.</p>
-      <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-bank-retry>
-        <svg class="b4-icon"><use href="#i-loader"/></svg> Повторить
+      <p class="mm-empty__title">Список банков недоступен</p>
+      <p class="mm-empty__text">Встроенный справочник пуст или не прочитан. Скопируйте реквизит и вставьте его в приложении банка.</p>
+      <button class="b4-btn b4-btn--primary b4-btn--s" type="button" data-bank-copy>
+        <svg class="b4-icon"><use href="#i-link"/></svg> Скопировать реквизит
       </button>
     </div>
-    <button class="b4-btn b4-btn--ghost b4-btn--s" type="button" data-bank-empty-demo>Показать состояние «нет приложений банков»</button>
+
+    <!-- Постоянное действие: банка нет в справочнике -->
+    <button class="b4-btn b4-btn--secondary b4-btn--block" type="button" data-bank-copy>
+      <svg class="b4-icon"><use href="#i-wallet"/></svg> Моего банка нет в списке
+    </button>
+
+    <!-- Демонстрация состояний -->
+    <div class="mm-inline" style="flex-wrap:wrap;gap:8px">
+      <button class="b4-btn b4-btn--ghost b4-btn--s" type="button" data-bank-state="loading">Показать состояние «загрузка»</button>
+      <button class="b4-btn b4-btn--ghost b4-btn--s" type="button" data-bank-state="empty">Показать состояние «справочник пуст»</button>
+      <button class="b4-btn b4-btn--ghost b4-btn--s" type="button" data-bank-nohandler>Показать состояние «нет обработчика»</button>
+    </div>
   </div>
   <div class="b4-modal__foot">
     <button class="b4-btn b4-btn--secondary" type="button" data-close>Отмена</button>

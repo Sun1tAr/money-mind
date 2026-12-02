@@ -373,6 +373,36 @@ button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
 .mm-applist__check { margin-left: auto; color: var(--success); }
 .mm-applist__check .b4-icon { width: 18px; height: 18px; }
 
+/* ---------- Список банков встроенного справочника в листе CHOOSE (НК-013; ADR-008) ----------
+   Неактивные банки (нет установленного приложения) — приглушённый вид + видимая текстовая
+   подсказка «Приложение не установлено»: состояние передаётся не только цветом. */
+.mm-banklist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mm-banklist__item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 12px; border-radius: var(--radius-lg);
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+.mm-banklist__item:hover { background: var(--surface-3); }
+.mm-banklist__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.mm-banklist__item[disabled] {
+  cursor: not-allowed; color: var(--text-muted);
+  background: var(--surface-2); border-style: dashed;
+}
+.mm-banklist__item[disabled]:hover { background: var(--surface-2); }
+.mm-banklist__icon {
+  flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px;
+  border-radius: var(--radius-md); background: var(--surface-3); color: var(--interactive-text);
+}
+.mm-banklist__icon--bank { background: var(--accent-soft); color: var(--accent-text); }
+.mm-banklist__item[disabled] .mm-banklist__icon--bank { background: var(--surface-3); color: var(--text-muted); }
+.mm-banklist__meta { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.mm-banklist__skel {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface-2);
+}
+
 /* ---------- Список категорий на S5 (НК-012; ТР-023…ТР-025) ---------- */
 .mm-cat-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .mm-cat-row {
