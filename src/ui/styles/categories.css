@@ -1,0 +1,58 @@
+/* =========================================================================
+   ИН-006 (ЗД-026) — экран S5 «Категории»: список и действия над категорией.
+   Компонент mm-cat-row (обоснование — UI-спецификация ИН-006 §5: в дизайн-системе
+   B⁴e Старт нет строки управления категорией).
+   Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css).
+   Собственных HEX/шрифтов вне токенов нет.
+   ========================================================================= */
+
+/* ---------- Список категорий (НК-012; ТР-023…ТР-025) ---------- */
+.mm-cat-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-cat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.mm-cat-row__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.mm-cat-row__name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mm-cat-row__count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.mm-cat-row__actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---------- Действия состояния «ошибка» ---------- */
+.mm-cat-error-actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
