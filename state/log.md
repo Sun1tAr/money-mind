@@ -234,3 +234,4 @@
 | 2026-12-02T06:35:00Z | project-manager | H3 поставлен заказчику: подтверждение обратного перевода + расхождение R1 | `docs/initiatives/ИН-004/readers.md` |
 | 2026-12-02T06:40:00Z | заказчик | H3 approved: обратный перевод верен; R1 — фактическую сумму хранить, поле добавить | `customer/approvals/ИН-004-H3.md` |
 | 2026-12-02T06:40:00Z | project-manager | H3 зафиксирован; прогон G3 | `state/run.json` |
+| 2026-12-02T06:40:00Z | project-manager | G3 machine-verdict: `pass` (commit f4a5985); поток 1 → `requirements` | `state/gates/ИН-004/G3-f4a5985.json` |

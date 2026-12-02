@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-004",
   "flow": 1,
-  "stage": "back_translation",
+  "stage": "requirements",
   "entry": "ИН",
   "input": "state/input/ИН-004.md",
   "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
@@ -12,7 +12,8 @@
   "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-004/G1-c79156d.json", "evidence": ["docs/initiatives/ИН-004/ТЗ.md", "docs/tree.yaml#ИН-004"], "loops": 0, "at": "2026-12-02T06:20:00Z" },
-    "G2": { "status": "passed", "verdict": "state/gates/ИН-004/G2-d396496.json", "evidence": ["customer/approvals/ИН-004-H2-r2.md"], "loops": 0, "at": "2026-12-02T06:25:00Z" }
+    "G2": { "status": "passed", "verdict": "state/gates/ИН-004/G2-d396496.json", "evidence": ["customer/approvals/ИН-004-H2-r2.md"], "loops": 0, "at": "2026-12-02T06:25:00Z" },
+    "G3": { "status": "passed", "verdict": "state/gates/ИН-004/G3-f4a5985.json", "evidence": ["docs/initiatives/ИН-004/readers.md", "customer/approvals/ИН-004-H3.md"], "loops": 0, "at": "2026-12-02T06:40:00Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -28,5 +29,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T05:21:10Z",
-  "updated_at": "2026-12-02T06:35:00Z"
+  "updated_at": "2026-12-02T06:45:00Z"
 }
