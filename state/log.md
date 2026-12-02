@@ -208,3 +208,4 @@
 | 2026-12-02T06:20:00Z | project-manager | ИН-003 → `archived`; `run.json` → `idle` | `state/run.json`, `docs/tree.yaml` |
 | 2026-12-02T06:30:00Z | accumulator | `intake`: создана `НК-010` (enhancement/nfr, related ИН-003) — «CI не запускает Playwright e2e»; решение `ACCUMULATE` | `state/accumulator.yaml` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |
+| 2026-12-02T05:21:10Z | project-manager | `/b4e-start`: ИН-004 → `active` (явное подтверждение старта в чате); вход сохранён; ветка создана от `6a4331c` (main не содержит ИН-003, merge — человек); поток 1, stage `understanding` | `state/input/ИН-004.md`, `state/run.json`, `docs/tree.yaml` |

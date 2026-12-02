@@ -44,7 +44,7 @@ nodes:
 - id: ИН-004
   type: ИН
   title: 'Модификация функционала: подтверждение с суммой, теги, способы оплаты'
-  status: planned
+  status: active
   depends_on:
   - ИН-001
   supersedes: []

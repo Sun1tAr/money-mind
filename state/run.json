@@ -1,116 +1,25 @@
 {
   "schema": "b4e/run@4",
   "project": "money-mind",
-  "initiative": "ИН-003",
-  "flow": null,
-  "stage": null,
+  "initiative": "ИН-004",
+  "flow": 1,
+  "stage": "understanding",
   "entry": "ИН",
-  "input": "state/input/ИН-003.md",
-  "branch": "feature/in-003-kosmetika-branding-nav",
-  "base": "main",
-  "status": "idle",
+  "input": "state/input/ИН-004.md",
+  "branch": "feature/in-004-podtverzhdenie-summa-tegi-oplata",
+  "base": "feature/in-003-kosmetika-branding-nav@6a4331c",
+  "status": "in_progress",
   "waiting_hitl": null,
-  "gates": {
-    "G1": { "status": "passed", "verdict": "state/gates/ИН-003/G1-5eb014c.json", "loops": 1, "at": "2026-12-01T22:57:04Z" },
-    "G2": { "status": "passed", "verdict": "state/gates/ИН-003/G2-44542a3.json", "loops": 0, "at": "2026-12-01T23:01:08Z" },
-    "G3": { "status": "passed", "verdict": "state/gates/ИН-003/G3-155af3f.json", "loops": 0, "at": "2026-12-01T23:03:58Z" },
-    "G4a": { "status": "passed", "verdict": "state/gates/ИН-003/G4a-1d661c2.json", "loops": 0, "hitl_revisions": 3, "at": "2026-12-01T23:26:23Z" },
-    "G4b": { "status": "passed", "verdict": "state/gates/ИН-003/G4b-ac53cd6.json", "loops": 0, "at": "2026-12-01T23:29:51Z" },
-    "G5": { "status": "passed", "verdict": "state/gates/ИН-003/G5-c07f7fb.json", "loops": 0, "at": "2026-12-01T23:57:14Z" },
-    "G6": { "status": "passed", "verdict": "state/gates/ИН-003/G6-e402fcb.json", "loops": 2, "at": "2026-12-02T04:33:12Z" },
-    "H6": { "status": "passed", "verdict": "state/gates/ИН-003/H6-e402fcb.json", "loops": 0, "at": "2026-12-02T05:07:05Z" },
-    "H7": { "status": "passed", "verdict": "state/gates/ИН-003/H7-e402fcb.json", "loops": 0, "at": "2026-12-02T05:07:29Z" },
-    "G7": { "status": "passed", "verdict": "state/gates/ИН-003/G7-e402fcb.json", "loops": 0, "at": "2026-12-02T05:08:58Z" }
-  },
+  "gates": {},
   "budgets": "configs/gate-budgets.yaml",
-  "hitl": {
-    "H1": {
-      "status": "recorded",
-      "at": "2026-12-02T01:00:00Z",
-      "by": "заказчик",
-      "record": "customer/decisions/ИН-003-H1-answers.md"
-    },
-    "H2": {
-      "status": "approved",
-      "rev": 1,
-      "at": "2026-12-02T01:10:00Z",
-      "by": "заказчик",
-      "record": "customer/approvals/ИН-003-H2.md"
-    },
-    "H3": {
-      "status": "approved",
-      "rev": 1,
-      "at": "2026-12-02T01:20:00Z",
-      "by": "заказчик",
-      "record": "customer/approvals/ИН-003-H3.md"
-    },
-    "H4a": {
-      "status": "approved",
-      "rev": 4,
-      "at": "2026-12-02T02:50:00Z",
-      "by": "заказчик",
-      "record": "customer/approvals/ИН-003-H4a-r4.md",
-      "revisions": 3
-    },
-    "H4b": {
-      "status": "approved",
-      "rev": 1,
-      "at": "2026-12-02T03:15:00Z",
-      "by": "delivery-lead (агент)",
-      "record": "customer/approvals/ИН-003-H4b.md",
-      "risk": "normal",
-      "security_champion": "not_required",
-      "conditions": ["F1: тост-позиция/ДС — требование+владелец до G6"]
-    },
-    "H6": {
-      "status": "approved",
-      "rev": 3,
-      "at": "2026-12-02T06:10:00Z",
-      "by": "заказчик",
-      "record": "customer/approvals/ИН-003-H6-r3.md",
-      "release": "state/releases/ИН-003-e402fcb.yaml"
-    },
-    "H7": {
-      "status": "approved",
-      "rev": 1,
-      "at": "2026-12-02T06:15:00Z",
-      "by": "заказчик",
-      "record": "customer/approvals/ИН-003-H7.md"
-    }
-  },
+  "hitl": {},
   "recovery": { "initiative_block_recoveries": 0 },
-  "tasks": {
-    "ЗД-010": {
-      "status": "implemented",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "1994231",
-      "write_files": ["capacitor.config.ts", "android/app/src/main/res/values/strings.xml", "tests/device/app-name.test.ts"],
-      "parallel_group": "pg-shell",
-      "packet": "state/packets/ИН-003-implementation-ЗД-010.md"
-    },
-    "ЗД-011": {
-      "status": "implemented",
-      "loops": 0,
-      "interruption_recoveries": 0,
-      "commit": "6830867",
-      "write_files": ["android/app/src/main/res/**", "tests/device/launcher-icon.test.ts"],
-      "parallel_group": "pg-shell",
-      "packet": "state/packets/ИН-003-implementation-ЗД-011.md"
-    },
-    "ЗД-012": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "6ed2fd3", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-012.md" },
-    "ЗД-013": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "fc6b7b6", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-013.md" },
-    "ЗД-014": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "1d4da24", "parallel_group": "pg-nav", "packet": "state/packets/ИН-003-implementation-ЗД-014.md" },
-    "ЗД-015": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "9c1ae3b", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-015.md" },
-    "ЗД-016": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "2959b00", "parallel_group": "pg-verify", "packet": "state/packets/ИН-003-implementation-ЗД-016.md" },
-    "ЗД-017": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "72b9c6d", "parallel_group": "pg-ui", "packet": "state/packets/ИН-003-implementation-ЗД-017.md" },
-    "ЗД-018": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "f64f26d", "parallel_group": "pg-home-header", "packet": "state/packets/ИН-003-implementation-ЗД-018.md" }
-  },
-  "stability": { "open": 0, "closed": 2, "registry": "state/stability/ИН-003.yaml" },
-  "release": { "commit": "e402fcb", "contours": ["stage"], "record": "state/releases/ИН-003-e402fcb.yaml", "delivery": "github-release" },
+  "tasks": {},
+  "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-004.yaml" },
+  "release": null,
   "risk": "normal",
   "break": null,
   "blockers": [],
-  "started_at": "2026-12-02T00:45:00Z",
-  "updated_at": "2026-12-02T06:20:00Z"
+  "started_at": "2026-12-02T05:21:10Z",
+  "updated_at": "2026-12-02T05:21:10Z"
 }
