@@ -399,3 +399,4 @@
 | 23:04:17 | reviewer | карточка-стрелка: approve (3 Info); корень ДФ-002/003 подтверждён | `docs/reviews/ИН-006/ИК-046-card-arrow.md` |
 | 2026-12-02T23:05:38Z | project-manager | G6 pass (1424199, 11/11); ДФ-002/003/004 -> fixed (корень thenable-прокси); публикация (state/releases/ИН-006-1424199.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-1424199.json` |
 | 23:22:48 | implementer | О приложении: убран отладочный блок (Диагностика/Нативный мост), оставлена версия; мёртвый код/стили убраны; unit 268, e2e 96; commits c4c3850, 0d985b4 | `src/ui/screens/home.js` |
+| 23:25:18 | reviewer | снятие отладки: approve (4 Info) | `docs/reviews/ИН-006/ИК-047-about-cleanup.md` |
