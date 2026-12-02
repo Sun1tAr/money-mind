@@ -596,6 +596,144 @@ nodes:
   - 'screen:create'
   - 'screen:edit'
   - 'card:account'
+- id: РШ-007
+  type: РШ
+  parent: ТР-002
+  kind: arch
+  choice: 'Фактическая сумма закрытия периода — поле CONFIRMATION.actual_amount_minor (>= 0, копейки); плановая сумма в закрытии не хранится'
+  rationale: 'Разрешение R1: фактическую сумму хранить необходимо, плановую — не обязательно; подтверждение периода уже является снапшотом закрытия. Аддитивная миграция v1→v2'
+  alternatives:
+  - 'Отдельная таблица снапшотов закрытия'
+  - 'Хранить и плановую, и фактическую сумму'
+  - 'Хранить сумму строкой в рублях'
+  ui_refs:
+  - 'dialog:confirm-amount'
+  - 'screen:home'
+- id: РШ-008
+  type: РШ
+  parent: ТР-004
+  kind: arch
+  choice: 'Одна категория на счёт — единственное nullable-поле ACCOUNT.category_id (FK на CATEGORY), не связь «многие-ко-многим»'
+  rationale: 'Решение заказчика: одна категория, а не теги; один FK делает «не более одной» структурным инвариантом; повторное назначение перезаписывает'
+  alternatives:
+  - 'M2M-теги (несколько категорий на счёт)'
+  - 'Строковое поле category в ACCOUNT'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'card:account'
+- id: РШ-009
+  type: РШ
+  parent: ТР-005
+  kind: arch
+  choice: 'Категории — сущность CATEGORY со списком, который ведёт пользователь; удаление категории снимает её со счетов (ON DELETE SET NULL)'
+  rationale: 'Список ведёт пользователь; сущность даёт селект и фильтр без дублирования имён; удаление не разрушает счета'
+  alternatives:
+  - 'Перечисление категорий в коде (enum)'
+  - 'Хранить категории в поле каждого счёта'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'dialog:new-category'
+- id: РШ-010
+  type: РШ
+  parent: ТР-006
+  kind: arch
+  choice: 'Фильтр по категориям — условие чтения MonthViewService по ACCOUNT.category_id; «Без категории» = category_id IS NULL; отдельного поля данных нет'
+  rationale: 'Фильтр — производное представления; категория хранится в счёте, отдельный флаг фильтра в данных не нужен'
+  alternatives:
+  - 'Отдельная таблица-связь фильтров'
+  - 'Хранить признак «без категории» как значение enum'
+  ui_refs:
+  - 'screen:home'
+  - 'control:category-filter'
+- id: РШ-011
+  type: РШ
+  parent: ТР-007
+  kind: arch
+  choice: 'Способ оплаты — типизированная пара ACCOUNT.payment_method (enum link|app|bank) + ACCOUNT.payment_value (string, nullable)'
+  rationale: 'Типизация под три режима UI; значение реквизита отделено от типа; прежнее поле link заменяется этой парой'
+  alternatives:
+  - 'Три отдельные колонки под режимы одновременно'
+  - 'Оставить link и добавить отдельные поля'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'component:payment-toggle'
+- id: РШ-012
+  type: РШ
+  parent: ТР-008
+  kind: arch
+  choice: 'Три режима — enum payment_method = link | app | bank; реквизит в payment_value (URL для link; пусто для app; номер карты/телефона для bank)'
+  rationale: 'Прямое отображение режимов UI «Ссылка/Приложение/Банк»; валидация значения зависит от режима'
+  alternatives:
+  - 'Свободная строка режима'
+  - 'Три независимых поля-реквизита'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'component:payment-toggle'
+- id: РШ-013
+  type: РШ
+  parent: ТР-009
+  kind: arch
+  choice: 'Один способ оплаты — одна пара payment_method/payment_value; смена режима перезаписывает пару, одновременных значений не существует'
+  rationale: 'Требование «один способ на счёт»; структурно гарантируется единственной парой полей'
+  alternatives:
+  - 'Разрешить несколько активных способов'
+  - 'Хранить список способов'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'component:payment-toggle'
+- id: РШ-014
+  type: РШ
+  parent: ТР-010
+  kind: arch
+  choice: 'Прежнее поле-гиперссылка link не выводится и не пишется (deprecated); миграция переносит значения out-счетов в payment_method=link/payment_value; физически столбец не удаляется'
+  rationale: 'Неразрушающая аддитивная миграция сохраняет обратимость отката приложения к ИН-001/ИН-003; требование «убрать поле» выполнено на уровне формы'
+  alternatives:
+  - 'Деструктивно удалить столбец link'
+  - 'Оставить link активным рядом с новым полем'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+- id: РШ-015
+  type: РШ
+  parent: ТР-012
+  kind: arch
+  choice: 'Для доходов (type=in) способ оплаты отсутствует на уровне данных: payment_method/payment_value принудительно NULL; AccountService очищает пару при сохранении и при смене типа out→in'
+  rationale: 'Скрытие в UI без очистки оставило бы скрытые реквизиты (потенциальные ПДн) в хранилище; инвариант данных надёжнее только представления'
+  alternatives:
+  - 'Только скрытие в представлении без очистки данных'
+  - 'Показывать поле неактивным с пояснением'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'card:account'
+- id: РШ-016
+  type: РШ
+  parent: ТР-013
+  kind: arch
+  choice: 'Единое правило представления: при type=in блок способа оплаты не рендерится в форме создания, форме редактирования и карточке счёта'
+  rationale: 'Требование охватывает три места; одно правило исключает расхождения между экранами'
+  alternatives:
+  - 'Отдельные правила для каждого экрана'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'card:account'
+- id: РШ-017
+  type: РШ
+  parent: ТР-014
+  kind: arch
+  choice: 'Совместимость: схема v2 аддитивна; UNIQUE(account_id, period), модель учёта и повторяемость счетов без изменений; строки v1 читаются'
+  rationale: 'Изменения не должны ломать ИН-001/ИН-003; аддитивная миграция сохраняет данные и обратимость'
+  alternatives:
+  - 'Пересоздание схемы с переносом данных'
+  - 'Изменение модели учёта'
+  ui_refs:
+  - 'screen:home'
 - id: ИН-005
   type: ИН
   title: 'Значительное изменение: связь доходов и расходов'
