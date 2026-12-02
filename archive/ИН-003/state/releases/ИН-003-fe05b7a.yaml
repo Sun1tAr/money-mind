@@ -1,0 +1,8 @@
+# Релиз ИН-003 — принятая сборка (H6, локальная приёмка).
+schema: b4e/release@1
+initiative: ИН-003
+commit: fe05b7a
+workflow: "локальная приёмка H6; сборка APK — GitHub Actions ci.yml#apk при слиянии в main (выполняет заказчик)"
+contours: ["stage"]
+published_at: 2026-12-02T04:40:00Z
+note: "Запись о релизе принятой сборки fe05b7a. Фактическая публикация APK — заказчиком по customer/guides/deploy.md."

@@ -2,72 +2,25 @@
   "schema": "b4e/run@4",
   "project": "money-mind",
   "initiative": "ИН-003",
-  "flow": 3,
-  "stage": "implementation",
+  "flow": null,
+  "stage": null,
   "entry": "ИН",
   "input": "state/input/ИН-003.md",
   "branch": "feature/in-003-kosmetika-branding-nav",
   "base": "main",
-  "status": "in_progress",
+  "status": "idle",
   "waiting_hitl": null,
   "gates": {
-    "G1": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/G1-5eb014c.json",
-      "evidence": ["docs/initiatives/ИН-003/ТЗ.md"],
-      "loops": 1,
-      "at": "2026-12-01T22:57:04Z"
-    },
-    "G2": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/G2-44542a3.json",
-      "evidence": ["customer/approvals/ИН-003-H2.md", "docs/initiatives/ИН-003/ТЗ.md"],
-      "loops": 0,
-      "at": "2026-12-01T23:01:08Z"
-    },
-    "G3": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/G3-155af3f.json",
-      "evidence": ["docs/initiatives/ИН-003/readers.md", "customer/approvals/ИН-003-H3.md"],
-      "loops": 0,
-      "at": "2026-12-01T23:03:58Z"
-    },
-    "G4a": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/G4a-1d661c2.json",
-      "evidence": ["docs/ui/ИН-003/UI-спецификация.md", "docs/ui/ИН-003/prototype/", "customer/approvals/ИН-003-H4a-r4.md"],
-      "loops": 0,
-      "hitl_revisions": 3,
-      "at": "2026-12-01T23:26:23Z"
-    },
-    "G4b": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/G4b-ac53cd6.json",
-      "evidence": ["docs/arch/ИН-003/", "docs/arch/ИН-003/H4b.md", "customer/approvals/ИН-003-H4b.md"],
-      "loops": 0,
-      "at": "2026-12-01T23:29:51Z"
-    },
-    "G5": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/G5-c07f7fb.json",
-      "evidence": ["docs/views/ИН-003/Задачи.md", "docs/tree.yaml"],
-      "loops": 0,
-      "at": "2026-12-01T23:57:14Z"
-    },
-    "G6": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/G6-f7559cf.json",
-      "evidence": ["state/evidence/ИН-003/f7559cf/g6.yaml", "docs/reviews/ИН-003/"],
-      "loops": 1,
-      "at": "2026-12-02T03:46:53Z"
-    },
-    "H6": {
-      "status": "passed",
-      "verdict": "state/gates/ИН-003/H6-fe05b7a.json",
-      "evidence": ["customer/approvals/ИН-003-H6.md", "state/releases/ИН-003-fe05b7a.yaml", "state/gates/ИН-003/G6-fe05b7a.json"],
-      "loops": 0,
-      "at": "2026-12-02T03:40:16Z"
-    }
+    "G1": { "status": "passed", "verdict": "state/gates/ИН-003/G1-5eb014c.json", "loops": 1, "at": "2026-12-01T22:57:04Z" },
+    "G2": { "status": "passed", "verdict": "state/gates/ИН-003/G2-44542a3.json", "loops": 0, "at": "2026-12-01T23:01:08Z" },
+    "G3": { "status": "passed", "verdict": "state/gates/ИН-003/G3-155af3f.json", "loops": 0, "at": "2026-12-01T23:03:58Z" },
+    "G4a": { "status": "passed", "verdict": "state/gates/ИН-003/G4a-1d661c2.json", "loops": 0, "hitl_revisions": 3, "at": "2026-12-01T23:26:23Z" },
+    "G4b": { "status": "passed", "verdict": "state/gates/ИН-003/G4b-ac53cd6.json", "loops": 0, "at": "2026-12-01T23:29:51Z" },
+    "G5": { "status": "passed", "verdict": "state/gates/ИН-003/G5-c07f7fb.json", "loops": 0, "at": "2026-12-01T23:57:14Z" },
+    "G6": { "status": "passed", "verdict": "state/gates/ИН-003/G6-e402fcb.json", "loops": 2, "at": "2026-12-02T04:33:12Z" },
+    "H6": { "status": "passed", "verdict": "state/gates/ИН-003/H6-e402fcb.json", "loops": 0, "at": "2026-12-02T05:07:05Z" },
+    "H7": { "status": "passed", "verdict": "state/gates/ИН-003/H7-e402fcb.json", "loops": 0, "at": "2026-12-02T05:07:29Z" },
+    "G7": { "status": "passed", "verdict": "state/gates/ИН-003/G7-e402fcb.json", "loops": 0, "at": "2026-12-02T05:08:58Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -111,11 +64,18 @@
     },
     "H6": {
       "status": "approved",
-      "rev": 1,
-      "at": "2026-12-02T04:40:00Z",
+      "rev": 3,
+      "at": "2026-12-02T06:10:00Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-003-H6.md",
-      "release": "state/releases/ИН-003-fe05b7a.yaml"
+      "record": "customer/approvals/ИН-003-H6-r3.md",
+      "release": "state/releases/ИН-003-e402fcb.yaml"
+    },
+    "H7": {
+      "status": "approved",
+      "rev": 1,
+      "at": "2026-12-02T06:15:00Z",
+      "by": "заказчик",
+      "record": "customer/approvals/ИН-003-H7.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -147,10 +107,10 @@
     "ЗД-018": { "status": "implemented", "loops": 0, "interruption_recoveries": 0, "commit": "f64f26d", "parallel_group": "pg-home-header", "packet": "state/packets/ИН-003-implementation-ЗД-018.md" }
   },
   "stability": { "open": 0, "closed": 2, "registry": "state/stability/ИН-003.yaml" },
-  "release": { "commit": "fe05b7a", "contours": ["stage"], "record": "state/releases/ИН-003-fe05b7a.yaml", "delivery": "github-release" },
+  "release": { "commit": "e402fcb", "contours": ["stage"], "record": "state/releases/ИН-003-e402fcb.yaml", "delivery": "github-release" },
   "risk": "normal",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T00:45:00Z",
-  "updated_at": "2026-12-02T00:45:00Z"
+  "updated_at": "2026-12-02T06:20:00Z"
 }

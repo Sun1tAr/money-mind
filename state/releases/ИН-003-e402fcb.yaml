@@ -1,0 +1,8 @@
+# Релиз ИН-003 — принятая сборка (H6-r3, локальная приёмка после fix ДФ-002).
+schema: b4e/release@1
+initiative: ИН-003
+commit: e402fcb
+workflow: "локальная приёмка H6-r3; сборка APK — GitHub Actions ci.yml#apk при слиянии в main (выполняет заказчик)"
+contours: ["stage"]
+published_at: 2026-12-02T06:10:00Z
+note: "Запись о релизе принятой сборки e402fcb (после ДФ-001 CI-audit и ДФ-002 S1 «назад»). Публикация APK — заказчиком по customer/guides/deploy.md."

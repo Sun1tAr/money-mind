@@ -1,0 +1,16 @@
+# Evidence-бандл G6 (ИН-003), повторный (после fix ДФ-002).
+commit: e402fcb
+tests: pass
+lint: pass
+build: pass
+coverage: 99.27
+security:
+  high_critical: 0
+notes:
+  - "tests: npm test 101 passed; e2e Playwright/Chromium 39 passed (tests/ui)"
+  - "lint: eslint exit 0; typecheck exit 0"
+  - "build: npm run build ok"
+  - "coverage: 99.27% statements/lines (порог 70%)"
+  - "security: npm audit --audit-level=high = 0; --omit=dev = 0"
+  - "reviews: docs/reviews/ИН-003/ЗД-010..018.md + ДФ-001.md + ДФ-002.md — все approve"
+  - "ДФ-002: S1 «назад» → App.exitApp(), без тоста (commit ee85f13)"

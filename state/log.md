@@ -199,4 +199,11 @@
 | 2026-12-02T05:50:00Z | implementer | ЗД-014 fix: S1 «назад» → `App.exitApp()`, без тоста; nav 7/7, ui 39/39; commit ee85f13 | `src/ui/app.js`, `tests/ui/navigation.e2e.spec.ts` |
 | 2026-12-02T05:55:00Z | reviewer | ДФ-002: **approve** (S1 выход, прочие экраны без изменений) | `docs/reviews/ИН-003/ДФ-002.md` |
 | 2026-12-02T05:55:00Z | project-manager | ДФ-002 → fixed; запуск повторного G6 | `state/stability/ИН-003.yaml` |
+| 2026-12-02T06:00:00Z | project-manager | G6 (повторный) machine-verdict: `pass` (commit e402fcb, 11/11 approve); ИН-003 → `acceptance`; H6-r3 поставлен | `state/gates/ИН-003/G6-e402fcb.json` |
+| 2026-12-02T06:10:00Z | заказчик | H6-r3/H7: «Закрывай инициативу» | чат |
+| 2026-12-02T06:10:00Z | project-manager | H6-r3 зафиксирован; релиз `e402fcb`; H6 machine-verdict `pass`; ИН-003 → `stabilizing` | `customer/approvals/ИН-003-H6-r3.md`, `state/releases/ИН-003-e402fcb.yaml` |
+| 2026-12-02T06:15:00Z | project-manager | H7 зафиксирован; H7 machine-verdict `pass` (e402fcb); ИН-003 → `closing` | `customer/approvals/ИН-003-H7.md` |
+| 2026-12-02T06:20:00Z | project-manager | G7: снимок `archive/ИН-003/` (docs/customer/state/infra, meta, accumulator-snapshot), тонкая ссылка; индексы очищены; machine-verdict `pass` | `archive/ИН-003/`, `state/gates/ИН-003/G7-e402fcb.json` |
+| 2026-12-02T06:20:00Z | cicd | `finalize`: guides↔infra без расхождений; `STAGE_EMULATION: n/a` | `customer/guides/` |
+| 2026-12-02T06:20:00Z | project-manager | ИН-003 → `archived`; `run.json` → `idle` | `state/run.json`, `docs/tree.yaml` |
 | 2026-12-02T03:20:00Z | project-manager | §11-коррекция: обнаружены ложные записи о «H4a-r3 approved» (и соответствующее поле в `run.json`), противоречащие фактическому ответу заказчика; канон: H4a-r3 = rejected, H4a-r4 = approved. Ложные записи удалены; `run.json` приведён в соответствие | `state/log.md`, `state/run.json` |
