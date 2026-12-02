@@ -283,3 +283,5 @@
 | 2026-12-02T09:50:00Z | implementer | ЗД-009: S2/S3 (категория+D3, переключатель способа оплаты, скрытие у доходов); e2e 20/20; commit aa50b5a; Handoff принят | `src/ui/`, `tests/ui/` |
 | 2026-12-02T09:50:00Z | project-manager | §11: дубль `ИК-027` (ЗД-008 и ЗД-009 писали `tree.yaml` параллельно) — узел ЗД-009 перенумерован в `ИК-028`; отклонение ЗД-008 (правка `tests/ui/toast.e2e.spec.ts` вне write_files, обоснована регрессией D2) — принято с фиксацией | `docs/tree.yaml` |
 | 2026-12-02T09:50:00Z | project-manager | Волна 5 завершена; запуск волны 6: ЗД-010 (интеграция) | `state/run.json` |
+| 2026-12-02T10:00:00Z | implementer | ЗД-010: интеграция CategoryService в композицию (ctx.category/ctx.categories); e2e 62/62, unit 175/175; commit a277571; Handoff принят | `src/ui/`, `tests/ui/` |
+| 2026-12-02T10:00:00Z | project-manager | Views перегенерированы (`--check`=0, 82 узла); реализация (11 ЗД) завершена; запуск `reviewer` (G6) | `docs/views/ИН-004/` |
