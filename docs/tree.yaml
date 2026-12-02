@@ -590,11 +590,11 @@ nodes:
   type: РШ
   parent: ТР-007
   kind: arch
-  choice: 'Системная «назад» на S1 — остаёмся в приложении (тост-подсказка); `exitApp` не вызывается'
-  rationale: Ответ H1 Q002 — на главном экране «назад» остаётся в приложении; выход пользователь выполняет штатно средствами ОС
-  alternatives: [закрывать приложение на S1]
-  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
-  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); docs/arch/ИН-003/architecture.md §5, ADR-001
+  choice: '«Назад» на S1 (системная и внутренняя) — завершение приложения (`App.exitApp()`), тост не показывается; на S2/S3/S4/D1 приложение не завершается'
+  rationale: 'Решение заказчика customer/decisions/ИН-003-s1-back-close.md (дефект ДФ-002) отменяет часть H1 Q002: на главном экране «назад» закрывает приложение. Прочие экраны без изменений; обработчик — единый роутер backButton (adr/001)'
+  alternatives: [оставлять «назад» на S1 в приложении с тостом (прежнее поведение, отменено), игнорировать «назад» на S1]
+  ui_refs: [screen:view-home, element:sys-bar, action:mmBack]
+  evidence: customer/decisions/ИН-003-s1-back-close.md; ТР-007/КП-007; docs/arch/ИН-003/architecture.md §5, ADR-001
 - id: РШ-016
   type: РШ
   parent: ТР-008
