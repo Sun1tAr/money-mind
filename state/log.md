@@ -345,3 +345,4 @@
 | 2026-12-02T13:09:34Z | implementer | ЗД-027: UI S2/S3 поле «Приложение» + лист PICK; e2e 78/78, unit 250; commit bb8d4d1; ИК-038 | `src/ui/screens/account-form.js`, `src/ui/screens/pick-sheet.js` |
 | 2026-12-02T13:19:36Z | implementer | ЗД-028: UI S1 (переход по типу) + лист CHOOSE; e2e 85/85, unit 250; commit d784d12; ИК-039 | `src/ui/screens/home.js`, `src/ui/screens/choose-sheet.js` |
 | 2026-12-02T13:27:16Z | implementer | ЗД-029: интеграция UI (PaymentOpener/CategoryService/мост, маршрут S5, стили); e2e 91/91, unit 250; commit 1ff38e3; ИК-040 | `src/ui/app.js`, `src/ui/index.html` |
+| 2026-12-02T13:29:06Z | implementer | ЗД-030: шаг e2e в CI уже реализован (cicd G5); ИК-041 (commit 1d8cc68); все 12 ЗД в review | `docs/tree.yaml` |
