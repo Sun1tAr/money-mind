@@ -377,6 +377,54 @@ function selectNavigation() {
 }
 
 /* =========================================================================
+   Диагностика «О приложении» — версия сборки и доступность нативного моста.
+   -------------------------------------------------------------------------
+   По нажатию кнопки «О приложении» (S1) экран читает описание сборки через
+   контекст (`aboutBuild`): `App.getInfo()` (@capacitor/app) → { name, version,
+   build } и признак присутствия нативного моста `ExternalNavigation` среди
+   `Capacitor.PluginHeaders` (диагностика ДФ-002/003/004). В веб-предпросмотре и
+   e2e плагин не реализован (`getInfo` отклоняется) — `info` = null без падения,
+   экран показывает fallback «версия недоступна (web)». Точки подстановки
+   `window.__MM_APP_INFO__` / `window.__MM_NATIVE_BRIDGE__` (как `__MM_EXIT__`)
+   позволяют сквозной проверке наблюдать нативный сценарий.
+   ========================================================================= */
+
+/** Инфо о сборке через `App.getInfo()`; недоступность плагина (web) → null. */
+async function readAppInfo() {
+  const injected = typeof window !== 'undefined' ? window.__MM_APP_INFO__ : null;
+  if (injected) return injected;
+  try {
+    const info = await CapacitorApp.getInfo();
+    if (info && typeof info === 'object' && typeof info.version === 'string' && info.version) {
+      return info;
+    }
+  } catch {
+    /* плагин не реализован в среде предпросмотра — версия недоступна */
+  }
+  return null;
+}
+
+/** Есть ли нативный мост `ExternalNavigation` среди заголовков плагинов Capacitor. */
+function hasNativeNavigationBridge() {
+  const injected = typeof window !== 'undefined' ? window.__MM_NATIVE_BRIDGE__ : undefined;
+  if (typeof injected === 'boolean') return injected;
+  try {
+    const headers = Capacitor && Array.isArray(Capacitor.PluginHeaders) ? Capacitor.PluginHeaders : [];
+    return headers.some((header) => header && header.name === 'ExternalNavigation');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Описание сборки для диалога «О приложении» — диагностика ДФ-002/003/004 (ИН-006).
+ * @returns {Promise<{info: object|null, bridge: boolean}>} — данные версии и признак моста.
+ */
+export async function aboutBuild() {
+  return { info: await readAppInfo(), bridge: hasNativeNavigationBridge() };
+}
+
+/* =========================================================================
    Завершение приложения по «назад» на S1 — ЗД-014 (дефект ДФ-002).
    ========================================================================= */
 
@@ -465,6 +513,8 @@ export function createApp({ root, repositories, now = new Date() }) {
     // Диспетчер способа оплаты и порт нативного моста — для S1/S2/S3. [ЗД-022, ЗД-029]
     paymentOpener,
     navigation,
+    // Диагностика «О приложении» (S1): версия сборки и доступность моста. [ДФ-002/003/004]
+    aboutBuild,
     navigate,
   };
 

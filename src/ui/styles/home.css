@@ -271,3 +271,17 @@
 }
 .mm-tip-end:hover::after,
 .mm-tip-end:focus-visible::after { transform: translate(0, 0); }
+
+/* ---------- ИН-006. Диалог «О приложении»: версия сборки и мост (ДФ-002/003/004) ----------
+   Тот же компонент b4-modal, что и лист CHOOSE. Тексты — только токенами ДС. */
+.mm-about__name {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+}
+.mm-about__version {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.mm-about__bridge { margin-top: var(--space-2); }

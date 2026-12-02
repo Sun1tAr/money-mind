@@ -17,6 +17,10 @@
  * лист CHOOSE из встроенного справочника, ADR-008); выбор банка → внешний переход по пакету;
  * «Моего банка нет в списке»/пустой справочник → копирование реквизита и подсказка;
  * способ не настроен → тост и переход к форме; кнопка «Категории» ведёт к S5.
+ * По нажатию кнопки «О приложении» (S1) открывается диалог с версией сборки
+ * (`ctx.aboutBuild` → `App.getInfo()`) и строкой доступности нативного моста
+ * `ExternalNavigation`; при недоступности нативного слоя (web) — fallback
+ * «версия недоступна (web)» без падения (диагностика ДФ-002/003/004).
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации). Цвета/шрифты — только токены ДС.
@@ -318,6 +322,61 @@ function openBankSheet({ banks = [], onPick, onMissing } = {}) {
   return dialog;
 }
 
+/**
+ * Открывает диалог «О приложении» (S1) с версией сборки и доступностью нативного моста.
+ *
+ * Версия/сборка приходят из композиции (`ctx.aboutBuild` → `App.getInfo()`); если нативный
+ * слой недоступен (веб/предпросмотр), `info` = `null` и показывается fallback
+ * «версия недоступна (web)» без падения. Строка диагностики моста — из
+ * `Capacitor.PluginHeaders` (есть ли `ExternalNavigation`, ДФ-002/003/004).
+ * Диалог — тот же компонент `b4-modal`, что и лист CHOOSE. [UI §3 S1]
+ *
+ * @param {object} [about]
+ * @param {{name?: string, version?: string, build?: string}|null} [about.info] — данные сборки.
+ * @param {boolean} [about.bridge] — доступен ли нативный мост `ExternalNavigation`.
+ * @returns {HTMLDialogElement} созданный диалог.
+ */
+function openAboutDialog({ info = null, bridge = false } = {}) {
+  const name = info && info.name ? String(info.name) : 'Money Mind';
+  const versionLine = info && info.version
+    ? `Версия ${escapeHtml(String(info.version))}`
+      + (info.build ? ` (сборка ${escapeHtml(String(info.build))})` : '')
+    : 'версия недоступна (web)';
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'b4-modal mm-about';
+  dialog.setAttribute('aria-labelledby', 'mm-about-title');
+  dialog.innerHTML = `
+    <div class="b4-modal__head">
+      <h2 class="b4-modal__title" id="mm-about-title">О приложении</h2>
+      <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-close aria-label="Закрыть">
+        <svg class="b4-icon"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="b4-modal__body">
+      <p class="mm-about__name">${escapeHtml(name)}</p>
+      <p class="mm-about__version" data-about-version>${versionLine}</p>
+      <p class="b4-small b4-muted mm-about__bridge" data-about-bridge>Нативный мост: ${bridge ? 'есть' : 'нет'}</p>
+    </div>
+    <div class="b4-modal__foot">
+      <button class="b4-btn b4-btn--secondary" type="button" data-close>Закрыть</button>
+    </div>`;
+  document.body.appendChild(dialog);
+
+  const close = () => dialog.close();
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog || event.target.closest('[data-close]')) close();
+  });
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
+  dialog.addEventListener('close', () => dialog.remove());
+
+  dialog.showModal();
+  return dialog;
+}
+
 /** Каркас экрана S1: панель, блоки состояний, фильтр, список, кнопка создания. */
 function screenMarkup(labels) {
   return `
@@ -325,7 +384,7 @@ function screenMarkup(labels) {
       <header class="app-bar">
         <span class="app-bar__title">Money Mind</span>
         <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" type="button"
-                data-tooltip="О приложении" aria-label="О приложении">
+                data-tooltip="О приложении" aria-label="О приложении" data-about>
           <svg class="b4-icon"><use href="#i-info"/></svg>
         </button>
       </header>
@@ -649,6 +708,18 @@ export async function mountHome(root, ctx) {
 
   // Клики экрана: подтверждение, способ оплаты, фильтр, показ подтверждённых, создание.
   view.addEventListener('click', async (event) => {
+    if (event.target.closest('[data-about]')) {
+      event.preventDefault();
+      let about = { info: null, bridge: false };
+      try {
+        if (typeof ctx.aboutBuild === 'function') about = await ctx.aboutBuild();
+      } catch {
+        about = { info: null, bridge: false };
+      }
+      openAboutDialog(about);
+      return;
+    }
+
     const confirmButton = event.target.closest('[data-confirm]');
     if (confirmButton) {
       event.preventDefault();
