@@ -8,7 +8,7 @@
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
   "base": "main",
-  "status": "in_progress",
+  "status": "paused",
   "waiting_hitl": null,
   "gates": {
     "G1": { "status": "passed", "verdict": "state/gates/ИН-006/G1-e20e877.json", "evidence": ["docs/initiatives/ИН-006/ТЗ.md"], "loops": 1, "at": "2026-12-02T11:34:35Z" },
@@ -31,22 +31,22 @@
   "tasks": {
     "ЗД-019": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "7d21602", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-019.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-019.md" },
     "ЗД-020": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "c6223ee", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-020.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-020.md" },
-    "ЗД-021": { "status": "changes", "loops": 1, "interruption_recoveries": 0, "commit": "53630cf", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-021.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-021.md" },
-    "ЗД-022": { "status": "changes", "loops": 1, "interruption_recoveries": 0, "commit": "7b23593", "parallel_group": "pg-2", "packet": "state/packets/ИН-006-implementation-ЗД-022.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-022.md" },
+    "ЗД-021": { "status": "review", "loops": 1, "interruption_recoveries": 0, "commit": "7259a33", "parallel_group": "pg-1", "packet": "state/packets/ИН-006-implementation-ЗД-021.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-021.md" },
+    "ЗД-022": { "status": "review", "loops": 1, "interruption_recoveries": 0, "commit": "74d8eaa", "parallel_group": "pg-2", "packet": "state/packets/ИН-006-implementation-ЗД-022.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-022.md" },
     "ЗД-023": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "ec717c2", "parallel_group": "pg-2", "packet": "state/packets/ИН-006-implementation-ЗД-023.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-023.md" },
-    "ЗД-024": { "status": "changes", "loops": 1, "interruption_recoveries": 0, "commit": "8a6f411", "parallel_group": "pg-3", "packet": "state/packets/ИН-006-implementation-ЗД-024.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-024.md" },
+    "ЗД-024": { "status": "review", "loops": 1, "interruption_recoveries": 0, "commit": "926a553", "parallel_group": "pg-3", "packet": "state/packets/ИН-006-implementation-ЗД-024.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-024.md" },
     "ЗД-025": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "d5b561d", "parallel_group": "pg-3", "packet": "state/packets/ИН-006-implementation-ЗД-025.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-025.md" },
     "ЗД-026": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "15fe680", "parallel_group": "pg-4", "packet": "state/packets/ИН-006-implementation-ЗД-026.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-026.md" },
     "ЗД-027": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "bb8d4d1", "parallel_group": "pg-4", "packet": "state/packets/ИН-006-implementation-ЗД-027.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-027.md" },
-    "ЗД-028": { "status": "changes", "loops": 1, "interruption_recoveries": 0, "commit": "d784d12", "parallel_group": "pg-5", "packet": "state/packets/ИН-006-implementation-ЗД-028.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-028.md" },
+    "ЗД-028": { "status": "review", "loops": 1, "interruption_recoveries": 0, "commit": "f7d1de5", "parallel_group": "pg-5", "packet": "state/packets/ИН-006-implementation-ЗД-028.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-028.md" },
     "ЗД-029": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1ff38e3", "parallel_group": "pg-6", "packet": "state/packets/ИН-006-implementation-ЗД-029.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-029.md" },
     "ЗД-030": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1d8cc68", "parallel_group": "pg-7", "packet": "state/packets/ИН-006-implementation-ЗД-030.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-030.md" }
   },
   "stability": { "open": 0, "closed": 0, "registry": null },
   "release": null,
   "risk": "high",
-  "break": null,
+  "break": { "reason": "Пользователь просит остановиться", "at": "2026-12-02T13:55:35Z", "resume_from": "review (G6 цикл 2): повторное ревью после правок DEF-01/02/04/05; затем evidence-бандл + verifier G6" },
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T12:21:18Z"
+  "updated_at": "2026-12-02T13:55:35Z"
 }
