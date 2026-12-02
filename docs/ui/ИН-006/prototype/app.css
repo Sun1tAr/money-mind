@@ -394,3 +394,15 @@ button.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
 .mm-external__badge--app { background: var(--interactive-soft); color: var(--interactive-text); }
 .mm-external__badge--bank { background: var(--accent-soft); color: var(--accent-text); }
 .mm-external__badge .b4-icon { width: 36px; height: 36px; }
+
+/* ---------- Селект «Категория»: высота как у кнопок ряда (правка H4a-r2)
+   Замечание заказчика: «уменьшить по высоте до уровня кнопки плюс новая».
+   В ряду mm-inline рядом стоят селект категории (b4-select > b4-input, высота
+   по умолчанию --input-h = 44px) и кнопка «Новая» (b4-btn--s, высота
+   --control-h-s = 32px). Приводим селект к высоте кнопки тем же токеном,
+   который использует .b4-btn--s; произвольных значений не вводим. */
+.mm-inline .b4-select > .b4-input {
+  height: var(--control-h-s);
+  padding-top: 0;
+  padding-bottom: 0;
+}

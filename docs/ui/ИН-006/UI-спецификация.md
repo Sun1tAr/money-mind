@@ -209,6 +209,7 @@ BR, AP, BANKAPP — имитация внешних приложений и си
 |---|---|---|
 | Кнопка-стрелка на карточке | `b4-btn--blue b4-btn--round` + `mm-payjump` (сохранено ИН-004) | `--interactive-strong`, `--radius-full` |
 | Поле «Приложение» (выбор) | новый `mm-app-display` (вид поля) + `b4-btn--secondary` «Выбрать»; `mm-inline` | `--border`, `--surface-2`, `--interactive*` |
+| Селект «Категория» (S2/S3) | `b4-select` + `b4-input` в ряду `mm-inline` с кнопкой «Новая» (`b4-btn--s`); высота селекта приведена к высоте кнопки (правка H4a-r2) | `--control-h-s` (высота), `--border`, `--radius-md` |
 | Лист ОС (PICK/CHOOSE) | новый `mm-sheet` (в ДС нет bottom sheet) | `--surface`, `--overlay`, `--radius-xl`, `--shadow-3` |
 | Строка приложения | новый `mm-applist__item` (иконка + имя + отметка) | `--surface-2`, `--interactive-soft`, `--radius-lg` |
 | Строка категории (S5) | новый `mm-cat-row` | `--surface`, `--border`, `--radius-lg` |
