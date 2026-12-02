@@ -38,7 +38,11 @@ import type {
   ExternalNavigation,
   ExternalNavigationBridge,
 } from '../../src/native/external-navigation.ts';
-import { NativeExternalNavigation } from '../../src/native/external-navigation.ts';
+import {
+  NativeExternalNavigation,
+  createExternalNavigation,
+  wrapBridge,
+} from '../../src/native/external-navigation.ts';
 
 function sourcePath(rel: string): string {
   return fileURLToPath(new URL(rel, import.meta.url));
@@ -98,6 +102,72 @@ test('openUrl вызывает мост с { url } и возвращает ре�
 
   assert.deepEqual(await nav.openUrl('https://bank.example/pay'), { ok: true });
   assert.deepEqual(calls, [['openUrl', { url: 'https://bank.example/pay' }]]);
+});
+
+// --- ЗД-021 (ДФ-002/003): адаптер моста не thenable — прокси плагина нельзя возвращать из async ---
+
+/** Имитация прокси Capacitor: `then` (как любое свойство) отдаёт метод плагина, не колбэк промиса. */
+function proxyBridge(plugin: ExternalNavigationBridge): ExternalNavigationBridge {
+  return new Proxy({} as ExternalNavigationBridge, {
+    get(_target, prop: string) {
+      if (prop === 'then') {
+        // Обёртка Capacitor на `then`: метод плагина, который никогда не вызывает колбэки и
+        // отклоняется — именно это приводило к вечному `pending` при ассимиляции прокси.
+        return () => Promise.reject(new Error('then не должен вызываться'));
+      }
+      return (plugin as unknown as Record<string, unknown>)[prop];
+    },
+  });
+}
+
+test('ЗД-021: wrapBridge отдаёт адаптер без `then` (прокси плагина не ассимилируется)', () => {
+  const { bridge, calls } = fakeBridge();
+  const wrapped = wrapBridge(proxyBridge(bridge));
+
+  // Ключевой инвариант: у адаптера нет свойства `then` — промис не попытается его «усыновить».
+  assert.equal('then' in wrapped, false);
+  assert.equal(Object.prototype.hasOwnProperty.call(wrapped, 'then'), false);
+
+  // Методы проброшены на исходный мост.
+  return Promise.all([
+    wrapped.openUrl({ url: 'https://x' }),
+    wrapped.launchApp({ appId: 'com.example.app' }),
+    wrapped.listBanks(),
+    wrapped.openBank({ bankId: 'sberbank', value: '4111' }),
+    wrapped.listInstalledApps(),
+  ]).then(() => {
+    assert.deepEqual(calls.map((call) => call[0]), [
+      'openUrl',
+      'launchApp',
+      'listBanks',
+      'openBank',
+      'listInstalledApps',
+    ]);
+  });
+});
+
+test('ЗД-021: importBridge оборачивает прокси плагина в wrapBridge (не возвращает thenable)', () => {
+  assert.match(
+    wrapperSource,
+    /return wrapBridge\(registerPlugin/,
+    'importBridge должен оборачивать прокси плагина адаптером wrapBridge',
+  );
+});
+
+test('ЗД-021: createExternalNavigation с адаптером завершается (промис не зависает на `then`)', async () => {
+  const { bridge } = fakeBridge();
+  // Загрузчик, как importBridge, возвращает обёрнутый (не thenable) мост.
+  const loadBridge = async () => wrapBridge(proxyBridge(bridge));
+
+  const nav = await Promise.race([
+    createExternalNavigation(loadBridge),
+    new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('createExternalNavigation завис (then-ассимиляция)')), 1000);
+    }),
+  ]);
+
+  assert.ok(nav instanceof NativeExternalNavigation);
+  assert.deepEqual(await nav.openUrl('https://bank.example/pay'), { ok: true });
 });
 
 test('launchApp вызывает мост с { appId } (КП-018)', async () => {
