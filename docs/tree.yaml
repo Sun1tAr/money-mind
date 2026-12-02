@@ -1006,3 +1006,12 @@ nodes:
   - КП-027
   - КП-028
   sbom_ref: null
+- id: ИК-042
+  type: ИК
+  parent: ЗД-027
+  commit: 428e1c3
+  test_refs:
+  - КП-005
+  - КП-021
+  sbom_ref: null
+
