@@ -108,14 +108,6 @@ nodes:
   evidence: ТЗ §1 Проблема 2; §4.2 НК-003; ИН-004-Q002
 - id: БЦ-003
   type: БЦ
-  parent: ИН-003
-  text: 'Кнопка «назад» корректно навигирует по экранам: на S2/S3/S4 и в диалоге D1
-    не закрывает приложение (переход внутри приложения), на главном экране S1 — закрывает
-    приложение'
-  metric: 'корректное поведение «назад» на S2/S3/S4/D1 (переход без закрытия приложения)
-    — 4/4 (100 %); на S1 «назад» закрывает приложение — 1/1 (100 %)'
-  evidence: customer/decisions/ИН-003-s1-back-close.md; ТЗ §3 «Входит» НК-005; §4 НК-005;
-    ИН-003-H3.md
   parent: ИН-004
   text: 'У счёта сохраняется выбранный способ оплаты одного из трёх режимов; прежняя
     гиперссылка «где оплачивать» удалена'
@@ -424,21 +416,16 @@ nodes:
       Тогда категория «Дом» появляется в списке
       И её можно назначить счёту
   executable: true
-- id: ТР-007
-  type: ТР
-  parent: СЦ-003
-  text: Нажатие системной кнопки «назад» на главном экране (S1) остаётся в приложении и не закрывает его
-  nfr: []
-  security: { assets: [], controls: [] }
-  evidence: ТЗ §3 «Входит» НК-005; ИН-003-H1-answers.md (Q002)
+  evidence: ТЗ §4.2; ИН-004-Q002
 - id: КП-007
   type: КП
   parent: ТР-006
   dsl: |
-    Сценарий: «назад» на главном экране
-      Дано пользователь на главном экране (S1)
-      Когда пользователь нажимает системную кнопку «назад»
-      Тогда приложение остаётся открытым (пользователь остаётся в приложении)
+    Сценарий: фильтр счетов по категории
+      Дано счета с категориями «Дом» и «Работа»
+      Когда пользователь включает фильтр по категории «Дом»
+      Тогда показаны только счета категории «Дом»
+      И счета категории «Работа» не показаны
   executable: true
   evidence: ТЗ §4.2; ИН-004-Q002
 - id: КП-008
@@ -615,13 +602,17 @@ nodes:
   - 'card:account'
 - id: РШ-007
   type: РШ
-  parent: ТР-007
-  kind: ui
-  choice: Системная «назад» на S1 не выходит из приложения (тост-подсказка «Вы в приложении»)
-  rationale: "Ответ заказчика H1 Q002 — на главном экране «назад» остаётся в приложении"
-  alternatives: [закрывать приложение]
-  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
-  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002)
+  parent: ТР-002
+  kind: arch
+  choice: 'Фактическая сумма закрытия периода — поле CONFIRMATION.actual_amount_minor (>= 0, копейки); плановая сумма в закрытии не хранится'
+  rationale: 'Разрешение R1: фактическую сумму хранить необходимо, плановую — не обязательно; подтверждение периода уже является снапшотом закрытия. Аддитивная миграция v1→v2'
+  alternatives:
+  - 'Отдельная таблица снапшотов закрытия'
+  - 'Хранить и плановую, и фактическую сумму'
+  - 'Хранить сумму строкой в рублях'
+  ui_refs:
+  - 'dialog:confirm-amount'
+  - 'screen:home'
 - id: РШ-008
   type: РШ
   parent: ТР-004
@@ -715,11 +706,15 @@ nodes:
   type: РШ
   parent: ТР-012
   kind: arch
-  choice: 'Системная «назад» на S1 — остаёмся в приложении (тост-подсказка); `exitApp` не вызывается'
-  rationale: Ответ H1 Q002 — на главном экране «назад» остаётся в приложении; выход пользователь выполняет штатно средствами ОС
-  alternatives: [закрывать приложение на S1]
-  ui_refs: [screen:view-home, element:sys-bar, text:U-11, text:U-12, action:mmBack]
-  evidence: ТЗ §3 НК-005; ИН-003-H1-answers.md (Q002); docs/arch/ИН-003/architecture.md §5, ADR-001
+  choice: 'Для доходов (type=in) способ оплаты отсутствует на уровне данных: payment_method/payment_value принудительно NULL; AccountService очищает пару при сохранении и при смене типа out→in'
+  rationale: 'Скрытие в UI без очистки оставило бы скрытые реквизиты (потенциальные ПДн) в хранилище; инвариант данных надёжнее только представления'
+  alternatives:
+  - 'Только скрытие в представлении без очистки данных'
+  - 'Показывать поле неактивным с пояснением'
+  ui_refs:
+  - 'screen:create'
+  - 'screen:edit'
+  - 'card:account'
 - id: РШ-016
   type: РШ
   parent: ТР-013
@@ -778,11 +773,13 @@ nodes:
 - id: ЗД-011
   type: ЗД
   parent: РШ-012
-  title: 'Системная кнопка «назад» S1–S4, D1'
-  input_contract: 'ТР-004..ТР-007 / КП-004..КП-007; РШ-012..РШ-015; таблица mmBack() UI-спецификация §3; adr/001'
-  output_contract: 'событие backButton (плагин @capacitor/app) направляется в единый роутер: S2/S3/S4 → S1, D1 → закрытие диалога (остаёмся на S3), S1 → остаёмся в приложении с тостом-подсказкой; App.exitApp() не вызывается ни на одном экране. F4: версия/вызов плагина уточняются исполнителем (Capacitor 6.x)'
-  test_refs: [КП-004, КП-005, КП-006, КП-007]
-  ui_refs: [screen:view-create, screen:view-edit, screen:view-success-create, screen:dlg-delete, screen:view-home, action:mmBack]
+  title: 'Android-оболочка: allowBackup, запрет логирования реквизитов, allow-list WebView'
+  input_contract: 'android/app/src/main/AndroidManifest.xml (android:allowBackup=false), MainActivity.java (навигация WebView)'
+  output_contract: 'allowBackup=false сохранён и подтверждён; реквизиты payment_value не пишутся в логи и сообщения об ошибках; WebView не навигирует на javascript:/file:, внешние переходы — вне WebView'
+  security: 'TM-N2 allowBackup=false; TM-N3 запрет логирования реквизитов; TM-N4 allow-list http(s) и запрет навигации WebView'
+  test_refs: [КП-009, КП-012]
+  write_files: [android/app/src/main/AndroidManifest.xml, android/app/src/main/java/com/b4e/moneymind/MainActivity.java, tests/device/security-config.test.ts]
+  parallel_group: pg-2
   depends_on: []
 - id: ЗД-004
   type: ЗД
@@ -940,8 +937,8 @@ nodes:
   sbom_ref: null
 - id: ИК-027
   type: ИК
-  parent: ЗД-014
-  commit: '1d4da24'
+  parent: ЗД-008
+  commit: a1dce01
   test_refs:
   - tests/ui/home.e2e.spec.ts
   - tests/ui/confirm-amount.e2e.spec.ts
