@@ -17,7 +17,7 @@
     "G4a": { "status": "passed", "verdict": "state/gates/ИН-006/G4a-39847ab.json", "evidence": ["docs/ui/ИН-006/UI-спецификация.md", "docs/ui/ИН-006/prototype/", "customer/approvals/ИН-006-H4a-r4.md"], "loops": 4, "at": "2026-12-03T00:05:00Z" },
     "G4b": { "status": "passed", "verdict": "state/gates/ИН-006/G4b-39847ab.json", "evidence": ["docs/arch/ИН-006/", "docs/arch/ИН-006/H4b.md", "customer/approvals/ИН-006-H4b-r3.md"], "loops": 2, "at": "2026-12-03T00:05:00Z" },
     "G5": { "status": "passed", "verdict": "state/gates/ИН-006/G5-1d8cc68.json", "evidence": ["docs/views/ИН-006/Задачи.md", ".github/workflows/ci.yml"], "loops": 0, "at": "2026-12-02T12:20:59Z" },
-    "G6": { "status": "passed", "verdict": "state/gates/ИН-006/G6-1424199.json", "evidence": ["state/evidence/ИН-006/1424199/g6.yaml", "docs/reviews/ИН-006/"], "loops": 1, "at": "2026-12-03T01:30:00Z" }
+    "G6": { "status": "passed", "verdict": "state/gates/ИН-006/G6-fc2d19a.json", "evidence": ["state/evidence/ИН-006/fc2d19a/g6.yaml", "docs/reviews/ИН-006/"], "loops": 1, "at": "2026-12-03T01:40:00Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -26,7 +26,8 @@
     "H3": { "status": "approved", "rev": 1, "at": "2026-12-02T11:41:50Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H3.md" },
     "H4a": { "status": "approved", "rev": 4, "at": "2026-12-03T00:00:00Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H4a-r4.md" },
     "H4b": { "status": "approved", "rev": 3, "at": "2026-12-03T00:00:00Z", "by": "Delivery Lead (агент) + Security Champion", "record": "customer/approvals/ИН-006-H4b-r3.md" },
-    "H6": { "status": "approved", "rev": 1, "at": "2026-12-02T18:36:18Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H6.md" }
+    "H6": { "status": "approved", "rev": 1, "at": "2026-12-02T18:36:18Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H6.md" },
+    "H7": { "status": "approved", "rev": 1, "at": "2026-12-03T01:45:00Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H7.md" }
   },
   "recovery": { "initiative_block_recoveries": 0 },
   "tasks": {
@@ -44,10 +45,10 @@
     "ЗД-030": { "status": "review", "loops": 0, "interruption_recoveries": 0, "commit": "1d8cc68", "parallel_group": "pg-7", "packet": "state/packets/ИН-006-implementation-ЗД-030.md", "handoff": "state/handoffs/ИН-006-implementation-ЗД-030.md" }
   },
   "stability": { "open": 0, "closed": 0, "registry": "state/stability/ИН-006.yaml" },
-  "release": { "commit": "1424199", "workflow": null, "contours": ["stage"] },
+  "release": { "commit": "fc2d19a", "workflow": null, "contours": ["stage"] },
   "risk": "high",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-03T01:30:00Z"
+  "updated_at": "2026-12-03T01:45:00Z"
 }
