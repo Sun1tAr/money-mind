@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-006",
   "flow": 3,
-  "stage": "cicd",
+  "stage": "implementation",
   "entry": "planned",
   "input": "state/input/ИН-006.md",
   "branch": "feature/in-006-sposoby-oplaty-kategorii",
@@ -15,7 +15,8 @@
     "G2": { "status": "passed", "verdict": "state/gates/ИН-006/G2-0c3c258.json", "evidence": ["customer/approvals/ИН-006-H2.md"], "loops": 0, "at": "2026-12-02T11:38:42Z" },
     "G3": { "status": "passed", "verdict": "state/gates/ИН-006/G3-573b2fd.json", "evidence": ["docs/initiatives/ИН-006/readers.md", "customer/approvals/ИН-006-H3.md"], "loops": 0, "at": "2026-12-02T11:42:06Z" },
     "G4a": { "status": "passed", "verdict": "state/gates/ИН-006/G4a-5bbd28e.json", "evidence": ["docs/ui/ИН-006/UI-спецификация.md", "docs/ui/ИН-006/prototype/", "customer/approvals/ИН-006-H4a-r3.md"], "loops": 3, "at": "2026-12-02T11:59:56Z" },
-    "G4b": { "status": "passed", "verdict": "state/gates/ИН-006/G4b-14a574c.json", "evidence": ["docs/arch/ИН-006/", "docs/arch/ИН-006/H4b.md", "customer/approvals/ИН-006-H4b.md"], "loops": 0, "at": "2026-12-02T12:12:35Z" }
+    "G4b": { "status": "passed", "verdict": "state/gates/ИН-006/G4b-14a574c.json", "evidence": ["docs/arch/ИН-006/", "docs/arch/ИН-006/H4b.md", "customer/approvals/ИН-006-H4b.md"], "loops": 0, "at": "2026-12-02T12:12:35Z" },
+    "G5": { "status": "passed", "verdict": "state/gates/ИН-006/G5-1d8cc68.json", "evidence": ["docs/views/ИН-006/Задачи.md", ".github/workflows/ci.yml"], "loops": 0, "at": "2026-12-02T12:20:59Z" }
   },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
@@ -26,12 +27,25 @@
     "H4b": { "status": "approved", "rev": 1, "at": "2026-12-02T12:12:13Z", "by": "Delivery Lead (агент) + Security Champion", "record": "customer/approvals/ИН-006-H4b.md" }
   },
   "recovery": { "initiative_block_recoveries": 0 },
-  "tasks": {},
+  "tasks": {
+    "ЗД-019": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-1" },
+    "ЗД-020": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-1" },
+    "ЗД-021": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-1" },
+    "ЗД-022": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-2" },
+    "ЗД-023": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-2" },
+    "ЗД-024": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-3" },
+    "ЗД-025": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-3" },
+    "ЗД-026": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-4" },
+    "ЗД-027": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-4" },
+    "ЗД-028": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-5" },
+    "ЗД-029": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-6" },
+    "ЗД-030": { "status": "todo", "loops": 0, "interruption_recoveries": 0, "commit": null, "parallel_group": "pg-7" }
+  },
   "stability": { "open": 0, "closed": 0, "registry": null },
   "release": null,
   "risk": "high",
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T12:12:41Z"
+  "updated_at": "2026-12-02T12:21:18Z"
 }
