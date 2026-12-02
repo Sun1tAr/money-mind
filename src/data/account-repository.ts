@@ -1,12 +1,17 @@
 /**
- * Реализация `AccountRepository` на драйвере `Db` — ЗД-002 (v1), ЗД-002 ИН-004 (v2).
+ * Реализация `AccountRepository` на драйвере `Db` — ЗД-002 (v1), ЗД-002 ИН-004 (v2),
+ * ЗД-023 ИН-006 (снятие категории и счётчик).
  *
  * Источник: docs/arch/ИН-001/api/contracts.md §4; data-model.md §1..§4;
- *           docs/arch/ИН-004/api/contracts.md §2; data-model.md §2, §3.2.
+ *           docs/arch/ИН-004/api/contracts.md §2; data-model.md §2, §3.2;
+ *           docs/arch/ИН-006/data-model.md §3.3, §4; H4b.md (F-06).
  * Строки преобразуются между `snake_case` (БД) и доменной моделью (`camelCase`).
  *
  * Схема v2 добавляет `category_id`, `payment_method`, `payment_value`; прежнее поле `link`
  * читается (deprecated) для строк v1, но приложением v2 не пишется. [РШ-014, РШ-017]
+ *
+ * Снятие категории (`clearCategoryByCategory`) не открывает транзакцию: владелец транзакции
+ * удаления категории — `CategoryRepository.remove` (F-06), метод рассчитан на вызов внутри неё.
  */
 import { randomUUID } from 'node:crypto';
 
@@ -21,6 +26,14 @@ export interface AccountRepository {
   update(id: string, patch: Partial<Account>): Promise<Account>;
   /** Каскадно удаляет подтверждения; повторный вызов не падает. */
   delete(id: string): Promise<void>;
+  /**
+   * Снимает категорию со всех счетов указанной категории (`category_id → NULL`) и возвращает
+   * число изменённых строк. Транзакцию не открывает: владелец удаления — `CategoryRepository.remove`
+   * (F-06); вызов рассчитан на включение в его транзакцию. Строки счетов сохраняются (ТР-024).
+   */
+  clearCategoryByCategory(categoryId: string): Promise<number>;
+  /** Число счетов, привязанных к категории (для S5; ТР-023). */
+  countByCategory(categoryId: string): Promise<number>;
 }
 
 /** Строка таблицы `ACCOUNT` (схема v2). */
@@ -200,5 +213,26 @@ export class SqliteAccountRepository implements AccountRepository {
     await this.db.transaction(async () => {
       await this.db.run('DELETE FROM ACCOUNT WHERE id = ?', [id]);
     });
+  }
+
+  /**
+   * Счета категории переводятся в «Без категории» одной инструкцией; строки `ACCOUNT` не удаляются.
+   * Транзакцию не открывает — её владелец `CategoryRepository.remove` (F-06). [data-model §3.3]
+   */
+  async clearCategoryByCategory(categoryId: string): Promise<number> {
+    const result = await this.db.run(
+      'UPDATE ACCOUNT SET category_id = NULL WHERE category_id = ?',
+      [categoryId],
+    );
+    return result.changes;
+  }
+
+  /** Число счетов, привязанных к категории (производное; не хранится). [data-model §7] */
+  async countByCategory(categoryId: string): Promise<number> {
+    const rows = await this.db.all<{ n: number }>(
+      'SELECT COUNT(*) AS n FROM ACCOUNT WHERE category_id = ?',
+      [categoryId],
+    );
+    return Number(rows[0]?.n ?? 0);
   }
 }
