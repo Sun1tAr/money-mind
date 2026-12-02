@@ -25,11 +25,17 @@ import java.util.Set;
  *
  * Реквизиты способа оплаты ({@code payment_value}) в оболочке не читаются, не
  * логируются и не включаются в сообщения об ошибках (TM-N3).
+ *
+ * Регистрирует нативный мост внешней навигации {@link ExternalNavigationPlugin} (ЗД-021):
+ * открытие URL, запуск приложения, перечисление приложений и переход в банк выполняются
+ * вне WebView, операциями ОС.
  */
 public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Регистрация нативного моста до инициализации bridge (требование Capacitor 6).
+        registerPlugin(ExternalNavigationPlugin.class);
         super.onCreate(savedInstanceState);
         // После инициализации bridge заменяем штатный клиент Capacitor на усиленный.
         // bridge == null, если WebView недоступен (BridgeActivity перешёл на no_webview) —
