@@ -975,15 +975,17 @@ nodes:
 - id: ИК-031
   type: ИК
   parent: ЗД-020
-  commit: c6223ee
+  commit: ef03415
   test_refs:
+  - КП-019
   - КП-021
+  - КП-023
   - КП-024
   sbom_ref: null
 - id: ИК-032
   type: ИК
   parent: ЗД-021
-  commit: 7259a33
+  commit: a2a9b1a
   test_refs:
   - КП-017
   - КП-018
@@ -995,7 +997,7 @@ nodes:
 - id: ИК-033
   type: ИК
   parent: ЗД-022
-  commit: 74d8eaa
+  commit: a2a9b1a
   test_refs:
   - КП-016
   - КП-017
@@ -1049,12 +1051,13 @@ nodes:
 - id: ИК-039
   type: ИК
   parent: ЗД-028
-  commit: f7d1de5
+  commit: 986f8e7
   test_refs:
   - КП-016
   - КП-017
   - КП-018
   - КП-019
+  - КП-022
   - КП-023
   sbom_ref: null
 - id: ИК-040
@@ -1082,5 +1085,13 @@ nodes:
   test_refs:
   - КП-005
   - КП-021
+  sbom_ref: null
+- id: ИК-043
+  type: ИК
+  parent: ЗД-031
+  commit: ef03415
+  test_refs:
+  - КП-019
+  - КП-023
   sbom_ref: null
 
