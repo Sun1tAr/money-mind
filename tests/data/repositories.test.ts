@@ -1,11 +1,14 @@
 /**
- * Тесты слоя хранилища — ЗД-002 (v1), ЗД-002 ИН-004 (v2).
+ * Тесты слоя хранилища — ЗД-002 (v1), ЗД-002 ИН-004 (v2), ЗД-023 ИН-006 (v3).
  * Покрывают КП-002, КП-003 (фактическая сумма закрытия), КП-005 (одна категория на счёт),
- * КП-006 (создание и список категорий), а также сохранение полей v2
- * (`category_id`/`payment_method`/`payment_value`).
+ * КП-006 (создание и список категорий), КП-024 (переименование категории, уникальность имени
+ * без учёта регистра для кириллицы), КП-025 (удаление категории со счетами: счета остаются
+ * «Без категории»), КП-026 (счётчик как основание требования подтверждения), а также
+ * сохранение полей v2 (`category_id`/`payment_method`/`payment_value`).
  *
  * Драйвер — встроенный `node:sqlite` (реальный движок SQLite), база in-memory.
- * Подмены движка нет: проверяются реальные UNIQUE, FOREIGN KEY CASCADE и CHECK.
+ * Подмены движка нет: проверяются реальные UNIQUE, FOREIGN KEY CASCADE, CHECK и
+ * уникальный индекс `ux_category_key` (v3).
  * Запуск (без сторонних зависимостей, Node >= 22.5):
  *   node --test tests/data/repositories.test.ts
  * (из каталога проекта projects/money-mind).
@@ -110,8 +113,8 @@ test('migrate идемпотентна: повторный запуск не д�
   await migrate(db);
 
   const rows = await db.all<{ version: number }>('SELECT version FROM schema_version');
-  // Схема v2 (ИН-004): применяются миграции v1 и v2; повторный запуск ничего не добавляет.
-  assert.deepEqual(rows.map((r) => r.version), [1, 2]);
+  // Схема v3 (ИН-006): применяются миграции v1, v2 и v3; повторный запуск ничего не добавляет.
+  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3]);
 });
 
 test('схема создаёт индекс по CONFIRMATION(account_id)', async (t) => {
@@ -477,5 +480,153 @@ test('list категорий возвращает все созданные к�
   assert.deepEqual(
     new Set(list.map((c) => c.id)),
     new Set([first.id, second.id]),
+  );
+});
+
+// --- Переименование и удаление категории (v3; КП-024, КП-025, КП-026) --------
+
+test('КП-024: переименование обновляет имя; связанный счёт сохраняет категорию', async (t) => {
+  const { accounts, categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const account = await accounts.create(validInput({ title: 'Аренда', categoryId: home.id }));
+
+  const renamed = await categories.rename(home.id, 'Жильё');
+
+  assert.equal(renamed.id, home.id, 'та же категория');
+  assert.equal(renamed.name, 'Жильё');
+  assert.ok(renamed.updatedAt >= home.updatedAt);
+
+  const list = await categories.list();
+  assert.equal(list.length, 1);
+  assert.equal(list[0].name, 'Жильё', 'список показывает новое имя');
+
+  const stored = await accounts.get(account.id);
+  assert.equal(stored?.categoryId, home.id, 'связь счёта с категорией сохранена');
+});
+
+test('КП-024: переименование в дубликат без учёта регистра (кириллица) отклоняется', async (t) => {
+  const { categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  await categories.create({ name: 'Работа' });
+
+  await assert.rejects(
+    () => categories.rename(home.id, 'работа'),
+    'дубликат «Работа»/«работа» отклонён уникальным индексом',
+  );
+
+  const list = await categories.list();
+  assert.equal(list.find((c) => c.id === home.id)?.name, 'Дом', 'имя не изменилось');
+});
+
+test('КП-024: создание категории с именем-дубликатом (иной регистр, кириллица) отклоняется', async (t) => {
+  const { categories } = await setup(t);
+  await categories.create({ name: 'Дом' });
+
+  await assert.rejects(() => categories.create({ name: 'ДОМ' }));
+  assert.equal((await categories.list()).length, 1, 'дубль не создан');
+});
+
+test('КП-024: переименование меняет ключ — старое имя освобождается, новое занимается', async (t) => {
+  const { categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+
+  await categories.rename(home.id, 'Жильё');
+
+  await assert.rejects(() => categories.create({ name: 'жильё' }), 'новое имя занято');
+  const freed = await categories.create({ name: 'дом' });
+  assert.equal(freed.name, 'дом', 'старое имя свободно');
+});
+
+test('rename неизвестного id отклоняется', async (t) => {
+  const { categories } = await setup(t);
+  await assert.rejects(() => categories.rename('нет-такого-id', 'X'));
+});
+
+test('КП-025: удаление категории со счетами сохраняет счета «Без категории»', async (t) => {
+  const { accounts, categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const linked = await accounts.create(validInput({ title: 'Аренда', categoryId: home.id }));
+  const other = await accounts.create(validInput({ title: 'Прочее' }));
+
+  await categories.remove(home.id);
+
+  assert.deepEqual(await categories.list(), [], 'категория удалена');
+
+  const kept = await accounts.get(linked.id);
+  assert.ok(kept, 'счёт не удалён');
+  assert.equal(kept?.categoryId, undefined, 'счёт переведён в «Без категории»');
+  assert.equal(kept?.title, 'Аренда', 'данные счёта сохранены');
+  assert.deepEqual(await accounts.get(other.id), other, 'посторонний счёт не затронут');
+});
+
+test('КП-025: удаление категории без счетов и повторный вызов не падают', async (t) => {
+  const { categories } = await setup(t);
+  const empty = await categories.create({ name: 'Пустая' });
+
+  await categories.remove(empty.id);
+
+  assert.deepEqual(await categories.list(), []);
+  await assert.doesNotReject(() => categories.remove(empty.id));
+});
+
+test('countAccountsByCategory и countByCategory считают счета категории', async (t) => {
+  const { accounts, categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const work = await categories.create({ name: 'Работа' });
+  await accounts.create(validInput({ categoryId: home.id }));
+  await accounts.create(validInput({ categoryId: home.id }));
+  await accounts.create(validInput({ categoryId: work.id }));
+  await accounts.create(validInput());
+
+  assert.equal(await categories.countAccountsByCategory(home.id), 2);
+  assert.equal(await accounts.countByCategory(home.id), 2);
+  assert.equal(await accounts.countByCategory(work.id), 1);
+  assert.equal(await accounts.countByCategory('нет-такой-категории'), 0);
+});
+
+test('КП-026: счётчик связанных счетов — основание требовать подтверждение удаления', async (t) => {
+  const { accounts, categories } = await setup(t);
+  const empty = await categories.create({ name: 'Пустая' });
+  const used = await categories.create({ name: 'Дом' });
+  await accounts.create(validInput({ categoryId: used.id }));
+
+  // Правило «без подтверждения не удаляется» держит сервис (ЗД-024, ТР-025); репозиторий
+  // даёт ему признак «есть связанные счета» через счётчик.
+  assert.equal(await categories.countAccountsByCategory(empty.id), 0);
+  assert.ok((await categories.countAccountsByCategory(used.id)) > 0);
+});
+
+test('clearCategoryByCategory снимает категорию и возвращает число счетов, не удаляя их', async (t) => {
+  const { accounts, categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const a = await accounts.create(validInput({ categoryId: home.id }));
+  const b = await accounts.create(validInput({ categoryId: home.id }));
+
+  const cleared = await accounts.clearCategoryByCategory(home.id);
+
+  assert.equal(cleared, 2);
+  assert.equal((await accounts.get(a.id))?.categoryId, undefined);
+  assert.equal((await accounts.get(b.id))?.categoryId, undefined);
+  assert.equal((await categories.list()).length, 1, 'категория остаётся — метод только снимает связь');
+  assert.equal(await accounts.clearCategoryByCategory(home.id), 0, 'повторный вызов — ноль изменений');
+});
+
+test('F-06: clearCategoryByCategory исполняется в транзакции вызывающего (владелец — remove)', async (t) => {
+  const { db, accounts, categories } = await setup(t);
+  const home = await categories.create({ name: 'Дом' });
+  const account = await accounts.create(validInput({ categoryId: home.id }));
+
+  // Метод не открывает собственную транзакцию: сбой в охватывающей транзакции откатывает снятие.
+  await assert.rejects(() =>
+    db.transaction(async () => {
+      await accounts.clearCategoryByCategory(home.id);
+      throw new Error('сбой до фиксации');
+    }),
+  );
+
+  assert.equal(
+    (await accounts.get(account.id))?.categoryId,
+    home.id,
+    'откат вернул категорию счёту',
   );
 });

@@ -161,6 +161,46 @@ async function openHome(page: Page, seed: unknown = {}, categories: string[] = [
   }, categories);
 }
 
+/**
+ * Вставляет мок `PaymentOpener` в контекст приложения (ЗД-027): `listInstalledApps`
+ * возвращает заданный список приложений, пока `window.__MM_APP_EMPTY__` не выставлен
+ * в `true` (пустое состояние PICK, Q001). Нативный мост в браузере не работает, поэтому
+ * список подменяется на границе порта `PaymentOpener` (F-02), как и категории выше.
+ */
+async function injectPaymentOpener(page: Page, apps: { id: string; label: string }[]) {
+  await page.evaluate((list: { id: string; label: string }[]) => {
+    const w = window as unknown as {
+      __MM_APP_LIST__: unknown;
+      __MM_APP_EMPTY__: boolean;
+      mmApp: { context: { paymentOpener?: unknown } };
+    };
+    w.__MM_APP_LIST__ = list;
+    w.__MM_APP_EMPTY__ = false;
+    w.mmApp.context.paymentOpener = {
+      async listInstalledApps() {
+        return w.__MM_APP_EMPTY__ ? [] : w.__MM_APP_LIST__;
+      },
+      async open() {
+        return { ok: true };
+      },
+    };
+  }, apps);
+}
+
+/** Переключает пустой ответ `listInstalledApps` (пустое состояние PICK, Q001). */
+async function setAppListEmpty(page: Page, empty: boolean) {
+  await page.evaluate((value: boolean) => {
+    (window as unknown as { __MM_APP_EMPTY__: boolean }).__MM_APP_EMPTY__ = value;
+  }, empty);
+}
+
+/** Приложения, «доступные системе», для мока `listInstalledApps`. */
+const SYSTEM_APPS = [
+  { id: 'com.example.wallet', label: 'Кошелёк' },
+  { id: 'com.example.pay', label: 'Платёжный сервис' },
+  { id: 'com.example.bank', label: 'Мобильный банк' },
+];
+
 const card = (page: Page, id: string) => page.locator(`.mm-card[data-id="${id}"]`);
 
 /** Открывает форму создания (FAB «+») и ждёт экран S2. */
@@ -649,6 +689,109 @@ test('КП-013: Escape закрывает D1 без удаления счёта'
   await page.locator('#view-edit [data-back]').click();
   await page.waitForSelector('#view-home');
   await expect(card(page, 'a1')).toBeVisible();
+});
+
+// --- КП-020: лист PICK — приложения, доступные системе (НК-011) ---------------
+
+test('КП-020: лист PICK показывает приложения системы, выбор обновляет поле', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await injectPaymentOpener(page, SYSTEM_APPS);
+  await openCreate(page);
+
+  // Режим «Приложение»: поле «Приложение» и кнопка «Выбрать» [UI §3 S2; ТР-019]
+  await page.locator('#view-create .mm-segmented label:has(input[value="out"])').click();
+  await page.locator('#view-create .mm-pay-seg label:has(input[value="app"])').click();
+  const appField = page.locator('#view-create [data-field="paymentApp"]');
+  await expect(appField).toBeVisible();
+  await expect(appField.locator('[data-app-name]')).toHaveText('Не выбрано');
+
+  // «Выбрать» открывает лист PICK; заголовок и пояснение — по UI-спецификации §5
+  await appField.locator('[data-pick-app]').click();
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('.b4-modal__title')).toHaveText('Выберите приложение');
+
+  // Список приложений (иконка + имя) из listInstalledApps [ТР-019; КП-020]
+  const items = sheet.locator('[data-app-list] [data-app-pick]');
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(0)).toContainText('Кошелёк');
+  await expect(items.nth(2)).toContainText('Мобильный банк');
+
+  // Выбор: лист закрывается, значение поля обновлено [КП-020, КП-021]
+  await items.nth(0).click();
+  await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
+  await expect(appField.locator('[data-app-name]')).toHaveText('Кошелёк');
+  await expect(appField.locator('input[name="paymentValueApp"]')).toHaveValue('com.example.wallet');
+});
+
+test('КП-020: пустой список приложений — пустое состояние и «Повторить» (Q001)', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await injectPaymentOpener(page, SYSTEM_APPS);
+  await setAppListEmpty(page, true);
+  await openCreate(page);
+
+  await page.locator('#view-create .mm-segmented label:has(input[value="out"])').click();
+  await page.locator('#view-create .mm-pay-seg label:has(input[value="app"])').click();
+  await page.locator('#view-create [data-pick-app]').click();
+
+  const sheet = page.locator('dialog.mm-sheet[open]');
+  const empty = sheet.locator('[data-app-empty]');
+  await expect(empty).toBeVisible();
+  await expect(empty.locator('.mm-empty__title')).toHaveText('Система не вернула список приложений');
+
+  // «Повторить» повторяет запрос — список появляется [UI §3 PICK, Q001]
+  await setAppListEmpty(page, false);
+  await empty.locator('[data-app-retry]').click();
+  await expect(sheet.locator('[data-app-list] [data-app-pick]')).toHaveCount(3);
+  await expect(empty).toBeHidden();
+});
+
+test('КП-020: «Отмена» закрывает лист PICK без изменения выбора', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await injectPaymentOpener(page, SYSTEM_APPS);
+  await openCreate(page);
+
+  await page.locator('#view-create .mm-segmented label:has(input[value="out"])').click();
+  await page.locator('#view-create .mm-pay-seg label:has(input[value="app"])').click();
+  await page.locator('#view-create [data-pick-app]').click();
+  await page.locator('dialog.mm-sheet[open] [data-close]', { hasText: 'Отмена' }).click();
+
+  await expect(page.locator('dialog.mm-sheet[open]')).toHaveCount(0);
+  await expect(page.locator('#view-create [data-app-name]')).toHaveText('Не выбрано');
+  await expect(page.locator('#view-create input[name="paymentValueApp"]')).toHaveValue('');
+});
+
+// --- КП-021: выбранное приложение сохраняется у счёта (НК-011) ----------------
+
+test('КП-021: выбранное приложение сохраняется и предзаполнено при переоткрытии S3', async ({ page }) => {
+  await openHome(page, { accounts: [] });
+  await injectPaymentOpener(page, SYSTEM_APPS);
+  await openCreate(page);
+
+  await fillForm(page, {
+    type: 'out',
+    title: 'Подписка',
+    amount: '990',
+    planDay: '5',
+    dueDay: '10',
+    pay: 'app',
+  });
+  await page.locator('#view-create [data-pick-app]').click();
+  await page.locator('dialog.mm-sheet[open] [data-app-pick="com.example.pay"]').click();
+  await expect(page.locator('#view-create [data-app-name]')).toHaveText('Платёжный сервис');
+
+  await page.locator('#view-create [type="submit"]').click();
+  await page.waitForSelector('#view-success');
+  await page.locator('#view-success [data-go-home]').click();
+  await page.waitForSelector('#view-home');
+
+  const id = await cardIdByTitle(page, 'Подписка');
+  await openEdit(page, id);
+
+  // Приложение сохранено у счёта и предзаполнено [КП-021; UI §3 S3]
+  await expect(page.locator('#view-edit input[name="paymentMethod"][value="app"]')).toBeChecked();
+  await expect(page.locator('#view-edit input[name="paymentValueApp"]')).toHaveValue('com.example.pay');
+  await expect(page.locator('#view-edit [data-app-name]')).toHaveText('Платёжный сервис');
 });
 
 // --- Разметка: путь S2/S3/S4/D1/D3 без ошибок в консоли браузера -------------

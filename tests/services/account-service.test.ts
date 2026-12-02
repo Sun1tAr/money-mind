@@ -1,10 +1,12 @@
 /**
- * Тесты `AccountService` — ЗД-004 (ИН-001), ЗД-006 (ИН-004).
- * Покрывают КП-010, КП-012, КП-013 (регрессия ИН-001) и
- * КП-005, КП-008, КП-009, КП-010, КП-013, КП-014 (ИН-004).
+ * Тесты `AccountService` — ЗД-004 (ИН-001), ЗД-006 (ИН-004), ЗД-025 (ИН-006).
+ * Покрывают КП-010, КП-012, КП-013 (регрессия ИН-001),
+ * КП-005, КП-008, КП-009, КП-010, КП-013, КП-014 (ИН-004) и
+ * КП-021 (идентификатор приложения в режиме `app`, ИН-006).
  *
  * Источник: docs/arch/ИН-001/api/contracts.md §3, §5, §6; docs/arch/ИН-004/api/contracts.md
- *           §1, §2, §3, §5; data-model.md (инвариант 5); adr/004; РШ-011..РШ-015.
+ *           §1, §2, §3, §5; docs/arch/ИН-006/data-model.md §3.2 (D7), §5 (инварианты 3–5);
+ *           adr/002; РШ-006, РШ-011..РШ-015.
  * Драйвер — встроенный `node:sqlite` (реальный движок SQLite), база in-memory:
  * проверяются настоящие сохранение, перезапись и очистка полей, без подмены движка.
  * Запуск (без сторонних зависимостей, Node >= 22.18 — нативное исполнение TS):
@@ -536,4 +538,101 @@ test('КП-005: входящему счёту можно назначить ка
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal((await accounts.get(result.account.id))?.categoryId, salary.id);
+});
+
+// --- КП-021 (ИН-006): идентификатор приложения в режиме «Приложение» ---------
+
+test('КП-021: create сохраняет выбранный идентификатор приложения', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(
+    form({ paymentMethod: 'app', paymentValue: 'com.example.bank' }),
+  );
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.account.paymentMethod, 'app');
+  assert.equal(result.account.paymentValue, 'com.example.bank');
+
+  const reopened = await accounts.get(result.account.id);
+  assert.equal(reopened?.paymentMethod, 'app');
+  assert.equal(reopened?.paymentValue, 'com.example.bank', 'выбор приложения сохранён и переоткрыт');
+});
+
+test('КП-021: update сохраняет выбранный идентификатор приложения', async (t) => {
+  const { accounts, service } = await setup(t);
+  const created = await service.create(form({ paymentMethod: 'app', paymentValue: '' }));
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+
+  const result = await service.update(
+    created.account.id,
+    form({ paymentMethod: 'app', paymentValue: 'com.example.bank' }),
+  );
+
+  assert.equal(result.ok, true);
+  assert.equal(
+    (await accounts.get(created.account.id))?.paymentValue,
+    'com.example.bank',
+    'выбор приложения сохранён при правке',
+  );
+});
+
+test('КП-021: режим app без выбора сохраняется без значения', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(form({ paymentMethod: 'app', paymentValue: '' }));
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const stored = await accounts.get(result.account.id);
+  assert.equal(stored?.paymentMethod, 'app');
+  assert.equal(stored?.paymentValue, undefined, 'приложение не выбрано — значения нет');
+});
+
+test('КП-021: смена режима app→link перезаписывает идентификатор реквизитом', async (t) => {
+  const { accounts, service } = await setup(t);
+  const created = await service.create(
+    form({ paymentMethod: 'app', paymentValue: 'com.example.bank' }),
+  );
+  assert.equal(created.ok, true);
+  if (!created.ok) return;
+
+  const result = await service.update(
+    created.account.id,
+    form({ paymentMethod: 'link', paymentValue: 'https://bank.example/pay' }),
+  );
+
+  assert.equal(result.ok, true);
+  const stored = await accounts.get(created.account.id);
+  assert.equal(stored?.paymentMethod, 'link', 'пара перезаписана новым режимом');
+  assert.equal(stored?.paymentValue, 'https://bank.example/pay');
+});
+
+test('КП-021: невалидный идентификатор приложения отклоняется без записи', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(form({ paymentMethod: 'app', paymentValue: 12345 }));
+
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.deepEqual(
+    result.errors.map((e) => e.field),
+    ['paymentValue'],
+  );
+  assert.equal((await accounts.list()).length, 0, 'невалидный идентификатор не сохраняется');
+});
+
+test('КП-021: идентификатор приложения у дохода очищается (инвариант 5)', async (t) => {
+  const { accounts, service } = await setup(t);
+
+  const result = await service.create(
+    form({ type: 'in', paymentMethod: 'app', paymentValue: 'com.example.bank' }),
+  );
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const stored = await accounts.get(result.account.id);
+  assert.equal(stored?.paymentMethod, undefined);
+  assert.equal(stored?.paymentValue, undefined, 'у дохода идентификатор не хранится');
 });

@@ -1,8 +1,9 @@
 /**
- * Правила валидации доменных вводов (ИН-001, ЗД-001; ИН-004, ЗД-003).
+ * Правила валидации доменных вводов (ИН-001, ЗД-001; ИН-004, ЗД-003; ИН-006, ЗД-020).
  *
  * Источник: docs/arch/ИН-001/api/contracts.md §3; docs/arch/ИН-004/api/contracts.md §3;
- * data-model.md (инварианты 5–7); threat-model TM-I4/TM-N4.
+ * docs/arch/ИН-006/contracts.md §2, §4; data-model.md (инварианты 5–7).
+ * threat-model TM-I4/TM-N4.
  *
  * Свойства контракта:
  * - валидация общая для создания и правки счёта; собираются все ошибки сразу
@@ -11,6 +12,10 @@
  * - правила ИН-001 наследуются без изменения [ТР-014];
  * - пара `paymentMethod`/`paymentValue` проверяется согласованно (инвариант 6), схема
  *   ссылки ограничена allow-list `http(s)` (TM-N4);
+ * - ИН-006/F-08: у режима `app` `paymentValue` — пусто (не выбрано) либо непрозрачный
+ *   непустой идентификатор приложения (формат не проверяется);
+ * - ИН-006/F-01: имя категории нормализуется (trim + Unicode-lowercase) для
+ *   регистронезависимой уникальности, работающей и для кириллицы;
  * - у дохода (`type=in`) способ оплаты принудительно `null`: пара не проверяется и не
  *   применяется (инвариант 5, ТР-012, КП-013).
  *
@@ -113,11 +118,38 @@ export function validateAmount(value: unknown, field = 'amountMinor'): FieldErro
   return [];
 }
 
-/** Валидирует название категории: непустое, ≤ 40 (уникальность — вне ИН-004). [ТР-005; КП-006] */
-export function validateCategoryName(name: unknown): FieldError[] {
+/**
+ * Нормализованный ключ имени категории: `trim` + Unicode-lowercase. [ИН-006/F-01; data-model §3.1]
+ *
+ * `String.prototype.toLowerCase()` сворачивает регистр и для кириллицы («Дом»/«дом»/«ДОМ» → «дом»),
+ * в отличие от `COLLATE NOCASE` SQLite (только ASCII). Используется для регистронезависимой
+ * уникальности имени категории (КП-024) и совпадает с ключом `CATEGORY.name_key` (схема v3).
+ */
+export function normalizeCategoryName(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+/**
+ * Валидирует название категории: непустое, ≤ 40 и — если передан список существующих имён —
+ * уникальное по нормализованному ключу без учёта регистра (кириллица). [ТР-005; КП-006;
+ * ИН-006 contracts §4; КП-024]
+ *
+ * @param existingNames имена прочих категорий для проверки уникальности (при переименовании —
+ *   без самой переименовываемой). Пустой список означает, что уникальность не проверяется.
+ */
+export function validateCategoryName(
+  name: unknown,
+  existingNames: Iterable<string> = [],
+): FieldError[] {
   const value = toTrimmedString(name);
   if (value.length === 0 || value.length > CATEGORY_NAME_MAX_LENGTH) {
     return [{ field: 'name', message: MSG_CATEGORY_NAME }];
+  }
+  const key = normalizeCategoryName(value);
+  for (const existing of existingNames) {
+    if (normalizeCategoryName(existing) === key) {
+      return [{ field: 'name', message: MSG_CATEGORY_NAME }];
+    }
   }
   return [];
 }
@@ -126,7 +158,7 @@ export function validateCategoryName(name: unknown): FieldError[] {
  * Проверяет согласованную пару «способ оплаты» у расхода. [contracts §3; data-model инвариант 6]
  * - `link` — непустой абсолютный `http(s)` URL (allow-list схем, TM-N4);
  * - `bank` — непустая строка (номер карты или телефона);
- * - `app` — значение пусто;
+ * - `app` — пусто (не выбрано) либо непустой непрозрачный идентификатор приложения (F-08);
  * - способ не задан (`null`) — значение также должно быть пустым;
  * - недопустимый режим — ошибка поля `paymentMethod` (UI задаёт режим радиогруппой).
  */
@@ -146,8 +178,8 @@ function validatePayment(src: Record<string, unknown>, errors: FieldError[]): vo
   } else if (method === 'bank') {
     ok = typeof value === 'string' && value.trim() !== '';
   } else {
-    // method === 'app'
-    ok = isBlank(value);
+    // method === 'app': пусто (не выбрано) либо непустой непрозрачный идентификатор приложения
+    ok = isBlank(value) || (typeof value === 'string' && value.trim() !== '');
   }
 
   if (!ok) {

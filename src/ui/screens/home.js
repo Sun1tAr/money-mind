@@ -10,12 +10,19 @@
  * §6 (доступность); ТР-001…ТР-003, ТР-006, ТР-011, ТР-012; КП-001…КП-004,
  * КП-007, КП-012; РШ-001, РШ-003, РШ-005, РШ-006; прототип
  * `docs/ui/ИН-004/prototype/`.
+ * ИН-006 (ЗД-028): docs/ui/ИН-006/UI-спецификация.md §3 (S1, CHOOSE), §5 (тексты),
+ * §6 (доступность); ТР-015…ТР-018, ТР-021, ТР-022; КП-016…КП-019, КП-022, КП-023;
+ * РШ-004, РШ-008; прототип `docs/ui/ИН-006/prototype/`. Кнопка-стрелка вызывает
+ * `PaymentOpener.open` по типу счёта (link → браузер, app → приложение, bank →
+ * системный chooser ОС, ADR-006); способ не настроен → тост и переход к форме;
+ * кнопка «Категории» ведёт к S5.
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации). Цвета/шрифты — только токены ДС.
  * Данные — через `MonthViewService.build` (фильтр по категории),
- * `ConfirmationService.confirm` (фактическая сумма) и `CategoryService.list`
- * (список категорий для чипа и фильтра).
+ * `ConfirmationService.confirm` (фактическая сумма), `CategoryService.list`
+ * (список категорий для чипа и фильтра) и `PaymentOpener` (открытие способа
+ * оплаты, ЗД-022).
  */
 import { createConfirmDialog } from './confirm-dialog.js';
 
@@ -37,7 +44,7 @@ const MONTHS_GEN = [
 /** Подписи режимов способа оплаты для `aria-label` кнопки-стрелки. [UI §5] */
 const PAY_MODE_LABEL = {
   link: 'ссылка',
-  app: 'приложение на устройстве',
+  app: 'приложение',
   bank: 'банк',
 };
 
@@ -151,7 +158,7 @@ function cardMarkup(occurrence, categoryNames) {
   const modeLabel = PAY_MODE_LABEL[account.paymentMethod];
   const payJumpMarkup = (!isIncoming && modeLabel)
     ? `<button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-payjump" data-pay-jump
-               type="button" aria-label="Способ оплаты счёта «${escapeHtml(account.title)}»: ${modeLabel}. Перейти к способу оплаты">
+               type="button" aria-label="Способ оплаты счёта «${escapeHtml(account.title)}»: ${modeLabel}. Открыть способ оплаты">
          <svg class="b4-icon"><use href="#i-arrow-right"/></svg>
        </button>`
     : '';
@@ -159,7 +166,9 @@ function cardMarkup(occurrence, categoryNames) {
   return `
     <article class="mm-card ${isIncoming ? 'mm-card--in' : 'mm-card--out'}"
              data-id="${escapeHtml(account.id)}" data-type="${account.type}" data-done="${done ? '1' : '0'}"
-             data-amount-minor="${account.amountMinor}">
+             data-amount-minor="${account.amountMinor}"
+             data-pay-method="${escapeHtml(account.paymentMethod || '')}"
+             data-pay-value="${escapeHtml(account.paymentValue || '')}">
       <div class="mm-card__main" data-open-edit tabindex="0" role="button"
            aria-label="Открыть счёт «${escapeHtml(account.title)}»">
         <span class="mm-card__title">${escapeHtml(account.title)}</span>
@@ -261,10 +270,16 @@ function screenMarkup(labels) {
             <span class="mm-month__title">Счета за ${escapeHtml(labels.lower)}</span>
             <span class="mm-month__count" data-month-count></span>
           </div>
-          <button class="b4-btn b4-btn--soft b4-btn--s mm-filter-toggle" type="button"
-                  data-filter-toggle aria-expanded="false" aria-controls="mm-category-filter">
-            <svg class="b4-icon"><use href="#i-funnel"/></svg> <span data-filter-toggle-text>Фильтр по категориям</span>
-          </button>
+          <div class="mm-filter-row">
+            <button class="b4-btn b4-btn--soft b4-btn--s mm-filter-toggle" type="button"
+                    data-filter-toggle aria-expanded="false" aria-controls="mm-category-filter">
+              <svg class="b4-icon"><use href="#i-funnel"/></svg> <span data-filter-toggle-text>Фильтр по категориям</span>
+            </button>
+            <button class="b4-btn b4-btn--soft b4-btn--s" type="button" data-go="categories"
+                    aria-label="Управление категориями">
+              <svg class="b4-icon"><use href="#i-grid"/></svg> Категории
+            </button>
+          </div>
           <div class="mm-filter" id="mm-category-filter" data-category-filter hidden
                role="group" aria-label="Фильтр счетов по категории">
             <span class="mm-filter__label"><svg class="b4-icon"><use href="#i-funnel"/></svg> Категория</span>
@@ -427,6 +442,53 @@ export async function mountHome(root, ctx) {
     if (typeof window.b4Toast === 'function') window.b4Toast(type, title, text);
   }
 
+  /** Вызывает `PaymentOpener.open` по типу; отсутствие сервиса/сбой → безопасный результат. */
+  async function openPayment(method, value) {
+    const opener = ctx.paymentOpener;
+    if (!opener || typeof opener.open !== 'function') return { ok: false, reason: 'no-handler' };
+    try {
+      const result = await opener.open(method, value);
+      return result && typeof result === 'object' ? result : { ok: false, reason: 'no-handler' };
+    } catch {
+      return { ok: false, reason: 'denied' };
+    }
+  }
+
+  /** Краевое «способ не настроен»: тост и переход к форме счёта. [UI §3 S1, §5; ТР-015] */
+  function payNotConfigured(id, title) {
+    toast('warning', 'Способ оплаты не настроен',
+      `У счёта «${title}» не задан способ оплаты. Откройте форму счёта и укажите способ.`);
+    if (typeof window.mmApp !== 'undefined' && window.mmApp) window.mmApp.navigate('edit', { id });
+  }
+
+  /**
+   * Кнопка-стрелка: открыть способ оплаты по типу счёта. [ТР-015…ТР-018, ТР-021, КП-016…КП-019, КП-022]
+   *
+   * Действие однозначно определяется `paymentMethod`: link → системный браузер, app → приложение,
+   * bank → системный chooser ОС (ADR-006). Для `bank` переход выполняет ОС на выборе пользователя:
+   * `PaymentOpener.open('bank', value)` вызывает `openBank` один раз и открывает chooser, а не
+   * предварительную «проверку настройки» (DEF-01); собственного HTML-листа CHOOSE нет (DEF-05).
+   * Пустой реквизит → `not-configured` (тост и форма счёта); нет обработчика (`no-handler`) для
+   * `bank` → тост с напоминанием о скопированном реквизите (реквизит уже в буфере, ADR-006).
+   */
+  async function openPayMethod(method, value, id, title) {
+    const result = await openPayment(method, value);
+    if (result.ok === false) {
+      if (result.reason === 'not-configured') {
+        payNotConfigured(id, title);
+        return;
+      }
+      if (method === 'bank') {
+        // Chooser ОС не нашёл обработчика `bank://` — реквизит уже скопирован в буфер. [ADR-006, TM-N10]
+        toast('error', 'Нет приложения, обрабатывающего переход',
+          'Реквизит скопирован — вставьте его в приложении банка.');
+        return;
+      }
+      toast('error', 'Не удалось открыть способ оплаты',
+        'На устройстве нет приложения, обрабатывающего этот переход.');
+    }
+  }
+
   // Клики экрана: подтверждение, способ оплаты, фильтр, показ подтверждённых, создание.
   view.addEventListener('click', async (event) => {
     const confirmButton = event.target.closest('[data-confirm]');
@@ -460,8 +522,9 @@ export async function mountHome(root, ctx) {
     const payJump = event.target.closest('[data-pay-jump]');
     if (payJump) {
       event.preventDefault();
-      const id = payJump.closest('.mm-card').dataset.id;
-      if (typeof window.mmApp !== 'undefined' && window.mmApp) window.mmApp.navigate('edit', { id });
+      const card = payJump.closest('.mm-card');
+      const title = card.querySelector('.mm-card__title').textContent;
+      await openPayMethod(card.dataset.payMethod, card.dataset.payValue, card.dataset.id, title);
       return;
     }
 

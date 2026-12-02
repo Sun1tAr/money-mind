@@ -1,0 +1,33 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G1",
+  "initiative": "ИН-006",
+  "commit": "9feb264",
+  "machine": {
+    "verdict": "fail",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-006: status=active, ожидается ['active', 'planned']"
+      },
+      {
+        "id": "tz",
+        "ok": false,
+        "detail": "docs/initiatives/ИН-006/ТЗ.md"
+      },
+      {
+        "id": "inbox_no_high",
+        "ok": true,
+        "detail": "открытых high-вопросов по ИН нет"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "fail",
+  "blocked": [],
+  "at": "2026-12-02T11:33:19Z"
+}

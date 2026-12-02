@@ -1,0 +1,12 @@
+schema: b4e/release@1
+initiative: ИН-006
+commit: 656f715
+workflow: null
+contours:
+- stage
+published_at: null
+notes: >-
+  H6 approved заказчиком (customer/approvals/ИН-006-H6.md). Сборка APK
+  (GitHub Actions, тег v0.5.<номер>) и проверка на stage выполняются заказчиком
+  при деплое (customer/guides/deploy.md). Релиз зафиксирован по решению заказчика
+  «считаем локально апрув - тестим при деплое»; published_at будет уточнён после сборки.

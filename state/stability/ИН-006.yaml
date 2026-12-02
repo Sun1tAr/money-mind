@@ -1,0 +1,20 @@
+schema: b4e/stability@1
+initiative: ИН-006
+defects:
+- id: ДФ-001
+  ref: КП-027/КП-028 (e2e в CI); tests/ui/toast.e2e.spec.ts (КП-011, ИН-003)
+  text: >-
+    Шаг "E2E tests (Playwright)" в job quality падает (exit 1). Тест
+    tests/ui/toast.e2e.spec.ts:165 (КП-011, ИН-003) не переносим в CI: он проверяет
+    внешний источник дизайн-системы по пути на 2 уровня выше корня репозитория
+    (/home/runner/work/Brand/Design/start/components.css), которого нет в CI-checkout.
+    Локально в контуре Brand/Design/start/components.css существует (корень контура),
+    поэтому тест ложно проходил локально. Вскрыто добавлением шага e2e в CI (НК-010, ИН-006).
+  severity: high
+  commit_found: 9cb8b6c
+  status: fixed
+  fix_commit: 24765e4
+  closed_by: null
+notes: >-
+  CI run: "b4e(IN-006/H6): approved; released -> stabilizing; H7 raised" — job quality,
+  step "E2E tests (Playwright)", 89 passed / 1 failed.

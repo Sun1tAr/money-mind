@@ -18,6 +18,14 @@
 #   - статические контроли (allowBackup=false, usesCleartextTraffic=false, запрет логирования
 #     реквизитов) — infra/scripts/check-security-controls.sh.
 # Обоснование: docs/arch/ИН-004/threat-model.md §5; customer/approvals/ИН-004-H4b.md.
+#
+# ИН-006 (дельта поставки, risk: high): триггеры, среды и секреты не меняются.
+# В задание quality добавлен шаг Playwright e2e (tests/ui/*.e2e.spec.ts, `npm run test:e2e`):
+#   - браузер Chromium ставится с системными зависимостями (npx playwright install --with-deps chromium);
+#   - результат e2e влияет на статус пайплайна (НК-010); отчёт Playwright (HTML) сохраняется
+#     артефактом при падении.
+# Покрытие: КП-027 (шаг e2e выполняется в CI) и КП-028 (e2e защищает навигацию, заголовки дней, тосты).
+# Обоснование: docs/arch/ИН-006/runtime.md §4; docs/arch/ИН-006/threat-model.md §5.
 name: ci
 
 on:
@@ -119,10 +127,32 @@ jobs:
             tests/data/repositories.test.ts \
             tests/domain/validation.test.ts
 
-      - name: Security controls (ИН-004)
+      - name: Security controls (ИН-004, ИН-006)
         # Жёсткие контроли risk: high: allowBackup=false (TM-N2), usesCleartextTraffic=false
-        # (TM-N4), запрет логирования реквизитов (TM-N3). Скрипт только читает файлы.
+        # (TM-N4), запрет логирования реквизитов (TM-N3), запрет QUERY_ALL_PACKAGES (TM-N8, ИН-006).
+        # Скрипт только читает файлы.
         run: bash infra/scripts/check-security-controls.sh
+
+      - name: Install Playwright browsers (chromium)
+        # ИН-006 (НК-010): e2e-тесты (tests/ui/*.e2e.spec.ts) запускаются в CI.
+        # Браузер Chromium ставится с системными зависимостями (docs/arch/ИН-006/runtime.md §2).
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests (Playwright)
+        # КП-027: шаг e2e выполняется в CI; КП-028: e2e защищает навигацию, заголовки дней и тосты.
+        # `npm run test:e2e` включает сборку web-UI (pretest:e2e → npm run build); specs сами
+        # поднимают локальный статический сервер приложения (офлайн, без сети).
+        run: npm run test:e2e -- --reporter=list,html
+
+      - name: Upload Playwright report
+        # Отчёт Playwright (HTML) сохраняется при падении e2e для разбора (docs/arch/ИН-006/runtime.md §4).
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload SBOM
         if: always()
@@ -252,7 +282,8 @@ jobs:
         id: meta
         run: |
           set -euo pipefail
-          TAG="v0.0.${{ github.run_number }}"
+          # Версия релиза — 0.5.x (ИН-006): база 0.5, patch автоинкрементируется номером запуска.
+          TAG="v0.5.${{ github.run_number }}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           (cd dist && sha256sum app-release.apk > app-release.sha256)
           echo "--- sha256 ---"; cat dist/app-release.sha256

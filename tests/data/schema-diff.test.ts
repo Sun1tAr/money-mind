@@ -1,16 +1,16 @@
 /**
- * Тест структуры схемы v2 — ЗД-001 ИН-004. Покрывает КП-015 (ТР-014, РШ-017).
+ * Тест структуры схемы v3 — ЗД-001 ИН-004 (v2), ЗД-019 ИН-006 (v3). Покрывает КП-015 (ТР-014, РШ-017).
  *
- * Фиксирует эталонную структуру схемы **v2** (ИН-004), независимую от `src/data/schema.ts`,
+ * Фиксирует эталонную структуру схемы **v3** (ИН-006), независимую от `src/data/schema.ts`,
  * и сравнивает с ней фактическую схему БД после миграций: состав и порядок колонок каждой
  * таблицы, индексы, UNIQUE и FOREIGN KEY. Любое незаявленное поле/таблица/индекс дают
  * непустой diff и падение теста.
  *
- * Замена прежней проверки ИН-003 («схема v1 неизменна», КП-009): ИН-004 осознанно меняет
- * схему (v1 → v2, аддитивно). Совместимость чтения данных v1 проверяется отдельно —
- * `migration-v2.test.ts`.
+ * Замена прежней проверки ИН-003 («схема v1 неизменна», КП-009): ИН-004 и ИН-006 осознанно
+ * меняют схему (v1 → v2 → v3, аддитивно). Совместимость чтения данных прежних версий
+ * проверяется отдельно — `migration-v2.test.ts`, `migration-v3.test.ts`.
  *
- * Источник эталона: docs/arch/ИН-004/data-model.md §2..§4.
+ * Источник эталона: docs/arch/ИН-004/data-model.md §2..§4; docs/arch/ИН-006/data-model.md §3.1, §6.
  * Драйвер — встроенный `node:sqlite` (реальный движок, база in-memory), без подмен.
  */
 import { test } from 'node:test';
@@ -70,8 +70,8 @@ function createInMemoryDb(): Db {
 }
 
 /**
- * Эталонная структура схемы v2 — независимое описание, не выведенное из реализации.
- * Колонки: `имя:тип:NOT NULL:PK`. [data-model §2]
+ * Эталонная структура схемы v3 — независимое описание, не выведенное из реализации.
+ * Колонки: `имя:тип:NOT NULL:PK`. [data-model §2; ИН-006 §3.1]
  */
 const EXPECTED_COLUMNS: Record<string, readonly string[]> = {
   ACCOUNT: [
@@ -96,14 +96,21 @@ const EXPECTED_COLUMNS: Record<string, readonly string[]> = {
     'confirmed_at:INTEGER:1:0',
     'actual_amount_minor:INTEGER:0:0',
   ],
-  CATEGORY: ['id:TEXT:0:1', 'name:TEXT:1:0', 'created_at:INTEGER:1:0', 'updated_at:INTEGER:1:0'],
+  CATEGORY: [
+    'id:TEXT:0:1',
+    'name:TEXT:1:0',
+    'created_at:INTEGER:1:0',
+    'updated_at:INTEGER:1:0',
+    'name_key:TEXT:0:0',
+  ],
   schema_version: ['version:INTEGER:1:0', 'applied_at:INTEGER:1:0'],
 };
 
-/** Индексы схемы v2: имя → таблица и колонки по порядку. [data-model §4] */
+/** Индексы схемы v3: имя → таблица и колонки по порядку. [data-model §4; ИН-006 §3.1] */
 const EXPECTED_INDEXES: Record<string, { table: string; columns: string[] }> = {
   idx_confirmation_account_id: { table: 'CONFIRMATION', columns: ['account_id'] },
   idx_account_category_id: { table: 'ACCOUNT', columns: ['category_id'] },
+  ux_category_key: { table: 'CATEGORY', columns: ['name_key'] },
 };
 
 interface ColumnInfo {
@@ -126,7 +133,7 @@ async function tableColumns(db: Db, table: string): Promise<string[]> {
 
 // --- КП-015: версия и реестр миграций --------------------------------------
 
-test('КП-015: schema_version = 2 и зарегистрированы миграции v1, v2', async (t) => {
+test('КП-015: schema_version = 3 и зарегистрированы миграции v1, v2, v3', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -135,14 +142,18 @@ test('КП-015: schema_version = 2 и зарегистрированы мигр�
     'SELECT version FROM schema_version ORDER BY version',
   );
 
-  assert.deepEqual(rows.map((r) => r.version), [1, 2], 'применены обе версии схемы');
-  assert.equal(SCHEMA_VERSION, 2, 'константа SCHEMA_VERSION = 2');
-  assert.deepEqual(MIGRATIONS.map((m) => m.version), [1, 2], 'зарегистрированы миграции v1 и v2');
+  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3], 'применены все версии схемы');
+  assert.equal(SCHEMA_VERSION, 3, 'константа SCHEMA_VERSION = 3');
+  assert.deepEqual(
+    MIGRATIONS.map((m) => m.version),
+    [1, 2, 3],
+    'зарегистрированы миграции v1, v2 и v3',
+  );
 });
 
-// --- КП-015: структура схемы v2 --------------------------------------------
+// --- КП-015: структура схемы v3 --------------------------------------------
 
-test('КП-015: состав и порядок колонок таблиц совпадает со схемой v2', async (t) => {
+test('КП-015: состав и порядок колонок таблиц совпадает со схемой v3', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -152,7 +163,7 @@ test('КП-015: состав и порядок колонок таблиц со�
   }
 });
 
-test('КП-015: схема v2 аддитивна — таблица CATEGORY создана, прежние таблицы сохранены', async (t) => {
+test('КП-015: схема v3 аддитивна — таблица CATEGORY создана, прежние таблицы сохранены', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -168,7 +179,7 @@ test('КП-015: схема v2 аддитивна — таблица CATEGORY с�
   );
 });
 
-test('КП-015: индексы по CONFIRMATION(account_id) и ACCOUNT(category_id) присутствуют', async (t) => {
+test('КП-015: индексы CONFIRMATION(account_id), ACCOUNT(category_id), CATEGORY(name_key) присутствуют', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -210,15 +221,23 @@ test('КП-015: UNIQUE(account_id, period) и FK CASCADE на CONFIRMATION со�
   );
 });
 
-test('КП-015: у CATEGORY нет UNIQUE(name) — ограничение вне ИН-004 (F1)', async (t) => {
+test('КП-015/КП-024: уникальность CATEGORY задана индексом ux_category_key, а не UNIQUE-ограничением', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
 
-  const indexList = await db.all<{ unique: number; origin: string }>('PRAGMA index_list(CATEGORY)');
-  // `origin='pk'` — автоиндекс первичного ключа; ищем только пользовательское UNIQUE (`origin='u'`).
-  const unique = indexList.filter((i) => i.unique === 1 && i.origin === 'u');
-  assert.deepEqual(unique, [], 'UNIQUE(name) не создаётся в ИН-004');
+  const indexList = await db.all<{ name: string; unique: number; origin: string }>(
+    'PRAGMA index_list(CATEGORY)',
+  );
+  // `origin='pk'` — автоиндекс первичного ключа, `origin='u'` — UNIQUE-ограничение таблицы,
+  // `origin='c'` — индекс, созданный `CREATE INDEX`. ИН-006 добавляет уникальный индекс
+  // по нормализованному ключу (F-01), не пересоздавая таблицу (аддитивность).
+  const constraints = indexList.filter((i) => i.unique === 1 && i.origin === 'u');
+  assert.deepEqual(constraints, [], 'UNIQUE-ограничение таблицы CATEGORY не создаётся');
+
+  const keyIndex = indexList.find((i) => i.name === 'ux_category_key');
+  assert.ok(keyIndex, 'создан уникальный индекс ux_category_key');
+  assert.equal(keyIndex.unique, 1, 'ux_category_key уникален');
 });
 
 test('КП-015: повторная migrate идемпотентна — версии и структура не дублируются', async (t) => {
@@ -230,7 +249,7 @@ test('КП-015: повторная migrate идемпотентна — верс
   const versions = await db.all<{ version: number }>(
     'SELECT version FROM schema_version ORDER BY version',
   );
-  assert.deepEqual(versions.map((r) => r.version), [1, 2], 'повторный запуск не добавляет версий');
+  assert.deepEqual(versions.map((r) => r.version), [1, 2, 3], 'повторный запуск не добавляет версий');
   assert.deepEqual(
     await tableColumns(db, 'ACCOUNT'),
     EXPECTED_COLUMNS.ACCOUNT,

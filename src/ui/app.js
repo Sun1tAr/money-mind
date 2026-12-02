@@ -18,6 +18,13 @@
  * устройства — `createDeviceStorage()` (драйвер SQLite + репозитории + миграции).
  * В браузере и тестах используется `window.__MM_REPOSITORIES__` или in-memory
  * хранилище `createMemoryRepositories`, реализующее те же контракты.
+ *
+ * ИН-006 (ЗД-029): композиция дополнена `PaymentOpener` (ЗД-022) поверх нативного моста
+ * `ExternalNavigation` (ЗД-021), `CategoryService` с переименованием/удалением (ЗД-024)
+ * и маршрутом S5 «Категории» (ЗД-026). Листы PICK/CHOOSE (ЗД-027/ЗД-028) открываются
+ * экранами S2/S3 и S1 через сервисы контекста. Точка подмены моста в тестах —
+ * `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`), точка подмены хранилища —
+ * `window.__MM_SEED__`/`__MM_REPOSITORIES__`.
  */
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -25,9 +32,12 @@ import { LocalMonthViewService } from '../services/month-view-service.ts';
 import { LocalConfirmationService } from '../services/confirmation-service.ts';
 import { AccountServiceImpl } from '../services/account-service.ts';
 import { LocalCategoryService } from '../services/category-service.ts';
+import { LocalPaymentOpener } from '../services/payment-opener.ts';
+import { createExternalNavigation } from '../native/external-navigation.ts';
 import { mountHome } from './screens/home.js';
 import { mountAccountForm } from './screens/account-form.js';
 import { mountSuccess } from './screens/success.js';
+import { mountCategories } from './screens/categories.js';
 
 /* =========================================================================
    Утилиты периода
@@ -110,6 +120,29 @@ export function createMemoryRepositories(seed = {}) {
         if (confirmationKey.startsWith(`${id}\u0000`)) confirmations.delete(confirmationKey);
       }
     },
+    /**
+     * Снимает категорию у счетов (перевод в «Без категории»). Транзакцию владеет
+     * `CategoryRepository.remove` (F-06), здесь — только сам перевод. [ЗД-023, КП-025]
+     */
+    async clearCategoryByCategory(categoryId) {
+      let changed = 0;
+      for (const account of accounts.values()) {
+        if (account.categoryId === categoryId) {
+          account.categoryId = null;
+          account.updatedAt = Date.now();
+          changed += 1;
+        }
+      }
+      return changed;
+    },
+    /** Число счетов категории (основание подтверждения удаления, S5). [ЗД-023, КП-026] */
+    async countByCategory(categoryId) {
+      let count = 0;
+      for (const account of accounts.values()) {
+        if (account.categoryId === categoryId) count += 1;
+      }
+      return count;
+    },
   };
 
   /** Подтверждения: помесячная идемпотентная отметка. [contracts §4] */
@@ -141,7 +174,7 @@ export function createMemoryRepositories(seed = {}) {
     },
   };
 
-  /** Категории: список и создание. [contracts §1; ЗД-004] */
+  /** Категории: список, создание, переименование и удаление. [contracts §1; ЗД-004, ЗД-023] */
   const categoryRepository = {
     async list() {
       return [...categories.values()]
@@ -153,6 +186,23 @@ export function createMemoryRepositories(seed = {}) {
       const category = { id: uuid(), name: input.name, createdAt: now, updatedAt: now };
       categories.set(category.id, category);
       return { ...category };
+    },
+    /** Переименование: новое имя и `updatedAt`; неизвестный `id` — ошибка. [ЗД-023, КП-024] */
+    async rename(id, name) {
+      const existing = categories.get(id);
+      if (!existing) throw new Error(`Категория не найдена: ${id}`);
+      const next = { ...existing, name, updatedAt: Date.now() };
+      categories.set(id, next);
+      return { ...next };
+    },
+    /** Удаление: счета → «Без категории», затем `DELETE` категории (счета не удаляются). [ЗД-023, КП-025] */
+    async remove(id) {
+      await accountRepository.clearCategoryByCategory(id);
+      categories.delete(id);
+    },
+    /** Число счетов категории для S5. [ЗД-023, ТР-023] */
+    async countAccountsByCategory(id) {
+      return accountRepository.countByCategory(id);
     },
   };
 
@@ -247,7 +297,13 @@ function createDeferredRepositories(create) {
       'confirm',
       'clearForAccount',
     ]),
-    categories: delegate('categories', ['list', 'create']),
+    categories: delegate('categories', [
+      'list',
+      'create',
+      'rename',
+      'remove',
+      'countAccountsByCategory',
+    ]),
     /** Закрывает соединение с локальной БД, если оно открыто. */
     async dispose() {
       if (!storage) return;
@@ -265,6 +321,58 @@ function selectRepositories() {
   if (injected) return injected;
   if (isNativePlatform()) return createDeferredRepositories(openDeviceStorage);
   return createMemoryRepositories((typeof window !== 'undefined' && window.__MM_SEED__) || {});
+}
+
+/* =========================================================================
+   Нативный мост внешней навигации — ЗД-021/ЗД-029.
+   -------------------------------------------------------------------------
+   `PaymentOpener` (ЗД-022) зависит от порта `ExternalNavigation` (F-02). На
+   устройстве порт поднимается поверх Capacitor-плагина `ExternalNavigationPlugin`
+   (`createExternalNavigation`); в браузере и тестах подставляется
+   `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`). Загрузка моста асинхронна,
+   поэтому обёртка резолвит его лениво при первом вызове, не блокируя монтирование.
+   ========================================================================= */
+
+/**
+ * Ленивая обёртка порта `ExternalNavigation`: реализация создаётся при первом вызове
+ * и кэшируется; сбой создания не кэшируется — следующий вызов повторяет попытку.
+ * @param {() => Promise<object>} load — фабрика порта (`createExternalNavigation`).
+ */
+function createLazyNavigation(load) {
+  let navigation = null;
+  let pending = null;
+
+  function resolve() {
+    if (navigation) return Promise.resolve(navigation);
+    if (!pending) {
+      pending = Promise.resolve()
+        .then(load)
+        .then((created) => {
+          navigation = created;
+          pending = null;
+          return created;
+        })
+        .catch((error) => {
+          pending = null;
+          throw error;
+        });
+    }
+    return pending;
+  }
+
+  return {
+    openUrl: async (url) => (await resolve()).openUrl(url),
+    launchApp: async (appId) => (await resolve()).launchApp(appId),
+    openBank: async (value) => (await resolve()).openBank(value),
+    listInstalledApps: async () => (await resolve()).listInstalledApps(),
+  };
+}
+
+/** Выбирает порт навигации: инъекция (тесты/предпросмотр) или нативный мост. */
+function selectNavigation() {
+  const injected = typeof window !== 'undefined' ? window.__MM_NAVIGATION__ : null;
+  if (injected) return injected;
+  return createLazyNavigation(createExternalNavigation);
 }
 
 /* =========================================================================
@@ -298,12 +406,13 @@ function exitApplication() {
    Роутер экранов S1..S4 (UI-спецификация §2)
    ========================================================================= */
 
-/** Хэш-маршруты экранов. Экраны S2..S4 регистрирует ЗД-007. */
+/** Хэш-маршруты экранов. Экраны S2..S4 регистрирует ЗД-007; S5 — ЗД-029. */
 const ROUTES = {
   home: '#/',
   create: '#/new',
   edit: '#/edit',
   success: '#/done',
+  categories: '#/categories',
 };
 
 /** Разбирает текущий хэш в имя экрана и параметры. */
@@ -315,6 +424,7 @@ export function parseRoute(hash = (typeof location !== 'undefined' ? location.ha
     return { name: 'edit', params: { id } };
   }
   if (value.startsWith('#/done')) return { name: 'success', params: {} };
+  if (value.startsWith('#/categories')) return { name: 'categories', params: {} };
   return { name: 'home', params: {} };
 }
 
@@ -336,6 +446,10 @@ export function createApp({ root, repositories, now = new Date() }) {
   const confirmation = new LocalConfirmationService(repositories.confirmations);
   const account = new AccountServiceImpl(repositories.accounts);
   const category = new LocalCategoryService(repositories.categories);
+  // Нативный мост (ЗД-021) и диспетчер открытия способа оплаты (ЗД-022): единая
+  // композиция для экранов S1 (стрелка/CHOOSE) и S2/S3 (PICK). [РШ-001, ЗД-029]
+  const navigation = selectNavigation();
+  const paymentOpener = new LocalPaymentOpener(navigation);
 
   const context = {
     period: periodOf(now),
@@ -343,17 +457,20 @@ export function createApp({ root, repositories, now = new Date() }) {
     monthView,
     confirmation,
     account,
-    // CategoryService под единым сервисом: `category` — экраны S2/S3/D3,
-    // `categories` — главный экран S1 (чип и фильтр). [ЗД-008, ЗД-009, ЗД-010]
+    // CategoryService под единым сервисом: `category` — экраны S2/S3/D3 и S5,
+    // `categories` — главный экран S1 (чип и фильтр). [ЗД-008, ЗД-009, ЗД-010, ЗД-026]
     category,
     categories: category,
+    // Диспетчер способа оплаты и порт нативного моста — для S1/S2/S3. [ЗД-022, ЗД-029]
+    paymentOpener,
+    navigation,
     navigate,
   };
 
   /** @type {Map<string, (el: HTMLElement, ctx: object) => unknown>} */
   const screens = new Map();
 
-  /** Регистрирует экран по имени маршрута. ЗД-007 добавляет create/edit/success. */
+  /** Регистрирует экран по имени маршрута. ЗД-007 добавляет create/edit/success; ЗД-029 — categories. */
   function register(name, mount) {
     screens.set(name, mount);
     return api;
@@ -417,20 +534,21 @@ export function createApp({ root, repositories, now = new Date() }) {
     return api;
   }
 
-  // Экраны: S1 — ЗД-006; S2 (создание), S3 (правка), S4 (успех) — ЗД-007.
+  // Экраны: S1 — ЗД-006; S2 (создание), S3 (правка), S4 (успех) — ЗД-007; S5 (категории) — ЗД-026.
   const api = {
     register,
     navigate,
     show,
     mount,
     back,
-    services: { monthView, confirmation, account, category },
+    services: { monthView, confirmation, account, category, paymentOpener, navigation },
     context,
   };
   register('home', (el, ctx) => mountHome(el, ctx));
   register('create', (el, ctx) => mountAccountForm(el, { ...ctx, mode: 'create' }));
   register('edit', (el, ctx) => mountAccountForm(el, { ...ctx, mode: 'edit' }));
   register('success', (el, ctx) => mountSuccess(el, ctx));
+  register('categories', (el, ctx) => mountCategories(el, ctx));
   return api;
 }
 

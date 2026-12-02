@@ -12,7 +12,8 @@ export type AccountType = 'in' | 'out';
 /**
  * Способ оплаты счёта — один из трёх режимов поля «Способ оплаты». [РШ-012; contracts §2]
  * - `link` — ссылка (реквизит `paymentValue` — абсолютный http(s) URL);
- * - `app` — приложение на устройстве (реквизит пуст);
+ * - `app` — приложение на устройстве (реквизит `paymentValue` — идентификатор выбранного
+ *   приложения, ИН-006);
  * - `bank` — данные карты или номера телефона для приложения банка.
  */
 export type PaymentMethod = 'link' | 'app' | 'bank';
@@ -42,7 +43,14 @@ export interface Account {
   categoryId?: string | null;
   /** Выбранный способ оплаты или `null`; у доходов (`type='in'`) всегда `null`. [РШ-011..РШ-013] */
   paymentMethod?: PaymentMethod | null;
-  /** Реквизит способа оплаты (URL / номер карты или телефона) или `null`. [РШ-012] */
+  /**
+   * Реквизит способа оплаты или `null`:
+   * - `link` — абсолютный `http(s)` URL;
+   * - `app` — идентификатор выбранного приложения (непрозрачная непустая строка, например имя
+   *   пакета) либо `null` (приложение не выбрано); семантика уточнена ИН-006 [РШ-006; F-08];
+   * - `bank` — номер карты или телефона.
+   * [РШ-012; contracts ИН-006 §2]
+   */
   paymentValue?: string | null;
   /** Необязательное описание, <= 300 символов. */
   description?: string;
@@ -70,6 +78,38 @@ export interface Category {
   /** Момент изменения, epoch ms. */
   updatedAt: number;
 }
+
+/**
+ * Категория с числом связанных счетов — производное значение для экрана S5 (`listWithCounts`).
+ * `accountCount` вычисляется из `ACCOUNT` и не хранится. [contracts ИН-006 §1, §2; data-model §7]
+ */
+export interface CategoryView extends Category {
+  /** Число счетов, привязанных к категории (`COUNT` по `categoryId`). */
+  accountCount: number;
+}
+
+/**
+ * Приложение устройства, доступное системе, для списка выбора PICK. [contracts ИН-006 §2]
+ */
+export interface AppInfo {
+  /** Идентификатор приложения (имя пакета) — непрозрачная строка. [F-08] */
+  id: string;
+  /** Отображаемое имя приложения. */
+  label: string;
+  /** Необязательная иконка (ресурс или data-URI). */
+  icon?: string;
+}
+
+/**
+ * Результат попытки открыть способ оплаты счёта. [contracts ИН-006 §2, §3]
+ * - `ok: true` — переход выполнен;
+ * - `not-configured` — способ не задан или реквизит пуст;
+ * - `no-handler` — система не нашла обработчика intent;
+ * - `denied` — нативная операция отклонена (нет разрешения/доступа).
+ */
+export type OpenResult =
+  | { ok: true }
+  | { ok: false; reason: 'not-configured' | 'no-handler' | 'denied' };
 
 /**
  * Факт подтверждения счёта за период (месяц). Уникально по (`accountId`, `period`);

@@ -1,0 +1,19 @@
+schema: b4e/evidence@1
+initiative: ИН-006
+commit: 1b3cd49
+tests: pass
+lint: pass
+build: pass
+coverage: 98.82
+security:
+  high_critical: 0
+notes: >-
+  Короткий цикл стабилизации (дефект ДФ-001). Ветка feature/in-006-sposoby-oplaty-kategorii,
+  commit 1b3cd49. unit 256/256 (coverage 98.82 % statements/lines, branch 94.1 %; порог 70);
+  e2e 90/90 (Playwright/Chromium); lint exit 0; build exit 0; npm audit --audit-level=high exit 0
+  (HIGH/CRITICAL = 0).
+  ДФ-001 (e2e не переносим в CI) исправлен: tests/ui/toast.e2e.spec.ts — проверка контурного
+  источника ДС выполняется только при его наличии, иначе корректный skip; ревью docs/reviews/ИН-006/ДФ-001.md — approve.
+  Security-контроли без изменений: <queries> узкий без QUERY_ALL_PACKAGES, allowBackup=false,
+  usesCleartextTraffic=false, реквизиты не логируются.
+  Ограничение: Android SDK/эмулятор недоступны — Java/манифест не компилировались; внешние intent/chooser — ручная проверка на устройстве.

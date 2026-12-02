@@ -1,0 +1,21 @@
+schema: b4e/evidence@1
+initiative: ИН-006
+commit: 656f715
+tests: pass
+lint: pass
+build: pass
+coverage: 98.82
+security:
+  high_critical: 0
+notes: >-
+  Локальная сборка (ветка feature/in-006-sposoby-oplaty-kategorii, commit 656f715):
+  unit npm test 256/256; e2e npm run test:e2e (Playwright/Chromium) 90/90;
+  coverage c8 All files 98.82 % statements/lines (branch 94.1 %, функции 96.49 %; порог 70);
+  npm run lint exit 0; npm run build exit 0; npm audit --audit-level=high exit 0
+  (7 moderate, HIGH/CRITICAL = 0).
+  Ревью G6 цикл 2: все ЗД approve (docs/reviews/ИН-006/); DEF-01/02/04/05 закрыты,
+  DEF-03 — soft-исключение (customer/decisions/ИН-006-FLAG_SECURE-exception.md).
+  Security-контроли: <queries> узкий без QUERY_ALL_PACKAGES, allowBackup=false,
+  usesCleartextTraffic=false, реквизиты не логируются; TM-N7 принят (customer/decisions/ИН-006-TM-N7-acceptance.md).
+  Ограничение среды: Android SDK/эмулятор недоступны — Java/манифест не компилировались;
+  внешние intent/chooser — инструктированная ручная проверка на устройстве (F-02).

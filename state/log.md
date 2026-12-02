@@ -311,3 +311,56 @@
 | 2026-12-02T11:26:46Z | accumulator | НК-014: intake ACCUMULATE (enhancement/arch, related ИН-005); пересечение с НК-011/НК-013 отмечено | `state/accumulator.yaml` |
 | 2026-12-02T11:30:55Z | project-manager | H5 approved: разрядка ГР-004 → ИН-006 «Способы оплаты: открытие по стрелке, выбор приложения и банка; управление категориями; e2e в CI»; depends_on [ИН-004, ИН-001] | `customer/decisions/ИН-006-H5.md` |
 | 2026-12-02T11:30:55Z | accumulator | convert ГР-004 → ИН-006 planned; НК-010…НК-014 → converted; gen-views --check=0 (6 ИН) | `docs/tree.yaml` |
+| 2026-12-02T11:31:49Z | project-manager | Старт ИН-006 (entry: planned, поток 1, understanding): active; ветка feature/in-006-sposoby-oplaty-kategorii от main; gen-views --check=0 | `state/run.json` |
+| 2026-12-02T11:34:55Z | project-manager | G1 pass (commit e20e877, loops 1); IN-006: H2 raised - TZ approval (README updated) | `state/gates/ИН-006/G1-e20e877.json` |
+| 2026-12-02T11:37:54Z | project-manager | Записаны ответы заказчика ИН-006-Q001..Q003 (customer/decisions/ИН-006-Q-answers.md); вопросы убраны из inbox | `customer/decisions/ИН-006-Q-answers.md` |
+| 2026-12-02T11:38:38Z | project-manager | H2 approved (ИН-006): ТЗ согласовано; запись customer/approvals/ИН-006-H2.md | `customer/approvals/ИН-006-H2.md` |
+| 2026-12-02T11:38:56Z | project-manager | G2 pass (commit 0c3c258); ИН-006: этап back_translation | `state/gates/ИН-006/G2-0c3c258.json` |
+| 2026-12-02T11:40:58Z | back-translation | ИН-006: readers.md (22 утверждения, 11 added_by_tz); существенных искажений нет; R1-R3 вынесены на H3 | `docs/initiatives/ИН-006/readers.md` |
+| 2026-12-02T11:42:01Z | project-manager | H3 approved (ИН-006): обратный перевод подтверждён; запись customer/approvals/ИН-006-H3.md | `customer/approvals/ИН-006-H3.md` |
+| 2026-12-02T11:42:27Z | project-manager | G3 pass (commit 573b2fd); ИН-006: этап requirements | `state/gates/ИН-006/G3-573b2fd.json` |
+| 2026-12-02T11:45:10Z | requirements | ИН-006: дерево БЦ 5 / СЦ 5 / ТР 13 / КП 13 (36 узлов); gen-views --check=0 (42 узла) | `docs/tree.yaml` |
+| 2026-12-02T11:50:53Z | solution-ui | ИН-006: UI-спецификация + прототип (8 экранов, покрытие КП-016..028); прототип проверен в compose (HTTP 200) | `docs/ui/ИН-006/` |
+| 2026-12-02T11:54:15Z | project-manager | H4a rejected (ИН-006, rev 1): замечание - высота селекта «Категория» до уровня кнопок; возврат в solution-ui | `customer/approvals/ИН-006-H4a.md` |
+| 2026-12-02T11:55:41Z | solution-ui | ИН-006 (H4a rev 2): высота селекта «Категория» = --control-h-s (32px), как у кнопок; прототип обновлён | `docs/ui/ИН-006/prototype/app.css` |
+| 2026-12-02T11:58:54Z | project-manager | H4a rejected (ИН-006, rev 2): убрать подсказку «Список приложений предоставляет система устройства»; разрешено зафиксировать H4a после правки | `customer/approvals/ИН-006-H4a-r2.md` |
+| 2026-12-02T11:59:51Z | project-manager | H4a approved (ИН-006, rev 3): прототип принят; подсказка удалена; запись customer/approvals/ИН-006-H4a-r3.md | `customer/approvals/ИН-006-H4a-r3.md` |
+| 2026-12-02T12:00:15Z | project-manager | G4a pass (commit 5bbd28e); ИН-006: этап solution_architecture | `state/gates/ИН-006/G4a-5bbd28e.json` |
+| 2026-12-02T12:05:59Z | solution-architecture | ИН-006: arch (13 РШ arch, 5 ADR, STRIDE), risk high; gen-views --check=0 (55 узлов) | `docs/arch/ИН-006/` |
+| 2026-12-02T12:07:43Z | delivery-lead | H4b: approve (рекомендация), risk high, Security Champion required; F-01..F-08 (условия до G5/G6) | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T12:07:43Z | project-manager | H4b поставлен: нужна подпись Security Champion (risk high) | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T12:12:28Z | project-manager | H4b approved (ИН-006): Delivery Lead (агент) + Security Champion (risk high); запись customer/approvals/ИН-006-H4b.md | `customer/approvals/ИН-006-H4b.md` |
+| 2026-12-02T12:12:50Z | project-manager | G4b pass (commit 14a574c); ИН-006: этап flow 3 (cicd ‖ decomposition) | `state/gates/ИН-006/G4b-14a574c.json` |
+| 2026-12-02T12:20:53Z | cicd | ИН-006: e2e в CI (job quality), TM-N8, версия 0.5.0 (package.json/APK/тег v0.5.x); deploy.md обновлён | `.github/workflows/ci.yml`, `package.json` |
+| 2026-12-02T12:20:53Z | decomposition | ИН-006: 12 ЗД (ЗД-019..030), DAG ацикличен, КП 13/13; условия H4b заложены | `docs/tree.yaml` |
+| 2026-12-02T12:21:32Z | project-manager | G5 pass (commit 1d8cc68); ИН-006: этап implementation (12 ЗД, последовательно) | `state/gates/ИН-006/G5-1d8cc68.json` |
+| 2026-12-02T12:31:06Z | implementer | ЗД-019: схема v3 (name_key + миграция v2-v3, дедупликация имён); 180/181 (fail - ЗД-023); commit 7d21602; ИК-030 | `src/data/`, `tests/data/`, `tests/device/` |
+| 2026-12-02T12:34:53Z | implementer | ЗД-020: типы (AppInfo/OpenResult/CategoryView) + валидация (normalizeCategoryName, уникальность); 185/186 (fail - ЗД-023); commit c6223ee; ИК-031 | `src/domain/`, `tests/domain/` |
+| 2026-12-02T12:40:17Z | implementer | ЗД-021: нативный мост ExternalNavigation + package visibility (<queries>), TS-обёртка; 203/204 (fail - ЗД-023); commit 53630cf; ИК-032 | `android/`, `src/native/` |
+| 2026-12-02T12:45:51Z | implementer | ЗД-022: PaymentOpener (диспетчер по типу; формат банка F-03: ACTION_VIEW + bank://pay); 219/220; commit 7b23593; ИК-033 | `src/services/payment-opener.ts` |
+| 2026-12-02T12:49:19Z | implementer | ЗД-023: репозитории категорий (rename/remove, единая транзакция F-06, счётчики); 231/231; commit ec717c2; ИК-034 | `src/data/category-repository.ts`, `src/data/account-repository.ts` |
+| 2026-12-02T12:53:22Z | implementer | ЗД-024: CategoryService (rename/remove с confirmed, listWithCounts); 244/244; commit 8a6f411; ИК-035 | `src/services/category-service.ts` |
+| 2026-12-02T12:56:15Z | implementer | ЗД-025: AccountService payment_value режима app (непрозрачный id/null); 250/250; commit d5b561d; ИК-036 | `src/services/account-service.ts` |
+| 2026-12-02T13:01:35Z | implementer | ЗД-026: UI S5 Категории + D4/D5; e2e 12/12 (ui 74), unit 250; commit 15fe680; ИК-037 | `src/ui/screens/categories.js` |
+| 2026-12-02T13:09:34Z | implementer | ЗД-027: UI S2/S3 поле «Приложение» + лист PICK; e2e 78/78, unit 250; commit bb8d4d1; ИК-038 | `src/ui/screens/account-form.js`, `src/ui/screens/pick-sheet.js` |
+| 2026-12-02T13:19:36Z | implementer | ЗД-028: UI S1 (переход по типу) + лист CHOOSE; e2e 85/85, unit 250; commit d784d12; ИК-039 | `src/ui/screens/home.js`, `src/ui/screens/choose-sheet.js` |
+| 2026-12-02T13:27:16Z | implementer | ЗД-029: интеграция UI (PaymentOpener/CategoryService/мост, маршрут S5, стили); e2e 91/91, unit 250; commit 1ff38e3; ИК-040 | `src/ui/app.js`, `src/ui/index.html` |
+| 2026-12-02T13:29:06Z | implementer | ЗД-030: шаг e2e в CI уже реализован (cicd G5); ИК-041 (commit 1d8cc68); все 12 ЗД в review | `docs/tree.yaml` |
+| 2026-12-02T13:35:59Z | reviewer | G6: request_changes - DEF-01/02 (Blocker, банк/CHOOSE), DEF-03 (Major, FLAG_SECURE), DEF-04 (Minor), DEF-05 (Info); approve 9/12 ЗД | `docs/reviews/ИН-006/` |
+| 2026-12-02T13:38:06Z | project-manager | DEF-03 закрыт soft-исключением FLAG_SECURE (подписи Security Champion + PO) | `customer/decisions/ИН-006-FLAG_SECURE-exception.md` |
+| 2026-12-02T13:44:41Z | solution-architecture | G6-правка: ADR-006 (механизм банка), обновлены ADR-001/002, contracts/architecture/threat-model/runtime; chooser без предпроверки, HTML-CHOOSE удалён; F-03 закрыт | `docs/arch/ИН-006/` |
+| 2026-12-02T13:46:48Z | solution-ui | G6-правка: UI-спецификация синхронизирована (CHOOSE = системный chooser ОС, пустое состояние → тост no-handler) | `docs/ui/ИН-006/UI-спецификация.md` |
+| 2026-12-02T13:55:52Z | project-manager | ПАУЗА: «Пользователь просит остановиться»; resume_from review (G6 цикл 2); правки DEF-01/02/04/05 внесены (926a553..f7d1de5) | `state/run.json` |
+| 2026-12-02T18:00:06Z | project-manager | Снятие паузы (/b4e-continue); продолжение с этапа review (G6 цикл 2) | `state/run.json` |
+| 2026-12-02T18:01:16Z | decomposition | ЗД-028 приведён к ADR-006 (write_files без choose-sheet.js; output_contract - системный chooser ОС); ЗД-022 формулировка | `docs/tree.yaml` |
+| 2026-12-02T18:04:50Z | reviewer | G6 цикл 2: approve по всем ЗД; DEF-01..05 закрыты; N-01..03 (не блокируют) | `docs/reviews/ИН-006/` |
+| 2026-12-02T18:06:12Z | delivery-lead | H4b рев.2: approve, risk high, Security Champion required (TM-N7); C-01..C-06 | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T18:06:12Z | project-manager | H4b-r2 поставлен: подпись Security Champion (TM-N7) | `docs/arch/ИН-006/H4b.md` |
+| 2026-12-02T18:25:53Z | project-manager | H4b-r2 approved (ИН-006): архитектура после правки G6 принята; TM-N7 принят (Security Champion + PO) | `customer/approvals/ИН-006-H4b-r2.md`, `customer/decisions/ИН-006-TM-N7-acceptance.md` |
+| 2026-12-02T18:27:58Z | solution-architecture | C-02/C-03: ADR-001/002/006 -> accepted; формулировки уникальности (name_key/ux_category_key) синхронизированы в arch | `docs/arch/ИН-006/` |
+| 2026-12-02T18:29:59Z | project-manager | G6 pass (commit 656f715); ИН-006 -> acceptance; H6 поставлен (локальная приёмка) | `state/gates/ИН-006/G6-656f715.json` |
+| 2026-12-02T18:36:49Z | project-manager | H6 pass (commit 656f715): локальная приёмка ИН-006; релиз state/releases/ИН-006-656f715.yaml; ИН -> stabilizing; H7 поставлен | `state/releases/ИН-006-656f715.yaml` |
+| 2026-12-02T18:46:56Z | project-manager | ДФ-001 (e2e не переносим в CI: toast.e2e.spec.ts:165, Brand/... вне репозитория; вскрыто шагом e2e НК-010); ИН-006 -> active; fix запущен | `state/stability/ИН-006.yaml` |
+| 2026-12-02T18:48:31Z | implementer | ДФ-001 fix: toast.e2e.spec.ts - skip при отсутствии контурного DS-источника (CI-переносимость); e2e 90/90; commit 24765e4 | `tests/ui/toast.e2e.spec.ts` |
+| 2026-12-02T18:50:31Z | reviewer | ДФ-001 fix: approve (0 замечаний) | `docs/reviews/ИН-006/ДФ-001.md` |
+| 2026-12-02T18:52:01Z | project-manager | ДФ-001 fixed & reviewed (G6 pass, commit 1b3cd49); повторная публикация (state/releases/ИН-006-1b3cd49.yaml); ИН -> stabilizing; H7 поставлен | `state/gates/ИН-006/G6-1b3cd49.json` |

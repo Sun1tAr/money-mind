@@ -19,6 +19,15 @@
 #   - security-controls: allowBackup=false (TM-N2), usesCleartextTraffic=false (TM-N4),
 #     запрет логирования реквизитов (TM-N3) — infra/scripts/check-security-controls.sh.
 # Доставка и инструкции заказчику не меняются (GitHub Release; customer/guides/deploy.md).
+#
+# ИН-006 (дельта, risk: high): триггеры, среды и секреты не меняются; новых джобов нет.
+# В задание quality добавлен шаг Playwright e2e (tests/ui/*.e2e.spec.ts, `npm run test:e2e`):
+#   - playwright-install: npx playwright install --with-deps chromium;
+#   - e2e: прогон `npm run test:e2e` (включает сборку web-UI через pretest:e2e); результат
+#     влияет на статус пайплайна (НК-010); отчёт Playwright (HTML) — артефакт при падении.
+# Покрытие: КП-027 (шаг e2e в CI) и КП-028 (e2e защищает навигацию, заголовки дней, тосты).
+# Версия релиза изменена на 0.5.x (ИН-006): tag v0.5.<run_number> вместо v0.0.<run_number>.
+# Обоснование: docs/arch/ИН-006/runtime.md §4; docs/arch/ИН-006/threat-model.md §5.
 schema: b4e/ci@1
 project: money-mind
 
@@ -30,6 +39,7 @@ stack:
     build_tools: "34.0.0"
   gradle: "wrapper 8.2.1 (AGP 8.2.1)"
   capacitor: "6.x"
+  playwright: "1.65.x (chromium; npx playwright install --with-deps chromium в CI)"  # ИН-006, НК-010
 
 local:                                       # локальная среда (infra/compose.local.yaml)
   compose: infra/compose.local.yaml
@@ -51,8 +61,10 @@ jobs:
       - sbom                                # anchore/sbom-action → sbom.spdx.json
       - compose-config                      # docker compose -f <compose_local> config -q
       - migration-and-validation            # ИН-004: tests/data/{schema-diff,repositories}.test.ts + tests/domain/validation.test.ts (TM-N4, TM-N5)
-      - security-controls                   # ИН-004: infra/scripts/check-security-controls.sh (TM-N2 allowBackup=false, TM-N3 нет логирования реквизитов, TM-N4 usesCleartextTraffic=false)
-    artifacts: [sbom.spdx.json]
+      - security-controls                   # ИН-004/ИН-006: infra/scripts/check-security-controls.sh (TM-N2 allowBackup=false, TM-N3 нет логирования реквизитов, TM-N4 usesCleartextTraffic=false, TM-N8 нет QUERY_ALL_PACKAGES)
+      - playwright-install                  # ИН-006: npx playwright install --with-deps chromium
+      - e2e                                 # ИН-006: npm run test:e2e (tests/ui/*.e2e.spec.ts; КП-027, КП-028; включает сборку web-UI через pretest:e2e)
+    artifacts: [sbom.spdx.json, playwright-report]
 
   apk:                                      # только слияние в main
     needs: [quality]
@@ -71,14 +83,15 @@ jobs:
     steps:
       - download: "artifact app-release.apk → dist/ (actions/download-artifact)"
       - checksum: "sha256sum dist/app-release.apk → dist/app-release.sha256"
-      - publish: "softprops/action-gh-release@v2: tag v0.0.<run_number>, asset app-release.apk + app-release.sha256"
+      - publish: "softprops/action-gh-release@v2: tag v0.5.<run_number> (ИН-006: версия 0.5.x), asset app-release.apk + app-release.sha256"
     result: "GitHub Release с APK; постоянная ссылка releases/download/<tag>/app-release.apk"
     artifacts: [app-release.apk, app-release.sha256]
 
 artifacts:
-  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; публикуется как asset GitHub Release (tag v0.0.<run_number>), привязан к commit; постоянная ссылка releases/download/<tag>/app-release.apk; срок хранения artifact — 90 дней"
+  app-release.apk: "release-сборка, подписана ключом из GitHub Secrets; публикуется как asset GitHub Release (tag v0.5.<run_number>, ИН-006), привязан к commit; постоянная ссылка releases/download/<tag>/app-release.apk; срок хранения artifact — 90 дней"
   app-release.sha256: "контрольная сумма APK для проверки целостности при скачивании"
   sbom.spdx.json: "SPDX SBOM сборки; срок хранения 30 дней"
+  playwright-report: "HTML-отчёт Playwright e2e (ИН-006); сохраняется только при падении e2e; срок хранения 14 дней"
 
 secrets: # только имена; значения — в GitHub Secrets репозитория
   - ANDROID_KEYSTORE_BASE64

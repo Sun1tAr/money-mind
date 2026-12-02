@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Package visibility (Android 11+): узкий блок <queries> для листа PICK.
+         Перечисление ограничено этим намерением; полный доступ ко всем установленным
+         пакетам не запрашивается (F-04, TM-N8; ADR-002, contracts §5).
+         Режим «Банк» на package visibility не опирается: системный chooser видимостью
+         пакетов не ограничен, scheme bank в <queries> не объявляется (ADR-006, DEF-02). -->
+    <queries>
+        <!-- Лист PICK: приложения с точкой входа лаунчера (КП-020). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

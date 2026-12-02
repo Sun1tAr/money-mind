@@ -19,6 +19,13 @@
  *   ТР-013, КП-013, КП-014;
  * - прежнее поле-гиперссылка «Где оплачивать» удалено — КП-011.
  *
+ * ИН-006 (ЗД-027):
+ * - в режиме «Приложение» — поле «Приложение» (выбранное приложение или «Не выбрано»)
+ *   с кнопкой «Выбрать», открывающей лист PICK (`pick-sheet.js`); список приложений
+ *   приходит из `PaymentOpener.listInstalledApps` (системный, Q001); идентификатор
+ *   выбранного приложения сохраняется у счёта и предзаполняется при переоткрытии S3
+ *   (ТР-019, ТР-020; КП-020, КП-021).
+ *
  * Соответствие: КП-005, КП-006, КП-008..КП-011, КП-013, КП-014 (ИН-004),
  * КП-010/КП-012 (ИН-001, создание/правка), КП-008 (подписи дат от типа счёта —
  * «…поступления» для дохода, «…оплаты» для расхода). Тексты — UI-спецификация
@@ -27,6 +34,7 @@
  */
 import { openDeleteDialog } from './delete-dialog.js';
 import { openCategoryDialog } from './category-dialog.js';
+import { openPickSheet } from './pick-sheet.js';
 
 /* =========================================================================
    Вспомогательное
@@ -212,16 +220,46 @@ function initialPaymentMethod(account) {
 }
 
 /**
+ * Поле «Приложение» режима «Приложение» (НК-011; ТР-019, ТР-020): виджет-строка
+ * (иконка + имя выбранного приложения либо «Не выбрано») и кнопка «Выбрать»,
+ * открывающая лист PICK (`pick-sheet.js`). Идентификатор выбранного приложения
+ * хранится в скрытом поле `paymentValueApp` и попадает в `paymentValue` при сборе
+ * формы — он сохраняется у счёта и восстанавливается при переоткрытии S3 (КП-021).
+ * Список приложений — системный, собственного справочника нет (Q001).
+ * [UI-спецификация §3 S2/S3, §5; РШ-005, РШ-006]
+ */
+function appPickerField(appValue) {
+  const selected = appValue != null && String(appValue) !== '';
+  const name = selected ? escapeHtml(String(appValue)) : 'Не выбрано';
+  return `
+              <div class="b4-field" data-field="paymentApp">
+                <span class="b4-label">Приложение</span>
+                <div class="mm-inline">
+                  <span class="mm-app-display${selected ? '' : ' is-empty'}" data-app-display aria-live="polite">
+                    <svg class="b4-icon"><use href="#i-grid"/></svg>
+                    <span data-app-name>${name}</span>
+                  </span>
+                  <button class="b4-btn b4-btn--secondary b4-btn--s" type="button" data-pick-app aria-label="Выбрать приложение">
+                    <svg class="b4-icon"><use href="#i-plus"/></svg> Выбрать
+                  </button>
+                </div>
+                <input type="hidden" name="paymentValueApp" value="${selected ? escapeHtml(String(appValue)) : ''}">
+                <span class="b4-hint">Приложение запустится при нажатии кнопки-стрелки на карточке счёта.</span>
+              </div>`;
+}
+
+/**
  * Блок «Способ оплаты»: сегментированный переключатель трёх режимов и поле
- * реквизита под активный режим. Режим «Приложение» значения не хранит (пояснение
- * вместо поля). У дохода блок скрывается в `syncPayVisibility`. [РШ-004, РШ-011,
- * РШ-012; КП-008..КП-011]
+ * реквизита под активный режим. В режиме «Приложение» — поле выбора приложения
+ * (`appPickerField`, лист PICK). У дохода блок скрывается в `syncPayVisibility`.
+ * [РШ-004, РШ-005, РШ-011, РШ-012; КП-008..КП-011, КП-020]
  */
 function paymentField(account) {
   const method = initialPaymentMethod(account);
   const value = account && account.paymentValue ? String(account.paymentValue) : '';
   const linkValue = method === 'link' ? value : '';
   const bankValue = method === 'bank' ? value : '';
+  const appValue = method === 'app' ? value : '';
   const checked = (mode) => (method === mode ? ' checked' : '');
   const hidden = (mode) => (method === mode ? '' : ' hidden');
   return `
@@ -237,10 +275,7 @@ function paymentField(account) {
               <span class="b4-hint">Ссылка открывается во внешнем браузере или приложении.</span>
             </div>
             <div data-pay-input="app"${hidden('app')}>
-              <div class="b4-alert" role="note">
-                <svg class="b4-icon"><use href="#i-s-info"/></svg>
-                <div class="b4-alert__body"><div class="b4-alert__text">Оплата выполняется в приложении, установленном на этом устройстве.</div></div>
-              </div>
+              ${appPickerField(appValue)}
             </div>
             <div data-pay-input="bank"${hidden('bank')}>
               <input class="b4-input" id="f-paymentValueBank" name="paymentValueBank" type="text" inputmode="numeric" placeholder="Номер карты или телефона"${bankValue ? ` value="${escapeHtml(bankValue)}"` : ''}>
@@ -446,7 +481,8 @@ function showFormError(form, title = 'Не удалось сохранить', t
  * Собирает значения формы в доменный ввод (`amountMinor` — копейки).
  *
  * Способ оплаты: активный режим — `paymentMethod`; реквизит берётся из поля
- * активного режима (`link`/`bank`), у режима «Приложение» — пусто. [contracts §3;
+ * активного режима (`link`/`bank`/`app`), у режима «Приложение» — идентификатор
+ * выбранного приложения (`paymentValueApp`), пусто — приложение не выбрано. [contracts §3;
  * РШ-012]. Пустой реквизит в режиме «Ссылка» означает, что способ оплаты не задан
  * (`null`) — расход можно сохранить без реквизита, как прежде (КП-015); значение
  * режимов «Банк»/«Приложение» остаётся как выбрано (валидация пары — в `Validation`).
@@ -459,6 +495,7 @@ function collect(form) {
   const method = methodRadio ? methodRadio.value : 'link';
   let paymentValue = '';
   if (method === 'link') paymentValue = String(data.get('paymentValueLink') ?? '').trim();
+  else if (method === 'app') paymentValue = String(data.get('paymentValueApp') ?? '').trim();
   else if (method === 'bank') paymentValue = String(data.get('paymentValueBank') ?? '').trim();
   const paymentMethod = method === 'link' && paymentValue === '' ? '' : method;
   return {
@@ -553,6 +590,52 @@ export async function mountAccountForm(root, ctx) {
       methodRadio.addEventListener('change', () => syncPayMode(form));
     }
     syncPayMode(form);
+  }
+
+  // Поле «Приложение» (режим app): кнопка «Выбрать» открывает лист PICK со списком
+  // приложений системы (`PaymentOpener.listInstalledApps`); выбор обновляет поле и
+  // скрытый `paymentValueApp` (сохраняется у счёта, КП-020, КП-021). [ТР-019, ТР-020]
+  const paymentOpener = ctx.paymentOpener;
+  const appDisplay = view.querySelector('[data-app-display]');
+  const appValueInput = view.querySelector('input[name="paymentValueApp"]');
+  const pickButton = view.querySelector('[data-pick-app]');
+  if (pickButton && appValueInput) {
+    const listApps = () => (
+      paymentOpener && typeof paymentOpener.listInstalledApps === 'function'
+        ? paymentOpener.listInstalledApps()
+        : Promise.resolve([])
+    );
+    pickButton.addEventListener('click', () => {
+      openPickSheet({
+        listApps,
+        selectedId: appValueInput.value,
+        onSelect: (app) => {
+          appValueInput.value = app.id;
+          if (appDisplay) {
+            appDisplay.classList.remove('is-empty');
+            const nameEl = appDisplay.querySelector('[data-app-name]');
+            if (nameEl) nameEl.textContent = app.label;
+          }
+        },
+      });
+    });
+
+    // Предзаполнение названия выбранного приложения при переоткрытии S3: у счёта
+    // хранится только идентификатор (РШ-006), имя резолвим по системному списку;
+    // если список недоступен, остаётся идентификатор — выбор не теряется. [КП-021]
+    if (appValueInput.value !== '') {
+      const selectedId = appValueInput.value;
+      Promise.resolve()
+        .then(listApps)
+        .then((apps) => {
+          const found = Array.isArray(apps) ? apps.find((app) => app && app.id === selectedId) : null;
+          if (found && appDisplay) {
+            const nameEl = appDisplay.querySelector('[data-app-name]');
+            if (nameEl) nameEl.textContent = found.label;
+          }
+        })
+        .catch(() => { /* имя необязательно — остаётся идентификатор */ });
+    }
   }
 
   // D3 «Новая категория»: создание через CategoryService, категория сразу

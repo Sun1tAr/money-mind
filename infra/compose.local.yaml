@@ -38,3 +38,4 @@ services:
 
   # Сборка приложения ведётся вне Docker: npm (web-часть) и Gradle (APK) — см.
   # .github/workflows/ci.yml. Локальная БД-служба не нужна: хранилище — SQLite на устройстве.
+
