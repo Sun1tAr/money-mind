@@ -381,3 +381,4 @@
 | 2026-12-02T20:44:04Z | delivery-lead | H4b рев.3: approve (рекомендация), risk high, Security Champion required; C-01..C-06 | `docs/arch/ИН-006/H4b.md` |
 | 2026-12-02T20:46:47Z | reviewer | G6 банковского справочника: approve (0 блокеров; F-01..F-04 не блокируют) | `docs/reviews/ИН-006/ЗД-020-022-028-031.md` |
 | 2026-12-02T20:48:14Z | solution-ui | ДФ-003: прототип CHOOSE синхронизирован с ADR-008 (список банков из справочника; состояния) | `docs/ui/ИН-006/prototype/` |
+| 2026-12-02T21:00:47Z | project-manager | H4a-r4 approved (CHOOSE из справочника + состав банков); H4b-r3 approved (Delivery Lead + Security Champion; TM-N7/TM-N13) | `customer/approvals/ИН-006-H4b-r3.md` |

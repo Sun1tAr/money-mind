@@ -24,8 +24,8 @@
     "H5": { "status": "approved", "rev": 1, "at": "2026-12-02T11:28:39Z", "by": "PO", "record": "customer/decisions/ИН-006-H5.md" },
     "H2": { "status": "approved", "rev": 1, "at": "2026-12-02T11:38:27Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H2.md" },
     "H3": { "status": "approved", "rev": 1, "at": "2026-12-02T11:41:50Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H3.md" },
-    "H4a": { "status": "approved", "rev": 3, "at": "2026-12-02T11:59:35Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H4a-r3.md" },
-    "H4b": { "status": "approved", "rev": 2, "at": "2026-12-02T18:10:00Z", "by": "Delivery Lead (агент) + Security Champion", "record": "customer/approvals/ИН-006-H4b-r2.md" },
+    "H4a": { "status": "approved", "rev": 4, "at": "2026-12-03T00:00:00Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H4a-r4.md" },
+    "H4b": { "status": "approved", "rev": 3, "at": "2026-12-03T00:00:00Z", "by": "Delivery Lead (агент) + Security Champion", "record": "customer/approvals/ИН-006-H4b-r3.md" },
     "H6": { "status": "approved", "rev": 1, "at": "2026-12-02T18:36:18Z", "by": "заказчик", "record": "customer/approvals/ИН-006-H6.md" }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -49,5 +49,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-02T11:31:23Z",
-  "updated_at": "2026-12-02T20:42:29Z"
+  "updated_at": "2026-12-03T00:00:00Z"
 }
