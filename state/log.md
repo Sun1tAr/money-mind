@@ -251,3 +251,6 @@
 | 2026-12-02T07:40:00Z | заказчик | H4a approved: «принято» (прототип ИН-004 принят, ревизия 3) | `customer/approvals/ИН-004-H4a-r3.md` |
 | 2026-12-02T07:40:00Z | project-manager | H4a зафиксирован; `waiting_hitl` очищен; прогон G4a | `state/run.json` |
 | 2026-12-02T07:40:00Z | project-manager | G4a machine-verdict: `pass` (commit 3cd591f; H4a-r3); поток 2 → `solution_architecture` | `state/gates/ИН-004/G4a-3cd591f.json` |
+| 2026-12-02T07:50:00Z | solution-architecture | `solution_architecture`: arch, data-model v2 (actual_amount, CATEGORY, payment_method), ADR×4, STRIDE; РШ-007…017; `risk: high` (ПДн); Handoff принят | `docs/arch/ИН-004/`, `docs/tree.yaml` |
+| 2026-12-02T08:00:00Z | delivery-lead | H4b: `approve` (рекомендация), `risk: high`, Security Champion required; замечания F1–F4 (условия до G5/G6) | `docs/arch/ИН-004/H4b.md` |
+| 2026-12-02T08:00:00Z | project-manager | Views перегенерированы (`--check`=0, 61 узел); H4b поставлен: нужна подпись Security Champion (risk high) | `docs/arch/ИН-004/H4b.md` |
