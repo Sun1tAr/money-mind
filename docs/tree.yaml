@@ -904,3 +904,11 @@ nodes:
   test_refs:
   - КП-024
   sbom_ref: null
+- id: ИК-031
+  type: ИК
+  parent: ЗД-020
+  commit: c6223ee
+  test_refs:
+  - КП-021
+  - КП-024
+  sbom_ref: null
