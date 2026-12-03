@@ -63,8 +63,15 @@
       "reason": "back-translation вернул ТЗ.md:9 автору; исправление подтверждённого ТЗ потребовало бы нового G1 после 5/5 и нового H2. Процессное восстановление 1/1 уже использовано.",
       "evidence": "state/handoffs/ИН-002-back_translation-h2-r5-window.md",
       "requires": "Решение владельца студии по эскалации без обхода бюджетов и HITL."
+    },
+    {
+      "code": "gate_verifier_budget_path_mismatch",
+      "area": "scripts/gate-verify.py / бюджетный check G1",
+      "reason": "verifier ссылается на отсутствующий .opencode/skills/lean-context/gate-budgets.yaml вместо configs/gate-budgets.yaml; диагностируется инфраструктурной ролью.",
+      "evidence": "scripts/gate-verify.py:27,155-169,314; configs/gate-budgets.yaml",
+      "requires": "Диагностика cicd и решение заказчика/PO до исправления инструмента."
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T19:45:04Z"
+  "updated_at": "2026-12-03T20:42:25Z"
 }
