@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-002",
   "flow": 1,
-  "stage": "back_translation",
+  "stage": "understanding",
   "entry": "planned",
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
@@ -12,14 +12,14 @@
   "waiting_hitl": null,
   "gates": {
     "G1": {
-      "status": "passed",
+      "status": "not_run",
       "verdict": "state/gates/ИН-002/G1-a9eb3d3.json",
       "evidence": ["docs/initiatives/ИН-002/ТЗ.md", "customer/inbox.md"],
-      "loops": 5,
+      "loops": 6,
       "at": "2026-12-03T19:21:44Z"
     },
     "G2": {
-      "status": "passed",
+      "status": "not_run",
       "verdict": "state/gates/ИН-002/G2-e2a8a65.json",
       "evidence": ["customer/approvals/ИН-002-H2-r5.md"],
       "loops": 4,
@@ -60,18 +60,16 @@
     {
       "code": "gate_budget_exhausted",
       "area": "ИН-002 / understanding → back_translation → H3-r3",
-      "reason": "back-translation вернул ТЗ.md:9 автору; исправление подтверждённого ТЗ потребовало бы нового G1 после 5/5 и нового H2. Процессное восстановление 1/1 уже использовано.",
+      "reason": "Автор исправил ТЗ.md:9, шестой цикл G1 учтён по адресному разрешению; новый machine-вердикт для текущей редакции ТЗ и новый H2 ещё не получены. Процессное восстановление 1/1 ранее использовано.",
       "evidence": "state/handoffs/ИН-002-back_translation-h2-r5-window.md",
-      "requires": "Решение владельца студии по эскалации без обхода бюджетов и HITL."
-    },
-    {
-      "code": "gate_verifier_budget_path_mismatch",
-      "area": "scripts/gate-verify.py / бюджетный check G1",
-      "reason": "verifier ссылается на отсутствующий .opencode/skills/lean-context/gate-budgets.yaml вместо configs/gate-budgets.yaml; диагностируется инфраструктурной ролью.",
-      "evidence": "scripts/gate-verify.py:27,155-169,314; configs/gate-budgets.yaml",
-      "requires": "Диагностика cicd и решение заказчика/PO до исправления инструмента."
+      "requires": "Заказчик разрешил один проектный коммит перед G1. После коммита money-mind записать свежий machine-вердикт G1 для нового ТЗ; затем H2 и H3. Studio/verifier не коммитить.",
+      "decision": "customer/decisions/ИН-002-G1-extra-cycle.md",
+      "resume_decision": "customer/decisions/ИН-002-resume-targeted-verifier.md",
+      "commit_decision": "customer/decisions/ИН-002-project-commit-G1.md",
+      "diagnosis": "state/handoffs/ИН-002-cicd-G1-no-verifier-change.md",
+      "extra_budget": { "gate": "G1", "granted": 1, "used": 1, "base_used": 5 }
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T20:42:25Z"
+  "updated_at": "2026-12-03T22:05:45Z"
 }

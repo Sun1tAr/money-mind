@@ -13,5 +13,11 @@
 | ИН-002-H1-r3 | H1-r3: выбор Б для текста уведомлений Q011 | 2026-12-03 | answered | [ИН-002-H1-r3.md](ИН-002-H1-r3.md) |
 | ИН-002-H1-r4 | H1-r4: выбор варианта 1 для отдельного окна настроек | 2026-12-03 | answered | [ИН-002-H1-r4.md](ИН-002-H1-r4.md) |
 | ИН-002-blocked-change-authorization | Разрешение исправить замечание при BLOCKED, без снятия лимита G1 | 2026-12-03 | recorded | [ИН-002-blocked-change-authorization.md](ИН-002-blocked-change-authorization.md) |
+| ИН-002-verifier-repair | Исправление инструментальной проверки бюджета без коммита; не разрешает новый G1 | 2026-12-03 | recorded | [ИН-002-verifier-repair.md](ИН-002-verifier-repair.md) |
+| ИН-002-G1-extra-cycle | Целевой дополнительный цикл G1 для ИН-002, сверх использованных 5/5 | 2026-12-03 | approved | [ИН-002-G1-extra-cycle.md](ИН-002-G1-extra-cycle.md) |
+| ИН-002-stop-verifier-work | Остановить дальнейшие изменения verifier; продолжить проект без обхода гейтов | 2026-12-03 | recorded | [ИН-002-stop-verifier-work.md](ИН-002-stop-verifier-work.md) |
+| ИН-002-resume-targeted-verifier | Возобновить только адресную правку verifier для ИН-002/G1 без коммита | 2026-12-03 | approved | [ИН-002-resume-targeted-verifier.md](ИН-002-resume-targeted-verifier.md) |
+| ИН-002-cicd-edit-ask | Режим ask для edit двух точных путей роли cicd | 2026-12-03 | approved | [ИН-002-cicd-edit-ask.md](ИН-002-cicd-edit-ask.md) |
+| ИН-002-project-commit-G1 | Один коммит money-mind для редакции ТЗ перед свежим G1 | 2026-12-03 | approved | [ИН-002-project-commit-G1.md](ИН-002-project-commit-G1.md) |
 
 > Решения по закрытым ИН-001, ИН-003 и ИН-004 перенесены в `archive/ИН-001/decisions/`, `archive/ИН-003/decisions/` и `archive/ИН-004/decisions/`.
