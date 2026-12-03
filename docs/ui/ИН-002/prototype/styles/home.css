@@ -1,0 +1,286 @@
+/* =========================================================================
+   ИН-001 — экран S1 «Главный» (ЗД-006).
+   ИН-004 (ЗД-008): чип категории, фильтр по категориям, кнопка-стрелка способа оплаты.
+   Компоненты префикса mm-* (обоснование — UI-спецификация ИН-004 §5).
+   Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css).
+   ========================================================================= */
+
+/* [hidden] должен побеждать display:flex/grid компонентных классов
+   (панель фильтра, пустое состояние фильтра, блоки состояний). [прототип ИН-004] */
+[hidden] { display: none !important; }
+
+/* ---------- Плашка месяца [T-03, T-04] ---------- */
+.mm-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mm-month__title { font-size: 15px; font-weight: 700; }
+.mm-month__count { font-size: 13px; color: var(--text-muted); }
+
+/* ---------- Состояние «список»: вертикальные промежутки [T-03..T-10] ----------
+   Плашка месяца, карточки и кнопка показа подтверждённых — отдельные строки
+   сетки с шагом --space-3 (та же раскладка, что в прототипе). */
+[data-block="list"] { display: grid; gap: var(--space-3); }
+
+/* ---------- Список карточек ---------- */
+.mm-cards { display: grid; gap: var(--space-3); }
+
+/* ---------- Группа дня и заголовок дня [ТР-010, КП-010, U-09] ----------
+   Над каждой группой карточек одного дня — заголовок с датой дня месяцем
+   целым словом («5 ноября»). Группа — строки сетки: заголовок и карточки. */
+.mm-day { display: grid; gap: var(--space-2); }
+.mm-day-heading {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Заголовок дня скрывается, если все карточки дня скрыты (подтверждены). [КП-010, РШ-018] */
+[data-block="list"][data-hide-done="1"] .mm-day[data-all-done="1"] { display: none; }
+
+/* ---------- Карточка счёта (UI §3 S1, РШ-002) ---------- */
+.mm-card {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 0;
+}
+.mm-card::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.mm-card__main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  cursor: pointer;
+  text-align: left;
+}
+.mm-card__main:hover .mm-card__title { color: var(--interactive-text); }
+.mm-card__title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  line-height: var(--lh-ui);
+  overflow-wrap: anywhere;
+}
+.mm-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-small);
+  line-height: 18px;
+  color: var(--text-muted);
+}
+.mm-card__side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Сумма со знаком [T-07] */
+.mm-amount {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- ИН-004. Чип категории на карточке (НК-003, РШ-002) ---------- */
+.mm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease),
+    border-color var(--dur-hover) var(--ease);
+}
+.mm-chip:hover { background: var(--surface-3); color: var(--text); }
+.mm-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.mm-chip.is-active {
+  background: var(--interactive-soft);
+  border-color: var(--interactive);
+  color: var(--interactive-text);
+}
+.mm-chip--sm { height: 20px; padding: 0 8px; font-size: 11px; cursor: default; }
+.mm-chip--sm:hover { background: var(--surface-2); color: var(--text-secondary); }
+.mm-card__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+/* ---------- ИН-004. Фильтр по категориям (НК-003, РШ-003, КП-007) ---------- */
+.mm-filter-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.mm-filter-row .mm-filter-toggle { justify-self: auto; }
+.mm-filter-toggle { justify-self: start; }
+.mm-filter-toggle.is-active { color: var(--interactive-text); }
+.mm-filter { display: grid; gap: 6px; }
+.mm-filter__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.mm-filter__label .b4-icon { width: 14px; height: 14px; }
+.mm-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mm-filter-empty { padding: var(--space-8) var(--space-4); }
+
+/* ---------- ИН-006. Лист CHOOSE: список банков из справочника (ЗД-028, ADR-008) ----------
+   Тот же компонент строки списка (mm-applist, form.css), что и в листе PICK;
+   у приложения банка — акцентный фон иконки. Неустановленный банк неактивен с видимой
+   текстовой подсказкой (состояние не передаётся одним цветом, UI §6). Только токены ДС. */
+.mm-applist__icon--bank { background: var(--accent-soft); color: var(--accent-text); }
+.mm-banklist .mm-applist__name { display: grid; gap: 2px; }
+.mm-banklist .mm-applist__item[disabled] { cursor: not-allowed; opacity: 0.65; }
+.mm-banklist .mm-applist__item[disabled]:hover { background: var(--surface-2); }
+.mm-applist__hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.mm-bank-missing { justify-self: stretch; }
+
+/* ---------- ИН-004. Кнопка-стрелка способа оплаты на карточке (ТР-011, КП-012) ----------
+   Синяя круглая кнопка-стрелка того же размера, что и подтверждение, слева от него
+   под суммой. Порядок обхода: способ оплаты, затем подтверждение. [UI §6] */
+.mm-card__actions { display: inline-flex; align-items: center; gap: 6px; }
+.mm-payjump { flex: none; }
+
+/* ---------- Варианты по типу и состоянию [ТР-004, КП-006] ---------- */
+/* Входящий — синий */
+.mm-card--in {
+  background: var(--interactive-soft);
+  border-color: color-mix(in srgb, var(--interactive) 28%, transparent);
+}
+.mm-card--in::before { background: var(--interactive); }
+.mm-card--in .mm-amount { color: var(--interactive-text); }
+
+/* Исходящий — оранжевый */
+.mm-card--out {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.mm-card--out::before { background: var(--accent); }
+.mm-card--out .mm-amount { color: var(--accent-text); }
+
+/* Подтверждённый — серый */
+.mm-card[data-done="1"] { background: var(--surface-2); border-color: var(--border); }
+.mm-card[data-done="1"]::before { background: var(--navy-300); }
+.mm-card[data-done="1"] .mm-card__title { color: var(--text-secondary); }
+.mm-card[data-done="1"] .mm-amount { color: var(--text-muted); }
+
+/* Круглая кнопка подтверждения справа [РШ-003] */
+.mm-confirm { flex: none; align-self: center; }
+.mm-card[data-done="1"] .mm-confirm { display: none; }
+
+/* Метка «Оплачено»/«Получено» [T-08] */
+.mm-done-badge { display: none; }
+.mm-card[data-done="1"] .mm-done-badge { display: inline-flex; }
+
+/* Скрытие подтверждённых по умолчанию [ТР-006, КП-008] */
+[data-block="list"][data-hide-done="1"] .mm-card[data-done="1"] { display: none; }
+
+/* ---------- Пустое / загрузка / успех ---------- */
+.mm-empty {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+}
+.mm-empty__title { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+.mm-empty__text {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 21px;
+  max-width: 30ch;
+}
+
+.mm-skel-card {
+  display: flex;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.mm-skel-card__main { flex: 1; display: grid; gap: 8px; }
+.mm-skel-card .b4-skeleton--circle { width: 40px; height: 40px; flex: none; }
+.mm-skel-card__main .b4-skeleton:first-child { width: 60%; }
+.mm-skel-card__main .b4-skeleton:last-child { width: 35%; }
+
+.mm-error-actions { margin-top: var(--space-4); display: flex; gap: var(--space-3); }
+
+.mm-success {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+}
+.mm-success__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+}
+.mm-success__icon .b4-icon { width: 40px; height: 40px; }
+
+/* ---------- Тултипы у края экрана (UI §7) ----------
+   Плашка не выходит за рамку: у верхних кнопок открывается вниз и прижимается
+   к правому краю; у FAB — с выравниванием вправо. */
+.mm-tip-below::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: translate(0, -4px);
+}
+.mm-tip-below:hover::after,
+.mm-tip-below:focus-visible::after { transform: translate(0, 0); }
+
+.mm-tip-end::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.mm-tip-end:hover::after,
+.mm-tip-end:focus-visible::after { transform: translate(0, 0); }
+
+/* ---------- ИН-006. Диалог «О приложении»: название и версия сборки ----------
+   Тот же компонент b4-modal, что и лист CHOOSE. Тексты — только токенами ДС. */
+.mm-about__name {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: 700;
+}
+.mm-about__version {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,223 @@
+/* =========================================================================
+   Прототип ИН-002 «Напоминания и уведомления по счетам».
+   Только токены дизайн-системы B⁴e Старт (ds/tokens.css).
+   Производные цвета подсветки карточки — color-mix из токенов (--red-50,
+   --red-300, --red-500); собственных HEX/шрифтов нет.
+   ========================================================================= */
+
+/* ---------- Демонстрационная раскладка (вне реального приложения) ---------- */
+.proto {
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-start;
+  padding: var(--space-6);
+  min-height: 100vh;
+  background: var(--bg-subtle);
+  font-family: var(--font-sans);
+}
+.proto-panel {
+  width: 320px;
+  flex: none;
+  display: grid;
+  gap: var(--space-3);
+  position: sticky;
+  top: var(--space-6);
+}
+.proto-panel__card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+.proto-panel__title {
+  font-size: var(--fs-overline);
+  line-height: var(--lh-overline);
+  font-weight: 700;
+  letter-spacing: var(--ls-overline);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.proto-btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.proto-btnrow .b4-btn.is-active { background: var(--interactive-soft); color: var(--interactive-soft-text); }
+.proto-hint { font-size: var(--fs-small); line-height: 18px; color: var(--text-muted); }
+.proto-hint code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface-2);
+  border-radius: var(--radius-xs);
+  padding: 1px 4px;
+}
+
+/* ---------- Рамка устройства (телефон 390×844) ---------- */
+.proto-device {
+  width: 390px;
+  height: 844px;
+  flex: none;
+  background: var(--bg);
+  border: 6px solid var(--navy-900);
+  border-radius: 36px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow-3);
+  display: flex;
+  flex-direction: column;
+}
+.proto-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 var(--space-4);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.proto-device .app-shell { min-height: 0; height: 100%; }
+.proto-device .view { min-height: 100%; }
+.proto-device .app-fab { position: absolute; }
+
+/* ---------- S1. Подсветка карточки по датам (ТР-011…ТР-013) ----------
+   --p: 0 — планируемая дата (нежно-розовый, --red-50);
+   --p: 1 — крайняя и после неё (красно-алый, --red-300/--red-500).
+   Цвет не зависит от режима уведомлений. Статус не передаётся одним цветом:
+   на карточке всегда видны даты (планируемая и крайняя). */
+.mm-card--due {
+  --p: 0;
+  background: color-mix(in srgb, var(--red-300) calc(var(--p) * 100%), var(--red-50));
+  border-color: color-mix(in srgb, var(--red-500) 30%, transparent);
+}
+.mm-card--due::before {
+  background: color-mix(in srgb, var(--red-500) calc(var(--p) * 100%), var(--red-300));
+}
+.mm-card--due .mm-amount { color: var(--navy-900); }
+
+/* Подсветка карточки, к которой привёл переход из уведомления (КП-010, ТР-010). */
+.mm-card--highlight {
+  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--interactive);
+  outline-offset: 1px;
+}
+
+/* Аннотация-дата сценария над карточкой (только в прототипе). */
+.mm-scenario-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------- S2. Окно настроек ---------- */
+.b4-modal.mm-settings { max-width: 360px; }
+.mm-settings__body { display: grid; gap: var(--space-5); }
+.mm-settings__section { display: grid; gap: var(--space-3); }
+.mm-settings__legend {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-overline);
+}
+.mm-settings__about { display: grid; gap: 2px; }
+.mm-settings__about-name { font-size: var(--fs-ui); font-weight: 700; }
+.mm-settings__about-ver { color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.mm-radio-group { display: grid; gap: var(--space-3); }
+.mm-radio-row { display: flex; align-items: flex-start; gap: var(--space-2); }
+.mm-radio-row .b4-choice { flex: 1; }
+.mm-mode-tip { display: grid; gap: 2px; }
+
+/* Кнопка «i» в кружочке рядом со списком режимов (ТР-009). */
+.mm-i-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--interactive-text);
+  background: var(--interactive-soft);
+  color: var(--interactive-text);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+.mm-i-btn:hover { background: var(--interactive-soft-hover); }
+.mm-i-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.mm-i-btn .b4-icon { width: 16px; height: 16px; }
+
+/* Пояснение режимов (S3). */
+.mm-modes-list { display: grid; gap: var(--space-3); }
+.mm-modes-item { display: grid; gap: 2px; }
+.mm-modes-item__name { font-size: var(--fs-ui); font-weight: 700; }
+.mm-modes-item__text { font-size: 14px; line-height: 21px; color: var(--text-secondary); }
+
+/* ---------- S4. Уведомления (симуляция системных поверхностей) ---------- */
+.proto-notifs { display: grid; gap: var(--space-4); }
+.proto-notif {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.proto-notif__caption {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--divider);
+}
+.proto-notif__stage { padding: var(--space-5) var(--space-4); }
+.proto-notif--locked .proto-notif__stage { background: var(--surface-brand, var(--navy-900)); }
+.proto-notif--shade .proto-notif__stage { background: var(--gradient-light); }
+
+/* Карточка уведомления ОС. */
+.proto-ncard {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-2);
+  padding: var(--space-3);
+  display: grid;
+  gap: 4px;
+  max-width: 340px;
+}
+.proto-ncard__app {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.proto-ncard__app .b4-icon { width: 14px; height: 14px; }
+.proto-ncard__title { font-size: var(--fs-ui); font-weight: 700; }
+.proto-ncard__names { font-size: 14px; line-height: 20px; color: var(--text-secondary); }
+.proto-ncard__amount { font-size: var(--fs-ui); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--navy-900); }
+.proto-hide-amount { color: var(--text-muted); font-style: normal; }
+
+/* Служебные плашки состояний внутри прототипа. */
+.proto-banner {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  line-height: 20px;
+}
+.proto-banner--warn { background: var(--warning-soft); color: var(--text); }
+.proto-banner--info { background: var(--info-soft); color: var(--text); }
+.proto-banner .b4-icon { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.proto-annot {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: var(--space-2);
+}
+
+[hidden] { display: none !important; }
