@@ -484,3 +484,4 @@
 | 2026-12-03T19:28:15Z | заказчик | H2-r5: на прямой вопрос ответил «Да, подтверждаю»; оба исходных ответа сохранены дословно | `customer/approvals/ИН-002-H2-r5.md` |
 | 2026-12-03T19:28:15Z | project-manager | H2-r5 approved и `waiting_hitl` снят; следующий шаг – G2 verifier и обновление обратного перевода перед H3-r3 | `state/run.json` |
 | 2026-12-03T19:28:59Z | project-manager | G2 pass на commit e2a8a65, H2-r5 подтверждён; обратный перевод передан на точечную сверку перед H3-r3 | `state/gates/ИН-002/G2-e2a8a65.json`, `state/packets/ИН-002-back_translation-h2-r5-window.md` |
+| 2026-12-03T19:31:29Z | back-translation | readers.md уточнён по H2-r5; RETURN_TO_UNDERSTANDING: во вступлении ТЗ строка 9 утверждает, что менялись лишь пометки H2-r4, хотя изменены §2/§4 и H2-r5 подтверждён; Handoff принят формально | `state/handoffs/ИН-002-back_translation-h2-r5-window.md`, `docs/initiatives/ИН-002/readers.md` |
