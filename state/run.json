@@ -3,27 +3,34 @@
   "project": "money-mind",
   "initiative": "ИН-002",
   "flow": 1,
-  "stage": "understanding",
+  "stage": "back_translation",
   "entry": "planned",
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "blocked",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {
     "G1": {
-      "status": "not_run",
-      "verdict": "state/gates/ИН-002/G1-a9eb3d3.json",
+      "status": "passed",
+      "verdict": "state/gates/ИН-002/G1-93e8a86.json",
       "evidence": ["docs/initiatives/ИН-002/ТЗ.md", "customer/inbox.md"],
       "loops": 6,
-      "at": "2026-12-03T19:21:44Z"
+      "at": "2026-12-03T22:07:16Z"
     },
     "G2": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-002/G2-93e8a86.json",
+      "evidence": ["customer/approvals/ИН-002-H2-r6.md"],
+      "loops": 5,
+      "at": "2026-12-03T22:10:38Z"
+    },
+    "G3": {
       "status": "not_run",
-      "verdict": "state/gates/ИН-002/G2-e2a8a65.json",
-      "evidence": ["customer/approvals/ИН-002-H2-r5.md"],
-      "loops": 4,
-      "at": "2026-12-03T19:28:59Z"
+      "verdict": null,
+      "evidence": ["docs/initiatives/ИН-002/readers.md", "customer/approvals/ИН-002-H3-r3.md"],
+      "loops": 0,
+      "at": null
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -37,17 +44,19 @@
     },
     "H2": {
       "status": "approved",
-      "rev": 5,
-      "at": "2026-12-03T19:28:15Z",
+      "rev": 6,
+      "at": "2026-12-03T22:09:54Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-002-H2-r5.md"
+      "record": "customer/approvals/ИН-002-H2-r6.md",
+      "previous_record": "customer/approvals/ИН-002-H2-r5.md"
     },
     "H3": {
-      "status": "revision_requested",
-      "rev": 2,
-      "at": "2026-12-03T19:06:09Z",
+      "status": "approved",
+      "rev": 3,
+      "at": "2026-12-03T22:17:01Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-002-H3-r2.md"
+      "record": "customer/approvals/ИН-002-H3-r3.md",
+      "previous_record": "customer/approvals/ИН-002-H3-r2.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 1 },
@@ -56,20 +65,18 @@
   "release": null,
   "risk": null,
   "break": null,
-  "blockers": [
+  "blockers": [],
+  "budget_extensions": [
     {
-      "code": "gate_budget_exhausted",
-      "area": "ИН-002 / understanding → back_translation → H3-r3",
-      "reason": "Автор исправил ТЗ.md:9, шестой цикл G1 учтён по адресному разрешению; новый machine-вердикт для текущей редакции ТЗ и новый H2 ещё не получены. Процессное восстановление 1/1 ранее использовано.",
-      "evidence": "state/handoffs/ИН-002-back_translation-h2-r5-window.md",
-      "requires": "Заказчик разрешил один проектный коммит перед G1. После коммита money-mind записать свежий machine-вердикт G1 для нового ТЗ; затем H2 и H3. Studio/verifier не коммитить.",
+      "gate": "G1",
+      "initiative": "ИН-002",
+      "base_limit": 5,
+      "granted": 1,
+      "used": 1,
       "decision": "customer/decisions/ИН-002-G1-extra-cycle.md",
-      "resume_decision": "customer/decisions/ИН-002-resume-targeted-verifier.md",
-      "commit_decision": "customer/decisions/ИН-002-project-commit-G1.md",
-      "diagnosis": "state/handoffs/ИН-002-cicd-G1-no-verifier-change.md",
-      "extra_budget": { "gate": "G1", "granted": 1, "used": 1, "base_used": 5 }
+      "verdict": "state/gates/ИН-002/G1-93e8a86.json"
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T22:05:45Z"
+  "updated_at": "2026-12-03T22:22:30Z"
 }
