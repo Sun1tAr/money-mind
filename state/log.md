@@ -426,3 +426,5 @@
 | 2026-12-03T11:37:48Z | project-manager | H2 закрыт как запрос ревизии без согласия на ТЗ; шаг возвращён understanding; G1 для нового commit подлежит повторной проверке до H2-r2 | `state/run.json` |
 | 2026-12-03T11:43:35Z | understanding | H2 revision: ТЗ-r1 сохранена, черновик ТЗ обновлён (12:00, значок i), сформулирован ответ об «оплате», открыт вопрос Q009 о метрике; Handoff принят формально | `state/handoffs/ИН-002-understanding-h2-revision.md`, `customer/inbox.md` |
 | 2026-12-03T11:44:23Z | project-manager | G1 machine-verdict: fail (commit 8704b6d, `inbox_no_high`, loops 2/5); H1-r2 поставлен заказчику по ИН-002-Q009; H2-r2 до ответа не начинается | `state/gates/ИН-002/G1-8704b6d.json`, `customer/inbox.md` |
+| 2026-12-03T11:47:15Z | заказчик | Ответ Q009: метрики внедрения данной функциональности не измерять; дополнительных замечаний к ТЗ не заявил | `customer/decisions/ИН-002-H1-r2.md` |
+| 2026-12-03T11:47:15Z | project-manager | H1-r2 отвечен, Q009 удалён из inbox после дословной фиксации; `waiting_hitl` снят для правки ТЗ автором и повторного G1; H2-r2 ещё не одобрен | `state/run.json`, `customer/inbox.md` |

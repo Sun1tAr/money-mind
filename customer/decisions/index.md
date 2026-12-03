@@ -8,5 +8,6 @@
 | ИН-002-H1-partial | H1: ответы Q005, Q006, Q008 | 2026-12-03 | recorded | [ИН-002-H1-partial.md](ИН-002-H1-partial.md) |
 | ИН-002-H1-partial-r2 | H1: ответы Q001, Q003 | 2026-12-03 | recorded | [ИН-002-H1-partial-r2.md](ИН-002-H1-partial-r2.md) |
 | ИН-002-H1-answers | H1: ответы Q002, Q004, Q007; вопросы закрыты | 2026-12-03 | answered | [ИН-002-H1-answers.md](ИН-002-H1-answers.md) |
+| ИН-002-H1-r2 | H1-r2: ответ Q009 о метриках | 2026-12-03 | answered | [ИН-002-H1-r2.md](ИН-002-H1-r2.md) |
 
 > Решения по закрытым ИН-001, ИН-003 и ИН-004 перенесены в `archive/ИН-001/decisions/`, `archive/ИН-003/decisions/` и `archive/ИН-004/decisions/`.

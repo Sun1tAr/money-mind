@@ -8,14 +8,8 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "waiting_human",
-  "waiting_hitl": {
-    "id": "H1",
-    "who": "заказчик",
-    "record": "customer/decisions/ИН-002-H1-r2.md",
-    "rev": 2,
-    "asked_at": "2026-12-03T11:44:23Z"
-  },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "failed",
@@ -28,9 +22,9 @@
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
     "H1": {
-      "status": "waiting",
+      "status": "answered",
       "rev": 2,
-      "at": "2026-12-03T11:44:23Z",
+      "at": "2026-12-03T11:47:15Z",
       "by": "заказчик",
       "record": "customer/decisions/ИН-002-H1-r2.md"
     },
@@ -50,5 +44,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T11:44:23Z"
+  "updated_at": "2026-12-03T11:47:15Z"
 }
