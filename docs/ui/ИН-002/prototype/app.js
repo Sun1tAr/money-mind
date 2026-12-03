@@ -58,6 +58,16 @@
   /* ---------- Пояснение режимов (S3) ---------- */
   function openModes() { $('#dlg-modes').showModal(); }
 
+  /* ---------- Тема прототипа (демонстрация палитры, не функция приложения) ---------- */
+  function syncDemoTheme() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    $$('[data-demo-theme]').forEach(function (b) {
+      b.textContent = dark ? 'Тема прототипа: тёмная' : 'Тема прототипа: светлая';
+      b.setAttribute('data-tooltip', 'Демонстрация палитры прототипа, а не настройка приложения');
+      b.setAttribute('aria-label', 'Демонстрация темы прототипа');
+    });
+  }
+
   /* ---------- Уведомления (S4) ---------- */
   var TEXTS = {
     out: { plan: 'счета не оплачены', mid: 'счета не оплачены', due: 'счета не оплачены',
@@ -122,6 +132,11 @@
     if ((el = event.target.closest('[data-state]'))) { showHomeState(el.getAttribute('data-state')); return; }
     if (event.target.closest('[data-open-settings]')) { openSettings(); return; }
     if (event.target.closest('[data-open-modes]')) { openModes(); return; }
+    if (event.target.closest('[data-demo-theme]')) {
+      var root = document.documentElement;
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      syncDemoTheme(); return;
+    }
     if (event.target.closest('[data-save-settings]')) { saveSettings(); return; }
 
     if ((el = event.target.closest('[data-dir]'))) {
@@ -178,5 +193,6 @@
     // В прототипе показаны все цветовые состояния, поэтому подтверждённые не скрыты.
     $('[data-block="list"]').setAttribute('data-hide-done', '0');
     renderNotifs();
+    syncDemoTheme();
   });
 })();

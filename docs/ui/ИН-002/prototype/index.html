@@ -60,10 +60,11 @@
     </div>
 
     <div class="proto-panel__card">
-      <span class="proto-panel__title">Тема</span>
+      <span class="proto-panel__title">Тема (демонстрация прототипа)</span>
       <div class="proto-btnrow">
-        <button class="b4-btn b4-btn--soft b4-btn--s" data-theme-toggle>Светлая / тёмная</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-demo-theme>Тема прототипа: светлая</button>
       </div>
+      <p class="proto-hint">Переключатель проверяет контраст палитры на обеих темах; это не настройка приложения — ИН-002 тёмную тему не добавляет.</p>
       <p class="proto-hint">Запуск: <code>docker compose -f infra/compose.local.yaml --profile prototype up</code>,
         адрес <code>http://localhost:8080/ИН-002/prototype/</code></p>
     </div>
@@ -188,7 +189,7 @@
                     <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
                   </span>
                 </article>
-                <p class="proto-annot"><span class="mm-scenario-tag">в окне 10–15</span> линейно к красно-алому (здесь ~40%)</p>
+                <p class="proto-annot"><span class="mm-scenario-tag">в окне 10–15</span> обводка линейно к красно-алой (здесь ~40%), без заливки</p>
               </div>
 
               <div class="mm-day">
@@ -206,7 +207,7 @@
                     <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
                   </span>
                 </article>
-                <p class="proto-annot"><span class="mm-scenario-tag">крайняя дата</span> красно-алый</p>
+                <p class="proto-annot"><span class="mm-scenario-tag">крайняя дата</span> обводка красно-алая</p>
 
                 <article class="mm-card mm-card--due" style="--p:1" data-id="a5" data-type="out" data-done="0" data-amount-minor="1500000">
                   <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Подписка»">
@@ -221,7 +222,7 @@
                     <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
                   </span>
                 </article>
-                <p class="proto-annot"><span class="mm-scenario-tag">после крайней</span> остаётся красно-алым до подтверждения</p>
+                <p class="proto-annot"><span class="mm-scenario-tag">после крайней</span> обводка красно-алая до подтверждения</p>
 
                 <article class="mm-card mm-card--out" data-id="a6" data-type="out" data-done="1" data-amount-minor="320000">
                   <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Коммуналка»">
