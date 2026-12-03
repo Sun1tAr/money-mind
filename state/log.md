@@ -424,3 +424,4 @@
 | 2026-12-03T11:28:55Z | project-manager | G1 machine-verdict: pass (commit 450a7db, loops 1/5); H2 поставлен заказчику для согласования ТЗ ИН-002 | `state/gates/ИН-002/G1-450a7db.json`, `docs/initiatives/ИН-002/ТЗ.md` |
 | 2026-12-03T11:37:48Z | заказчик | H2: запрошены время по умолчанию 12:00, значок i с описаниями режимов, уточнение смысла «оплаты» и позиция о метрике; ТЗ не подтверждено | `customer/approvals/ИН-002-H2.md` |
 | 2026-12-03T11:37:48Z | project-manager | H2 закрыт как запрос ревизии без согласия на ТЗ; шаг возвращён understanding; G1 для нового commit подлежит повторной проверке до H2-r2 | `state/run.json` |
+| 2026-12-03T11:43:35Z | understanding | H2 revision: ТЗ-r1 сохранена, черновик ТЗ обновлён (12:00, значок i), сформулирован ответ об «оплате», открыт вопрос Q009 о метрике; Handoff принят формально | `state/handoffs/ИН-002-understanding-h2-revision.md`, `customer/inbox.md` |
