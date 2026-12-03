@@ -8,15 +8,21 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": {
+    "id": "H2",
+    "who": "заказчик",
+    "record": "customer/approvals/ИН-002-H2-r5.md",
+    "rev": 5,
+    "asked_at": "2026-12-03T19:21:44Z"
+  },
   "gates": {
     "G1": {
       "status": "passed",
-      "verdict": "state/gates/ИН-002/G1-550ca14.json",
+      "verdict": "state/gates/ИН-002/G1-a9eb3d3.json",
       "evidence": ["docs/initiatives/ИН-002/ТЗ.md", "customer/inbox.md"],
-      "loops": 4,
-      "at": "2026-12-03T15:27:11Z"
+      "loops": 5,
+      "at": "2026-12-03T19:21:44Z"
     },
     "G2": {
       "status": "passed",
@@ -36,11 +42,11 @@
       "record": "customer/decisions/ИН-002-H1-r4.md"
     },
     "H2": {
-      "status": "approved",
-      "rev": 4,
-      "at": "2026-12-03T17:22:34Z",
+      "status": "waiting",
+      "rev": 5,
+      "at": "2026-12-03T19:21:44Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-002-H2-r4.md"
+      "record": "customer/approvals/ИН-002-H2-r5.md"
     },
     "H3": {
       "status": "revision_requested",
@@ -58,5 +64,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T19:17:54Z"
+  "updated_at": "2026-12-03T19:21:44Z"
 }
