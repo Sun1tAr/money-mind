@@ -545,3 +545,6 @@
 | 2026-12-03T23:02:50Z | заказчик | H3-r4 approved: «да» (обратный перевод после правок §3 подтверждён) | `customer/approvals/ИН-002-H3-r4.md` |
 | 2026-12-03T23:02:50Z | project-manager | H3-r4 зафиксирован; `waiting_hitl` снят; прогон G3 | `state/run.json` |
 | 2026-12-03T23:03:08Z | project-manager | G3 machine/human-verdict `pass` (commit 44fc707, бюджет 3/3, H3-r4); flow 1 → `requirements` (регистр текстов) | `state/gates/ИН-002/G3-44fc707.json`, `state/run.json` |
+| 2026-12-03T23:06:00Z | requirements | ТР-002/004 и КП-002/004 приведены к редакции §3 (заглавные буквы); views регенерированы; Handoff принят | `docs/tree.yaml` |
+| 2026-12-03T23:09:00Z | solution-ui | UI rev2: тексты с заглавной буквы, удалены кнопка «i»/S3 и диалог подтверждения; РШ-003 обновлён; прототип HTTP 200; Handoff принят | `docs/ui/ИН-002/`, `docs/tree.yaml` |
+| 2026-12-03T23:09:06Z | project-manager | Поставлен H4a-r2 заказчику (повторная проверка прототипа) | `customer/README.md`, `state/run.json` |
