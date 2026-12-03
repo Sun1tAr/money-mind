@@ -428,3 +428,4 @@
 | 2026-12-03T11:44:23Z | project-manager | G1 machine-verdict: fail (commit 8704b6d, `inbox_no_high`, loops 2/5); H1-r2 поставлен заказчику по ИН-002-Q009; H2-r2 до ответа не начинается | `state/gates/ИН-002/G1-8704b6d.json`, `customer/inbox.md` |
 | 2026-12-03T11:47:15Z | заказчик | Ответ Q009: метрики внедрения данной функциональности не измерять; дополнительных замечаний к ТЗ не заявил | `customer/decisions/ИН-002-H1-r2.md` |
 | 2026-12-03T11:47:15Z | project-manager | H1-r2 отвечен, Q009 удалён из inbox после дословной фиксации; `waiting_hitl` снят для правки ТЗ автором и повторного G1; H2-r2 ещё не одобрен | `state/run.json`, `customer/inbox.md` |
+| 2026-12-03T11:49:26Z | understanding | Дельта Q009: решение «метрики внедрения не измеряем» отражено в черновике ТЗ; Handoff принят формально; G1 передан verifier | `docs/initiatives/ИН-002/ТЗ.md`, `state/handoffs/ИН-002-understanding-metric-q009.md` |
