@@ -8,8 +8,14 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": {
+    "id": "H3",
+    "who": "заказчик",
+    "record": "customer/approvals/ИН-002-H3.md",
+    "rev": 1,
+    "asked_at": "2026-12-03T17:24:58Z"
+  },
   "gates": {
     "G1": {
       "status": "passed",
@@ -41,6 +47,13 @@
       "at": "2026-12-03T17:22:34Z",
       "by": "заказчик",
       "record": "customer/approvals/ИН-002-H2-r4.md"
+    },
+    "H3": {
+      "status": "waiting",
+      "rev": 1,
+      "at": "2026-12-03T17:24:58Z",
+      "by": "заказчик",
+      "record": "customer/approvals/ИН-002-H3.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -51,5 +64,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T17:23:12Z"
+  "updated_at": "2026-12-03T17:24:58Z"
 }
