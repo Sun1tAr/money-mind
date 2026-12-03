@@ -1,7 +1,8 @@
 /* =========================================================================
    Прототип ИН-002 — интерактив.
    Переключение экранов и состояний, окно настроек (шестерёнка), пояснение
-   режимов («i»), чек-бокс суммы, симуляция поверхностей уведомлений.
+   режимов рядом с выбором, чек-бокс суммы, симуляция поверхностей уведомлений,
+   подтверждение одним тапом по карточке (без диалога).
    Зависит от ds/ds.js (тема, закрытие диалогов по [data-close], тосты).
    ========================================================================= */
 (function () {
@@ -55,9 +56,6 @@
     renderNotifs();
   }
 
-  /* ---------- Пояснение режимов (S3) ---------- */
-  function openModes() { $('#dlg-modes').showModal(); }
-
   /* ---------- Тема прототипа (демонстрация палитры, не функция приложения) ---------- */
   function syncDemoTheme() {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -70,9 +68,9 @@
 
   /* ---------- Уведомления (S4) ---------- */
   var TEXTS = {
-    out: { plan: 'счета не оплачены', mid: 'счета не оплачены', due: 'счета не оплачены',
+    out: { plan: 'Счета не оплачены', mid: 'Счета не оплачены', due: 'Счета не оплачены',
            names: 'Интернет, Подписка', amount: 'Сумма: − 16 000 ₽' },
-    in:  { plan: 'вы получили поступления?', mid: 'вы получили поступления?', due: 'вы еще не получили?',
+    in:  { plan: 'Вы получили поступления?', mid: 'Вы получили поступления?', due: 'Вы еще не получили?',
            names: 'Зарплата, Перевод от Ивана', amount: 'Сумма: + 67 000 ₽' }
   };
 
@@ -94,28 +92,12 @@
     $$('[data-ncard-hidden]').forEach(function (el) { el.hidden = showAmount; });
   }
 
-  /* ---------- Подтверждение (D2) ---------- */
-  function openConfirm(card) {
+  /* ---------- Подтверждение — один тап по карточке, без диалога (КП-003/005/010) ---------- */
+  function confirmCard(card) {
     var type = card.getAttribute('data-type');
-    var title = $('.mm-card__title', card).textContent;
-    var label = type === 'in' ? 'Подтвердить получение по счёту «' + title + '»?' : 'Подтвердить оплату счёта «' + title + '»?';
-    $('[data-confirm-title]').textContent = label;
-    var dlg = $('#dlg-confirm');
-    dlg.dataset.cardId = card.getAttribute('data-id');
-    dlg.dataset.type = type;
-    dlg.showModal();
-  }
-
-  function confirmOk() {
-    var dlg = $('#dlg-confirm');
-    var id = dlg.dataset.cardId;
-    var card = $('#view-home .mm-card[data-id="' + id + '"]');
-    dlg.close();
-    if (card) {
-      card.setAttribute('data-done', '1');
-      card.classList.remove('mm-card--highlight');
-    }
-    toast('success', dlg.dataset.type === 'in' ? 'Получение подтверждено' : 'Оплата подтверждена',
+    card.setAttribute('data-done', '1');
+    card.classList.remove('mm-card--highlight');
+    toast('success', type === 'in' ? 'Получение подтверждено' : 'Оплата подтверждена',
       'Напоминания по этому счёту прекращаются.');
   }
 
@@ -131,7 +113,6 @@
     if ((el = event.target.closest('[data-show]'))) { showScreen(el.getAttribute('data-show')); return; }
     if ((el = event.target.closest('[data-state]'))) { showHomeState(el.getAttribute('data-state')); return; }
     if (event.target.closest('[data-open-settings]')) { openSettings(); return; }
-    if (event.target.closest('[data-open-modes]')) { openModes(); return; }
     if (event.target.closest('[data-demo-theme]')) {
       var root = document.documentElement;
       root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
@@ -178,8 +159,7 @@
     }
 
     var confirmBtn = event.target.closest('[data-confirm]');
-    if (confirmBtn) { openConfirm(confirmBtn.closest('.mm-card')); return; }
-    if (event.target.closest('[data-confirm-ok]')) { confirmOk(); return; }
+    if (confirmBtn) { confirmCard(confirmBtn.closest('.mm-card')); return; }
 
     // Клик по карточке — открытие редактирования (в прототипе: пояснение).
     var openEdit = event.target.closest('[data-open-edit]');

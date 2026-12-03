@@ -21,7 +21,6 @@
         <button class="b4-btn b4-btn--soft b4-btn--s" data-show="home">Главный (S1)</button>
         <button class="b4-btn b4-btn--soft b4-btn--s" data-show="notifs">Уведомления (S4)</button>
         <button class="b4-btn b4-btn--soft b4-btn--s" data-open-settings>Настройки (S2)</button>
-        <button class="b4-btn b4-btn--soft b4-btn--s" data-open-modes>Пояснение режимов (S3)</button>
       </div>
     </div>
 
@@ -273,7 +272,7 @@
               <div class="proto-notif__stage">
                 <div class="proto-ncard">
                   <span class="proto-ncard__app"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-bell"/></svg> Money Mind</span>
-                  <span class="proto-ncard__title" data-ncard-title>счета не оплачены</span>
+                  <span class="proto-ncard__title" data-ncard-title>Счета не оплачены</span>
                   <span class="proto-ncard__names" data-ncard-names>Интернет, Подписка</span>
                   <!-- Сумма на заблокированном экране не отображается при любом чек-боксе (ТР-014) -->
                 </div>
@@ -285,7 +284,7 @@
               <div class="proto-notif__stage">
                 <div class="proto-ncard">
                   <span class="proto-ncard__app"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-bell"/></svg> Money Mind</span>
-                  <span class="proto-ncard__title" data-ncard-title>счета не оплачены</span>
+                  <span class="proto-ncard__title" data-ncard-title>Счета не оплачены</span>
                   <span class="proto-ncard__names" data-ncard-names>Интернет, Подписка</span>
                   <span class="proto-ncard__amount" data-ncard-amount hidden>Сумма: − 16 000 ₽</span>
                   <span class="proto-hide-amount" data-ncard-hidden>Сумма скрыта (чек-бокс выключен)</span>
@@ -306,24 +305,6 @@
     </div>
   </div>
 </div>
-
-<!-- ================= D2. Подтверждение оплаты/получения ================= -->
-<dialog class="b4-modal" id="dlg-confirm" aria-labelledby="dlg-confirm-title">
-  <form method="dialog">
-    <div class="b4-modal__head">
-      <h2 class="b4-modal__title" id="dlg-confirm-title">Подтверждение</h2>
-      <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-close aria-label="Закрыть"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-close"/></svg></button>
-    </div>
-    <div class="b4-modal__body">
-      <p class="mm-about__name" data-confirm-title>Подтвердить оплату счёта «Интернет»?</p>
-      <p class="b4-small b4-muted">После подтверждения карточка станет серой, а напоминания по этому счёту прекратятся.</p>
-    </div>
-    <div class="b4-modal__foot">
-      <button class="b4-btn b4-btn--secondary" type="button" data-close>Отмена</button>
-      <button class="b4-btn b4-btn--primary" type="button" data-confirm-ok>Подтвердить</button>
-    </div>
-  </form>
-</dialog>
 
 <!-- ================= S2. Окно настроек ================= -->
 <dialog class="b4-modal mm-settings" id="dlg-settings" aria-labelledby="dlg-settings-title">
@@ -355,12 +336,7 @@
       </div>
 
       <div class="mm-radio-group" role="radiogroup" aria-labelledby="set-out" data-mode-group="out">
-        <div class="mm-radio-row">
-          <span>
-            <span class="b4-label" id="set-out">Исходящие счета</span>
-          </span>
-          <button class="mm-i-btn" type="button" data-open-modes aria-label="Что означают режимы"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-info"/></svg></button>
-        </div>
+        <span class="b4-label" id="set-out">Исходящие счета</span>
         <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-out" value="off"><span>Отключено<small>Уведомлений нет</small></span></label>
         <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-out" value="two" checked><span>Две даты<small>В планируемую и крайнюю даты</small></span></label>
         <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-out" value="daily"><span>Каждый день<small>Ежедневно с планируемой по крайнюю включительно</small></span></label>
@@ -382,33 +358,6 @@
   <div class="b4-modal__foot">
     <button class="b4-btn b4-btn--secondary" type="button" data-close>Отмена</button>
     <button class="b4-btn b4-btn--primary" type="button" data-save-settings>Сохранить</button>
-  </div>
-</dialog>
-
-<!-- ================= S3. Пояснение режимов ================= -->
-<dialog class="b4-modal" id="dlg-modes" aria-labelledby="dlg-modes-title">
-  <div class="b4-modal__head">
-    <h2 class="b4-modal__title" id="dlg-modes-title">Что означают режимы</h2>
-    <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-close aria-label="Закрыть"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-close"/></svg></button>
-  </div>
-  <div class="b4-modal__body">
-    <div class="mm-modes-list">
-      <div class="mm-modes-item">
-        <span class="mm-modes-item__name">Отключено</span>
-        <span class="mm-modes-item__text">Уведомлений нет. Цвет карточки при этом не меняется.</span>
-      </div>
-      <div class="mm-modes-item">
-        <span class="mm-modes-item__name">Две даты</span>
-        <span class="mm-modes-item__text">Уведомление приходит в планируемую и в крайнюю даты.</span>
-      </div>
-      <div class="mm-modes-item">
-        <span class="mm-modes-item__name">Каждый день</span>
-        <span class="mm-modes-item__text">Уведомление приходит ежедневно с планируемой по крайнюю дату включительно.</span>
-      </div>
-    </div>
-  </div>
-  <div class="b4-modal__foot">
-    <button class="b4-btn b4-btn--primary" type="button" data-close>Понятно</button>
   </div>
 </dialog>
 

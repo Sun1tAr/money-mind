@@ -138,32 +138,9 @@
 .mm-settings__about-name { font-size: var(--fs-ui); font-weight: 700; }
 .mm-settings__about-ver { color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .mm-radio-group { display: grid; gap: var(--space-3); }
-.mm-radio-row { display: flex; align-items: flex-start; gap: var(--space-2); }
-.mm-radio-row .b4-choice { flex: 1; }
-.mm-mode-tip { display: grid; gap: 2px; }
-
-/* Кнопка «i» в кружочке рядом со списком режимов (ТР-009). */
-.mm-i-btn {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--interactive-text);
-  background: var(--interactive-soft);
-  color: var(--interactive-text);
-  display: inline-grid;
-  place-items: center;
-  cursor: pointer;
-}
-.mm-i-btn:hover { background: var(--interactive-soft-hover); }
-.mm-i-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.mm-i-btn .b4-icon { width: 16px; height: 16px; }
-
-/* Пояснение режимов (S3). */
-.mm-modes-list { display: grid; gap: var(--space-3); }
-.mm-modes-item { display: grid; gap: 2px; }
-.mm-modes-item__name { font-size: var(--fs-ui); font-weight: 700; }
-.mm-modes-item__text { font-size: 14px; line-height: 21px; color: var(--text-secondary); }
+/* Значение каждого режима — подпись <small> под вариантом .b4-choice/.b4-radio:
+   пояснение доступно рядом с выбором (ТР-009, КП-009; H4a rev2, замечание 2).
+   Отдельной кнопки «i» и отдельного экрана пояснения нет. */
 
 /* ---------- S4. Уведомления (симуляция системных поверхностей) ---------- */
 .proto-notifs { display: grid; gap: var(--space-4); }
