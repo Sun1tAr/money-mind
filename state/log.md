@@ -544,3 +544,4 @@
 | 2026-12-03T23:01:00Z | project-manager | Поставлен H3 заказчику: сверка обратного перевода; G3 до H3 не запускается | `state/run.json`, `customer/README.md` |
 | 2026-12-03T23:02:50Z | заказчик | H3-r4 approved: «да» (обратный перевод после правок §3 подтверждён) | `customer/approvals/ИН-002-H3-r4.md` |
 | 2026-12-03T23:02:50Z | project-manager | H3-r4 зафиксирован; `waiting_hitl` снят; прогон G3 | `state/run.json` |
+| 2026-12-03T23:03:08Z | project-manager | G3 machine/human-verdict `pass` (commit 44fc707, бюджет 3/3, H3-r4); flow 1 → `requirements` (регистр текстов) | `state/gates/ИН-002/G3-44fc707.json`, `state/run.json` |
