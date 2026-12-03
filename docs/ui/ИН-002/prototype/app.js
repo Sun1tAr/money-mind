@@ -92,13 +92,18 @@
     $$('[data-ncard-hidden]').forEach(function (el) { el.hidden = showAmount; });
   }
 
-  /* ---------- Подтверждение — один тап по карточке, без диалога (КП-003/005/010) ---------- */
+  /* ---------- Подтверждение — один тап по карточке, без диалога (КП-003/005/010) ----------
+     Обратная связь — состояние карточки (серая + метка) и невизуальное объявление
+     для вспомогательных технологий; видимый тост убран (H4a-r2, замечание 5). */
   function confirmCard(card) {
     var type = card.getAttribute('data-type');
     card.setAttribute('data-done', '1');
     card.classList.remove('mm-card--highlight');
-    toast('success', type === 'in' ? 'Получение подтверждено' : 'Оплата подтверждена',
-      'Напоминания по этому счёту прекращаются.');
+    var live = $('[data-confirm-live]');
+    if (live) {
+      live.textContent = (type === 'in' ? 'Получение подтверждено' : 'Оплата подтверждена')
+        + '. Напоминания по этому счёту прекращаются.';
+    }
   }
 
   /* ---------- Тост ---------- */
@@ -164,6 +169,15 @@
     // Клик по карточке — открытие редактирования (в прототипе: пояснение).
     var openEdit = event.target.closest('[data-open-edit]');
     if (openEdit) { toast('info', 'Карточка счёта', 'В приложении открывается форма счёта (ИН-001/ИН-004).'); return; }
+  });
+
+  /* Клавиатура: Enter/Space на уведомлении, открываемом тапом (H4a-r2, замечания 6–7). */
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    var open = event.target.closest('[data-open-from-notif]');
+    if (!open) return;
+    event.preventDefault();
+    open.click();
   });
 
   /* ---------- Инициализация ---------- */

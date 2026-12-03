@@ -188,7 +188,7 @@
                     <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
                   </span>
                 </article>
-                <p class="proto-annot"><span class="mm-scenario-tag">в окне 10–15</span> обводка линейно к красно-алой (здесь ~40%), без заливки</p>
+                <p class="proto-annot"><span class="mm-scenario-tag">в окне 10–15</span> заливка и обводка линейно к красно-алой (здесь ~40%); палочка того же цвета, что обводка</p>
               </div>
 
               <div class="mm-day">
@@ -206,7 +206,7 @@
                     <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
                   </span>
                 </article>
-                <p class="proto-annot"><span class="mm-scenario-tag">крайняя дата</span> обводка красно-алая</p>
+                <p class="proto-annot"><span class="mm-scenario-tag">крайняя дата</span> заливка, обводка и палочка красно-алые</p>
 
                 <article class="mm-card mm-card--due" style="--p:1" data-id="a5" data-type="out" data-done="0" data-amount-minor="1500000">
                   <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Подписка»">
@@ -221,7 +221,7 @@
                     <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
                   </span>
                 </article>
-                <p class="proto-annot"><span class="mm-scenario-tag">после крайней</span> обводка красно-алая до подтверждения</p>
+                <p class="proto-annot"><span class="mm-scenario-tag">после крайней</span> заливка, обводка и палочка красно-алые до подтверждения</p>
 
                 <article class="mm-card mm-card--out" data-id="a6" data-type="out" data-done="1" data-amount-minor="320000">
                   <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Коммуналка»">
@@ -282,13 +282,12 @@
             <div class="proto-notif proto-notif--shade">
               <div class="proto-notif__caption">Шторка уведомлений (разблокирован)</div>
               <div class="proto-notif__stage">
-                <div class="proto-ncard">
+                <div class="proto-ncard proto-ncard--open" role="button" tabindex="0" data-open-from-notif aria-label="Открыть уведомление и перейти к списку счетов">
                   <span class="proto-ncard__app"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-bell"/></svg> Money Mind</span>
                   <span class="proto-ncard__title" data-ncard-title>Счета не оплачены</span>
                   <span class="proto-ncard__names" data-ncard-names>Интернет, Подписка</span>
                   <span class="proto-ncard__amount" data-ncard-amount hidden>Сумма: − 16 000 ₽</span>
                   <span class="proto-hide-amount" data-ncard-hidden>Сумма скрыта (чек-бокс выключен)</span>
-                  <button class="b4-btn b4-btn--soft b4-btn--s" type="button" data-open-from-notif style="justify-self:start; margin-top:6px">Открыть список счетов</button>
                 </div>
               </div>
             </div>
@@ -305,6 +304,9 @@
     </div>
   </div>
 </div>
+
+<!-- Невизуальное объявление результата подтверждения (H4a-r2, замечание 5: видимый тост убран). -->
+<p class="b4-sr" role="status" aria-live="polite" data-confirm-live></p>
 
 <!-- ================= S2. Окно настроек ================= -->
 <dialog class="b4-modal mm-settings" id="dlg-settings" aria-labelledby="dlg-settings-title">
@@ -332,8 +334,14 @@
       <div class="b4-field" data-time-field>
         <label class="b4-label" for="set-time">Время напоминаний</label>
         <input class="b4-input" type="time" id="set-time" value="12:00" data-time-input>
-        <span class="b4-hint">По часовому поясу устройства. По умолчанию — 12:00.</span>
       </div>
+
+      <!-- H4a-r2, замечание 1: чек-бокс суммы перенесён под время и над «Исходящими счетами».
+           H4a-r2, замечание 2: подсказка «По часовому поясу устройства…» убрана. -->
+      <label class="b4-choice" data-amount-check>
+        <input class="b4-check" type="checkbox" data-setting-amount>
+        <span>Показывать сумму в уведомлениях<small>По умолчанию выключено. На заблокированном экране сумма не показывается никогда.</small></span>
+      </label>
 
       <div class="mm-radio-group" role="radiogroup" aria-labelledby="set-out" data-mode-group="out">
         <span class="b4-label" id="set-out">Исходящие счета</span>
@@ -349,10 +357,6 @@
         <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-in" value="daily"><span>Каждый день<small>Ежедневно с планируемой по крайнюю включительно</small></span></label>
       </div>
 
-      <label class="b4-choice" data-amount-check>
-        <input class="b4-check" type="checkbox" data-setting-amount>
-        <span>Показывать сумму в уведомлениях<small>По умолчанию выключено. На заблокированном экране сумма не показывается никогда.</small></span>
-      </label>
     </section>
   </div>
   <div class="b4-modal__foot">

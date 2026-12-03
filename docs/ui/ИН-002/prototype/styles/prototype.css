@@ -80,25 +80,33 @@
 .proto-device .view { min-height: 100%; }
 .proto-device .app-fab { position: absolute; }
 
-/* ---------- S1. Обводка карточки по датам (ТР-011…ТР-013; H4a rev1, замеч. 1 и 8) ----------
-   Карточка в окне/после крайней — БЕЗ заливки фона: срочность несут обводка (border)
-   и цвет суммы. --p: 0 — планируемая дата (нежно-розовая обводка, --red-300);
-   --p: 1 — крайняя и после неё (красно-алая обводка, --red-500).
-   Вертикальная палочка (::before) нейтральная (--border-strong): её цвет не совпадает
-   с цветом обводки. Статус не передаётся одним цветом: на карточке всегда видны даты. */
+/* ---------- S1. Цвет карточек по датам (ТР-011…ТР-013) ----------
+   H4a rev3, уточнения заказчика:
+   • «палочка» (::before) — того же цвета, что и обводка карточки (--card-line);
+   • сохранена прежняя согласованная цветовая схема (заливка): до планируемой —
+     оранжевая/синяя заливка по типу, в окне дат — линейный переход заливки и
+     обводки от нежно-розового к красно-алому, после подтверждения — серая.
+   --p: 0 — планируемая дата; --p: 1 — крайняя и после неё (ТЗ §4).
+   Только токены ДС; производные — color-mix из токенов. */
+.mm-card { border-color: var(--card-line, var(--border)); }
+.mm-card::before { background: var(--card-line, var(--border)); }
+
+/* До планируемой: прежние цвета (заливка типа и цвет типа в обводке/палочке). */
+.mm-card--in { --card-line: var(--interactive); }
+.mm-card--out { --card-line: var(--accent); }
+
+/* В окне и после крайней даты: линейный цвет заливки, обводки и палочки. */
 .mm-card--due {
   --p: 0;
-  background: var(--surface);
-  border-width: 2px;
-  border-color: color-mix(in srgb, var(--red-500) calc(var(--p) * 100%), var(--red-300));
+  --card-line: color-mix(in srgb, var(--red-500) calc(var(--p) * 100%), var(--red-300));
+  background: color-mix(in srgb, var(--red-300) calc(var(--p) * 100%), var(--red-50));
+  border-color: var(--card-line);
 }
-.mm-card--due::before { background: var(--border-strong); }
-.mm-card--due .mm-amount { color: var(--text); }
+.mm-card--due .mm-amount { color: var(--navy-900); }
 
-/* Обводка обычных карточек — нейтральная: цвет типа несут заливка и палочка,
-   поэтому они не совпадают по цвету с обводкой (H4a rev1, замеч. 1). */
-.mm-card--in,
-.mm-card--out { border-color: var(--border); }
+/* Подтверждён — серый (прежнее правило ИН-001); палочка того же цвета, что обводка. */
+.mm-card[data-done="1"] { --card-line: var(--border-strong); border-color: var(--card-line); }
+.mm-card[data-done="1"]::before { background: var(--card-line); }
 
 /* Подсветка карточки, к которой привёл переход из уведомления (КП-010, ТР-010).
    Нейтральная обводка (--text), а не синяя --interactive: синий — цвет входящих
@@ -185,6 +193,12 @@
 .proto-ncard__names { font-size: 14px; line-height: 20px; color: var(--text-secondary); }
 .proto-ncard__amount { font-size: var(--fs-ui); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--navy-900); }
 .proto-hide-amount { color: var(--text-muted); font-style: normal; }
+
+/* Уведомление как поверхность открытия: тап/Enter по карточке ведёт на S1
+   (ТР-010/КП-010; H4a-r2, замечания 6–7 — отдельной кнопки нет). */
+.proto-ncard--open { cursor: pointer; transition: border-color var(--dur-hover) var(--ease); }
+.proto-ncard--open:hover { border-color: var(--border-strong); }
+.proto-ncard--open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Служебные плашки состояний внутри прототипа. */
 .proto-banner {
