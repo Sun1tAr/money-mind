@@ -540,3 +540,5 @@
 | 2026-12-03T22:59:03Z | заказчик | H2-r7 approved: «да» (обновлённое ТЗ ИН-002 согласовано) | `customer/approvals/ИН-002-H2-r7.md` |
 | 2026-12-03T22:59:03Z | project-manager | H2-r7 зафиксирован; `waiting_hitl` снят; прогон G2 перед обновлением обратного перевода | `state/run.json` |
 | 2026-12-03T22:59:22Z | project-manager | G2 machine/human-verdict `pass` (commit ef65f4c, H2-r7); flow 1 → `back_translation` (обновление обратного перевода под ревизию §3) | `state/gates/ИН-002/G2-ef65f4c.json`, `state/run.json` |
+| 2026-12-03T23:01:00Z | back-translation | readers.md обновлён под редакцию H2-r7 (§3: заглавные буквы, кнопка «i» не обязательна); 41 утверждение; Handoff принят формально | `docs/initiatives/ИН-002/readers.md` |
+| 2026-12-03T23:01:00Z | project-manager | Поставлен H3 заказчику: сверка обратного перевода; G3 до H3 не запускается | `state/run.json`, `customer/README.md` |
