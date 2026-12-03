@@ -473,3 +473,5 @@
 | 2026-12-03T19:06:09Z | understanding | Исходный запрос и согласованный ТЗ упоминают шестерёнку; «не под» может означать расположение окна либо способ открытия. Автор подготовил один вопрос с тремя вариантами; Handoff принят, файлов роли не изменено | `state/handoffs/ИН-002-understanding-h3-gear-disagreement.md` |
 | 2026-12-03T19:09:59Z | understanding | Один вопрос ИН-002-Q012 с тремя вариантами помещён в inbox; Handoff принят формально; ТЗ и readers не менялись | `customer/inbox.md`, `state/handoffs/ИН-002-understanding-h1-settings-entry.md` |
 | 2026-12-03T19:09:59Z | project-manager | Поставлен H1-r4 по Q012; H3-r2 остаётся без согласия, переходы G3 и H2 до ответа остановлены | `state/run.json`, `customer/inbox.md` |
+| 2026-12-03T19:14:54Z | заказчик | H1-r4 Q012: выбран вариант 1, дословно «1» | `customer/decisions/ИН-002-H1-r4.md` |
+| 2026-12-03T19:14:54Z | project-manager | H1-r4 отвечен, Q012 удалён из inbox; автору ТЗ передаётся точная дельта, H3 остаётся неподтверждённым; G1 4/5 до следующего цикла | `state/run.json`, `customer/inbox.md` |

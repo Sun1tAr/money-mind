@@ -3,19 +3,13 @@
   "project": "money-mind",
   "initiative": "ИН-002",
   "flow": 1,
-  "stage": "back_translation",
+  "stage": "understanding",
   "entry": "planned",
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "waiting_human",
-  "waiting_hitl": {
-    "id": "H1",
-    "who": "заказчик",
-    "record": "customer/decisions/ИН-002-H1-r4.md",
-    "rev": 4,
-    "asked_at": "2026-12-03T19:09:59Z"
-  },
+  "status": "in_progress",
+  "waiting_hitl": null,
   "gates": {
     "G1": {
       "status": "passed",
@@ -35,9 +29,9 @@
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {
     "H1": {
-      "status": "waiting",
+      "status": "answered",
       "rev": 4,
-      "at": "2026-12-03T19:09:59Z",
+      "at": "2026-12-03T19:14:54Z",
       "by": "заказчик",
       "record": "customer/decisions/ИН-002-H1-r4.md"
     },
@@ -64,5 +58,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T19:09:59Z"
+  "updated_at": "2026-12-03T19:14:54Z"
 }
