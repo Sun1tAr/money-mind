@@ -429,3 +429,4 @@
 | 2026-12-03T11:47:15Z | заказчик | Ответ Q009: метрики внедрения данной функциональности не измерять; дополнительных замечаний к ТЗ не заявил | `customer/decisions/ИН-002-H1-r2.md` |
 | 2026-12-03T11:47:15Z | project-manager | H1-r2 отвечен, Q009 удалён из inbox после дословной фиксации; `waiting_hitl` снят для правки ТЗ автором и повторного G1; H2-r2 ещё не одобрен | `state/run.json`, `customer/inbox.md` |
 | 2026-12-03T11:49:26Z | understanding | Дельта Q009: решение «метрики внедрения не измеряем» отражено в черновике ТЗ; Handoff принят формально; G1 передан verifier | `docs/initiatives/ИН-002/ТЗ.md`, `state/handoffs/ИН-002-understanding-metric-q009.md` |
+| 2026-12-03T11:49:56Z | project-manager | G1 machine-verdict: pass (commit ae964a9, loops 2/5); H2-r2 поставлен заказчику для явного согласования обновлённого ТЗ | `state/gates/ИН-002/G1-ae964a9.json`, `docs/initiatives/ИН-002/ТЗ.md` |

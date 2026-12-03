@@ -8,15 +8,21 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": {
+    "id": "H2",
+    "who": "заказчик",
+    "record": "customer/approvals/ИН-002-H2-r2.md",
+    "rev": 2,
+    "asked_at": "2026-12-03T11:49:56Z"
+  },
   "gates": {
     "G1": {
-      "status": "failed",
-      "verdict": "state/gates/ИН-002/G1-8704b6d.json",
+      "status": "passed",
+      "verdict": "state/gates/ИН-002/G1-ae964a9.json",
       "evidence": ["docs/initiatives/ИН-002/ТЗ.md", "customer/inbox.md"],
       "loops": 2,
-      "at": "2026-12-03T11:44:23Z"
+      "at": "2026-12-03T11:49:56Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -29,11 +35,11 @@
       "record": "customer/decisions/ИН-002-H1-r2.md"
     },
     "H2": {
-      "status": "rejected",
-      "rev": 1,
-      "at": "2026-12-03T11:37:48Z",
+      "status": "waiting",
+      "rev": 2,
+      "at": "2026-12-03T11:49:56Z",
       "by": "заказчик",
-      "record": "customer/approvals/ИН-002-H2.md"
+      "record": "customer/approvals/ИН-002-H2-r2.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 0 },
@@ -44,5 +50,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T11:47:15Z"
+  "updated_at": "2026-12-03T11:49:56Z"
 }
