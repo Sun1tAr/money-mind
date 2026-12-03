@@ -433,3 +433,4 @@
 | 2026-12-03T11:52:11Z | заказчик | H2-r2 approved: «Подтверждаю»; согласована поданная редакция ТЗ ИН-002 | `customer/approvals/ИН-002-H2-r2.md` |
 | 2026-12-03T11:52:11Z | project-manager | H2-r2 зафиксирован; `waiting_hitl` очищен; следующий шаг – G2 verifier перед обратным переводом | `state/run.json` |
 | 2026-12-03T11:53:15Z | project-manager | G2 machine/human verdict: pass (commit f493044, H2-r2 approved); поток 1 → back_translation, сформирован Task Packet | `state/gates/ИН-002/G2-f493044.json`, `state/packets/ИН-002-back_translation.md` |
+| 2026-12-03T11:57:42Z | back-translation | Обратный перевод ИН-002: 38 утверждений, 6 added_by_tz; RETURN_TO_UNDERSTANDING по текстам напоминаний и устаревшей отметке «черновик»; Handoff принят формально | `docs/initiatives/ИН-002/readers.md`, `state/handoffs/ИН-002-back_translation.md` |
