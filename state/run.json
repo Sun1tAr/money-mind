@@ -50,7 +50,7 @@
       "record": "customer/approvals/ИН-002-H3-r2.md"
     }
   },
-  "recovery": { "initiative_block_recoveries": 0 },
+  "recovery": { "initiative_block_recoveries": 1 },
   "tasks": {},
   "stability": { "open": 0, "closed": 0, "registry": null },
   "release": null,
@@ -58,5 +58,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T19:14:54Z"
+  "updated_at": "2026-12-03T19:17:54Z"
 }
