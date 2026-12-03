@@ -420,3 +420,4 @@
 | 2026-12-03T11:20:13Z | understanding | H1 r3: уточнения Q002/Q004/Q007 остаются необходимыми (входящий после крайней даты, оплата/подтверждение исходящего, начальное состояние и off у чек-бокса); Handoff принят, файлы роли не изменены | `state/handoffs/ИН-002-understanding-h1-clarify-r3.md` |
 | 2026-12-03T11:23:31Z | заказчик | Последние ответы на H1 Q002/Q004/Q007 зафиксированы дословно | `state/input/ИН-002-H1-final.md` |
 | 2026-12-03T11:23:31Z | project-manager | H1 по ИН-002 отвечен: Q002/Q004/Q007 с ранее записанными ответами сохранены; inbox очищен; `waiting_hitl` снят для доработки ТЗ и повторной проверки G1 | `customer/decisions/ИН-002-H1-answers.md`, `customer/inbox.md`, `state/run.json` |
+| 2026-12-03T11:28:25Z | understanding | После H1 черновик ТЗ и scope ИН-002 актуализированы; Handoff принят формально; G1 передан verifier | `docs/initiatives/ИН-002/ТЗ.md`, `state/handoffs/ИН-002-understanding-h1-revision.md` |
