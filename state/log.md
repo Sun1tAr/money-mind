@@ -542,3 +542,5 @@
 | 2026-12-03T22:59:22Z | project-manager | G2 machine/human-verdict `pass` (commit ef65f4c, H2-r7); flow 1 → `back_translation` (обновление обратного перевода под ревизию §3) | `state/gates/ИН-002/G2-ef65f4c.json`, `state/run.json` |
 | 2026-12-03T23:01:00Z | back-translation | readers.md обновлён под редакцию H2-r7 (§3: заглавные буквы, кнопка «i» не обязательна); 41 утверждение; Handoff принят формально | `docs/initiatives/ИН-002/readers.md` |
 | 2026-12-03T23:01:00Z | project-manager | Поставлен H3 заказчику: сверка обратного перевода; G3 до H3 не запускается | `state/run.json`, `customer/README.md` |
+| 2026-12-03T23:02:50Z | заказчик | H3-r4 approved: «да» (обратный перевод после правок §3 подтверждён) | `customer/approvals/ИН-002-H3-r4.md` |
+| 2026-12-03T23:02:50Z | project-manager | H3-r4 зафиксирован; `waiting_hitl` снят; прогон G3 | `state/run.json` |
