@@ -3,12 +3,12 @@
   "project": "money-mind",
   "initiative": "ИН-002",
   "flow": 1,
-  "stage": "requirements",
+  "stage": "solution_ui",
   "entry": "planned",
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "paused",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {
     "G1": {
@@ -86,5 +86,5 @@
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T23:18:56Z"
+  "updated_at": "2026-12-03T23:19:34Z"
 }

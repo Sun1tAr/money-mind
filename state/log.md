@@ -552,3 +552,4 @@
 | 2026-12-03T23:15:39Z | project-manager | H4a-r2 зафиксирован как rejected; `waiting_hitl` снят; возврат в `solution-ui` (цикл G4a, rev 3) | `customer/approvals/ИН-002-H4a-r2.md`, `state/run.json` |
 | 2026-12-03T23:18:56Z | заказчик | Уточнения к замечаниям H4a: «палочка» должна быть в цвет обводки; прежняя согласованная цветовая схема (заливка) не должна отменяться | `customer/decisions/ИН-002-H4a-clarifications.md` |
 | 2026-12-03T23:18:56Z | project-manager | ПАУЗА по запросу заказчика: цикл остановлен; ревизия rev 3 ожидает восстановления; уточнения зафиксированы | `state/run.json`, `customer/decisions/ИН-002-H4a-clarifications.md` |
+| 2026-12-03T23:19:34Z | project-manager | `/b4e-continue` money-mind: пауза снята; этап `solution_ui` (rev 3) — продолжение с учётом уточнений H4a | `state/run.json` |
