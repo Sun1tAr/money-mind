@@ -8,7 +8,7 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "blocked",
+  "status": "in_progress",
   "waiting_hitl": null,
   "gates": {},
   "budgets": "configs/gate-budgets.yaml",
@@ -19,15 +19,7 @@
   "release": null,
   "risk": null,
   "break": null,
-  "blockers": [
-    {
-      "type": "infrastructure",
-      "stage": "understanding",
-      "reason": "gen-views.py не обновляет docs/initiatives/index.md: ИН-002 active в tree.yaml, planned в индексе; требуется решение PO по варианту синхронизации",
-      "diagnostic": "state/handoffs/ИН-002-cicd-index-diagnostic.md",
-      "at": "2026-12-03T09:43:07Z"
-    }
-  ],
+  "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T09:43:07Z"
+  "updated_at": "2026-12-03T10:41:12Z"
 }
