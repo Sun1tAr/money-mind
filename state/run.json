@@ -8,9 +8,23 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
-  "gates": {},
+  "status": "waiting_human",
+  "waiting_hitl": {
+    "id": "H1",
+    "who": "заказчик",
+    "record": "customer/decisions/ИН-002-H1-answers.md",
+    "rev": 1,
+    "asked_at": "2026-12-03T10:46:53Z"
+  },
+  "gates": {
+    "G1": {
+      "status": "failed",
+      "verdict": "state/gates/ИН-002/G1-c6ff9f7.json",
+      "evidence": ["docs/initiatives/ИН-002/ТЗ.md", "customer/inbox.md"],
+      "loops": 1,
+      "at": "2026-12-03T10:46:53Z"
+    }
+  },
   "budgets": "configs/gate-budgets.yaml",
   "hitl": {},
   "recovery": { "initiative_block_recoveries": 0 },
@@ -21,5 +35,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T10:41:12Z"
+  "updated_at": "2026-12-03T10:46:53Z"
 }

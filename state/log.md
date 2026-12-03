@@ -411,3 +411,4 @@
 | 2026-12-03T10:41:12Z | PO | Подтверждён вариант синхронизации: менеджер обновляет только ячейку статуса существующей строки индекса; правила студии уточнены отдельно | `.opencode/agents/project-manager.md`, `.opencode/skills/pipeline-run/SKILL.md` |
 | 2026-12-03T10:41:12Z | project-manager | ИН-002: единственная ячейка `Статус` в индексе planned → active; блокировка снята после сверки tree/index/run, поток 1 возобновлён | `docs/initiatives/index.md`, `state/run.json` |
 | 2026-12-03T10:46:06Z | understanding | Проект ТЗ ИН-002 обновлён; вопросы ИН-002-Q001–Q008 поставлены; Handoff принят формально (без оценки ТЗ) | `state/handoffs/ИН-002-understanding.md`, `customer/inbox.md` |
+| 2026-12-03T10:46:53Z | project-manager | G1 machine-verdict: fail (`tz`, `inbox_no_high`, commit c6ff9f7), loops 1/5; H1 поставлен заказчику, восемь вопросов ИН-002-Q001–Q008 | `state/gates/ИН-002/G1-c6ff9f7.json`, `customer/inbox.md` |
