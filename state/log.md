@@ -539,3 +539,4 @@
 | 2026-12-03T22:54:14Z | project-manager | G1 machine-verdict `pass` (commit 012b2f9, бюджет 6/6); ТЗ-ревизия переоткрыла G2/G3 (`not_run`); поставлен H2 заказчику | `state/gates/ИН-002/G1-012b2f9.json`, `state/run.json` |
 | 2026-12-03T22:59:03Z | заказчик | H2-r7 approved: «да» (обновлённое ТЗ ИН-002 согласовано) | `customer/approvals/ИН-002-H2-r7.md` |
 | 2026-12-03T22:59:03Z | project-manager | H2-r7 зафиксирован; `waiting_hitl` снят; прогон G2 перед обновлением обратного перевода | `state/run.json` |
+| 2026-12-03T22:59:22Z | project-manager | G2 machine/human-verdict `pass` (commit ef65f4c, H2-r7); flow 1 → `back_translation` (обновление обратного перевода под ревизию §3) | `state/gates/ИН-002/G2-ef65f4c.json`, `state/run.json` |
