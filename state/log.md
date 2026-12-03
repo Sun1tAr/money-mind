@@ -457,3 +457,4 @@
 | 2026-12-03T15:21:30Z | back-translation | Обратный перевод H2-r3 обновлён (41 утверждение, 4 added_by_tz); возврат автору ТЗ из-за устаревшей пометки «черновик, ждёт H2-r3»; Handoff принят формально | `state/handoffs/ИН-002-back_translation-h2-r3.md` |
 | 2026-12-03T15:24:34Z | understanding | Сохранена редакция H2-r3 в ТЗ-r3, текущий ТЗ изменён только в пометках согласования; автор требует новое H2, Handoff принят формально | `state/handoffs/ИН-002-understanding-status-h2-r3.md` |
 | 2026-12-03T15:26:47Z | understanding | Перед G1 автор убрал из нового ТЗ временные пометки, которые устарели бы после H2-r4; Handoff принят формально | `state/handoffs/ИН-002-understanding-status-lifecycle.md` |
+| 2026-12-03T15:27:11Z | project-manager | G1 pass на commit 550ca14, цикл 4/5; H2-r4 поставлен заказчику для редакции ТЗ с исправленными пометками статуса | `state/gates/ИН-002/G1-550ca14.json`, `state/run.json` |
