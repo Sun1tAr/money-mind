@@ -404,3 +404,7 @@
 | 23:27:06 | project-manager | Закрытие ИН-006 (G7): запущен cicd finalize (сверка guides с infra) | `state/packets/ИН-006-cicd-finalize.md` |
 | 23:28:48 | cicd | G7 finalize: guides сверены с infra (2 правки, commit 9bdbe7c); локальная эмуляция контура ok; stage-эмуляция n/a (github-release) | `customer/guides/deploy.md` |
 | 2026-12-02T23:46:36Z | project-manager | G7 pass: ИН-006 archived; снимок archive/ИН-006/ (~105 файлов), тонкая ссылка, docs/ и customer/ очищены; run.json -> idle | `archive/ИН-006/` |
+| 2026-12-03T09:40:28Z | заказчик | Приоритет ИН-002 подтверждён ранее; теперь явно подтверждён старт ИН-002 и переданы дополнения к потребности | `state/input/ИН-002.md` |
+| 2026-12-03T09:40:28Z | project-manager | База main обновлена (`git fetch` + `git pull --ff-only`); ветка `feature/in-002-napominaniya-uvedomleniya`; ИН-002 → active, flow 1 / understanding; пакет для профильной роли | `state/run.json`, `state/packets/ИН-002-understanding.md` |
+| 2026-12-03T09:43:07Z | cicd | Диагностика: генератор views/archive не пишет docs/initiatives/index.md; расхождение ИН-002 active/planned; два варианта для решения PO, файлов роли не изменено | `state/handoffs/ИН-002-cicd-index-diagnostic.md` |
+| 2026-12-03T09:43:07Z | project-manager | Операция перехода ИН-002 заблокирована инфраструктурным расхождением индекса до решения PO; understanding не запущен, восстановление §10.1 не расходовано | `state/run.json` |

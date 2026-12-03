@@ -1,14 +1,14 @@
 {
   "schema": "b4e/run@4",
   "project": "money-mind",
-  "initiative": null,
-  "flow": null,
-  "stage": null,
-  "entry": null,
-  "input": null,
-  "branch": null,
-  "base": null,
-  "status": "idle",
+  "initiative": "ИН-002",
+  "flow": 1,
+  "stage": "understanding",
+  "entry": "planned",
+  "input": "state/input/ИН-002.md",
+  "branch": "feature/in-002-napominaniya-uvedomleniya",
+  "base": "main",
+  "status": "blocked",
   "waiting_hitl": null,
   "gates": {},
   "budgets": "configs/gate-budgets.yaml",
@@ -19,7 +19,15 @@
   "release": null,
   "risk": null,
   "break": null,
-  "blockers": [],
-  "started_at": null,
-  "updated_at": "2026-12-03T01:55:00Z"
+  "blockers": [
+    {
+      "type": "infrastructure",
+      "stage": "understanding",
+      "reason": "gen-views.py не обновляет docs/initiatives/index.md: ИН-002 active в tree.yaml, planned в индексе; требуется решение PO по варианту синхронизации",
+      "diagnostic": "state/handoffs/ИН-002-cicd-index-diagnostic.md",
+      "at": "2026-12-03T09:43:07Z"
+    }
+  ],
+  "started_at": "2026-12-03T09:40:28Z",
+  "updated_at": "2026-12-03T09:43:07Z"
 }

@@ -10,7 +10,7 @@ nodes:
 - id: ИН-002
   type: ИН
   title: Напоминания и уведомления по счетам
-  status: planned
+  status: active
   depends_on:
   - ИН-001
   supersedes: []
