@@ -8,7 +8,7 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "in_progress",
+  "status": "blocked",
   "waiting_hitl": null,
   "gates": {
     "G1": {
@@ -56,7 +56,15 @@
   "release": null,
   "risk": null,
   "break": null,
-  "blockers": [],
+  "blockers": [
+    {
+      "code": "gate_budget_exhausted",
+      "area": "ИН-002 / understanding → back_translation → H3-r3",
+      "reason": "back-translation вернул ТЗ.md:9 автору; исправление подтверждённого ТЗ потребовало бы нового G1 после 5/5 и нового H2. Процессное восстановление 1/1 уже использовано.",
+      "evidence": "state/handoffs/ИН-002-back_translation-h2-r5-window.md",
+      "requires": "Решение владельца студии по эскалации без обхода бюджетов и HITL."
+    }
+  ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T19:28:59Z"
+  "updated_at": "2026-12-03T19:31:29Z"
 }
