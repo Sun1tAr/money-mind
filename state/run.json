@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-002",
   "flow": 1,
-  "stage": "understanding",
+  "stage": "back_translation",
   "entry": "planned",
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
@@ -20,10 +20,10 @@
     },
     "G2": {
       "status": "passed",
-      "verdict": "state/gates/ИН-002/G2-7c992c3.json",
-      "evidence": ["customer/approvals/ИН-002-H2-r4.md"],
-      "loops": 3,
-      "at": "2026-12-03T17:23:12Z"
+      "verdict": "state/gates/ИН-002/G2-e2a8a65.json",
+      "evidence": ["customer/approvals/ИН-002-H2-r5.md"],
+      "loops": 4,
+      "at": "2026-12-03T19:28:59Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -58,5 +58,5 @@
   "break": null,
   "blockers": [],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-03T19:28:15Z"
+  "updated_at": "2026-12-03T19:28:59Z"
 }
