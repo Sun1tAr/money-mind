@@ -461,3 +461,4 @@
 | 2026-12-03T17:22:34Z | заказчик | H2-r4 approved: «Апрув» в ответ на поданную редакцию ТЗ ИН-002 | `customer/approvals/ИН-002-H2-r4.md` |
 | 2026-12-03T17:22:34Z | project-manager | H2-r4 записан; `waiting_hitl` снят, следующий шаг – G2 verifier и точечная сверка обратного перевода | `state/run.json` |
 | 2026-12-03T17:23:12Z | project-manager | G2 pass на commit 7c992c3 с human H2-r4; передана точечная дельта back-translation по статусу ТЗ | `state/gates/ИН-002/G2-7c992c3.json`, `state/packets/ИН-002-back_translation-h2-r4.md` |
+| 2026-12-03T17:24:58Z | back-translation | Обратный перевод подтверждённой H2-r4 редакции обновлён; READY_FOR_H3, прежнее замечание о статусе снято; Handoff принят формально | `docs/initiatives/ИН-002/readers.md`, `state/handoffs/ИН-002-back_translation-h2-r4.md` |
