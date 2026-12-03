@@ -537,3 +537,5 @@
 | 2026-12-03T22:50:00Z | requirements | Дельта H4a: сигналы 2 и 6 отражены в дереве (ТР-003/005/009, КП-003/005/009/010); сигналы 3–5 требуют ревизии ТЗ §3; Handoff принят | `docs/tree.yaml`, `state/handoffs/ИН-002-requirements-h4a-delta.md` |
 | 2026-12-03T22:54:14Z | understanding | Ревизия ТЗ §3 по замечаниям H4a (2–5): тексты с заглавной буквы, обязательная кнопка «i» снята; снимок `ТЗ-r6.md`; Handoff принят | `docs/initiatives/ИН-002/ТЗ.md` |
 | 2026-12-03T22:54:14Z | project-manager | G1 machine-verdict `pass` (commit 012b2f9, бюджет 6/6); ТЗ-ревизия переоткрыла G2/G3 (`not_run`); поставлен H2 заказчику | `state/gates/ИН-002/G1-012b2f9.json`, `state/run.json` |
+| 2026-12-03T22:59:03Z | заказчик | H2-r7 approved: «да» (обновлённое ТЗ ИН-002 согласовано) | `customer/approvals/ИН-002-H2-r7.md` |
+| 2026-12-03T22:59:03Z | project-manager | H2-r7 зафиксирован; `waiting_hitl` снят; прогон G2 перед обновлением обратного перевода | `state/run.json` |
