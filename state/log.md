@@ -455,3 +455,4 @@
 | 2026-12-03T15:17:44Z | project-manager | H2-r3 зафиксирован; `waiting_hitl` очищен; следующий шаг – G2 verifier перед новым обратным переводом | `state/run.json` |
 | 2026-12-03T15:18:19Z | project-manager | G2 pass на commit 8188499, H2-r3 подтверждён; обратный перевод предыдущей редакции требует обновления, сформирован точечный пакет | `state/gates/ИН-002/G2-8188499.json`, `state/packets/ИН-002-back_translation-h2-r3.md` |
 | 2026-12-03T15:21:30Z | back-translation | Обратный перевод H2-r3 обновлён (41 утверждение, 4 added_by_tz); возврат автору ТЗ из-за устаревшей пометки «черновик, ждёт H2-r3»; Handoff принят формально | `state/handoffs/ИН-002-back_translation-h2-r3.md` |
+| 2026-12-03T15:24:34Z | understanding | Сохранена редакция H2-r3 в ТЗ-r3, текущий ТЗ изменён только в пометках согласования; автор требует новое H2, Handoff принят формально | `state/handoffs/ИН-002-understanding-status-h2-r3.md` |
