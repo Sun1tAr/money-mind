@@ -412,3 +412,5 @@
 | 2026-12-03T10:41:12Z | project-manager | ИН-002: единственная ячейка `Статус` в индексе planned → active; блокировка снята после сверки tree/index/run, поток 1 возобновлён | `docs/initiatives/index.md`, `state/run.json` |
 | 2026-12-03T10:46:06Z | understanding | Проект ТЗ ИН-002 обновлён; вопросы ИН-002-Q001–Q008 поставлены; Handoff принят формально (без оценки ТЗ) | `state/handoffs/ИН-002-understanding.md`, `customer/inbox.md` |
 | 2026-12-03T10:46:53Z | project-manager | G1 machine-verdict: fail (`tz`, `inbox_no_high`, commit c6ff9f7), loops 1/5; H1 поставлен заказчику, восемь вопросов ИН-002-Q001–Q008 | `state/gates/ИН-002/G1-c6ff9f7.json`, `customer/inbox.md` |
+| 2026-12-03T11:06:40Z | understanding | H1: ответы на Q005/Q006/Q008 достаточны; Q001/Q002/Q003/Q004/Q007 требуют пяти уточнений; Handoff принят, файлы роли не изменены | `state/handoffs/ИН-002-understanding-h1-clarify.md` |
+| 2026-12-03T11:06:40Z | project-manager | Частичные ответы H1 на Q005/Q006/Q008 сохранены дословно; три закрытых вопроса удалены из inbox, пять уточнений остаются открыты; `waiting_hitl=H1` | `customer/decisions/ИН-002-H1-partial.md`, `customer/inbox.md` |
