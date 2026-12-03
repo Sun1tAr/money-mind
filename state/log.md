@@ -422,3 +422,5 @@
 | 2026-12-03T11:23:31Z | project-manager | H1 по ИН-002 отвечен: Q002/Q004/Q007 с ранее записанными ответами сохранены; inbox очищен; `waiting_hitl` снят для доработки ТЗ и повторной проверки G1 | `customer/decisions/ИН-002-H1-answers.md`, `customer/inbox.md`, `state/run.json` |
 | 2026-12-03T11:28:25Z | understanding | После H1 черновик ТЗ и scope ИН-002 актуализированы; Handoff принят формально; G1 передан verifier | `docs/initiatives/ИН-002/ТЗ.md`, `state/handoffs/ИН-002-understanding-h1-revision.md` |
 | 2026-12-03T11:28:55Z | project-manager | G1 machine-verdict: pass (commit 450a7db, loops 1/5); H2 поставлен заказчику для согласования ТЗ ИН-002 | `state/gates/ИН-002/G1-450a7db.json`, `docs/initiatives/ИН-002/ТЗ.md` |
+| 2026-12-03T11:37:48Z | заказчик | H2: запрошены время по умолчанию 12:00, значок i с описаниями режимов, уточнение смысла «оплаты» и позиция о метрике; ТЗ не подтверждено | `customer/approvals/ИН-002-H2.md` |
+| 2026-12-03T11:37:48Z | project-manager | H2 закрыт как запрос ревизии без согласия на ТЗ; шаг возвращён understanding; G1 для нового commit подлежит повторной проверке до H2-r2 | `state/run.json` |
