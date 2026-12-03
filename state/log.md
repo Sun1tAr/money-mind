@@ -467,3 +467,4 @@
 | 2026-12-03T19:01:41Z | understanding | Требование отдельного окна уже входит в ИН-002 и ТЗ; в основном тексте обратного перевода пропущено уточнение; Handoff принят формально; новое scope не добавлено | `state/handoffs/ИН-002-understanding-h3-settings-window.md` |
 | 2026-12-03T19:01:41Z | project-manager | H3 отмечен как замечание без согласия, передаётся back-translation для уточнения читательского текста; повторная подача H3-r2 после исправления | `customer/approvals/ИН-002-H3.md`, `state/run.json` |
 | 2026-12-03T19:03:41Z | back-translation | В основном тексте readers.md уточнено «отдельное окно под шестерёнкой»; Handoff принят формально, повторное H3-r2 требуется | `docs/initiatives/ИН-002/readers.md`, `state/handoffs/ИН-002-back_translation-h3-settings-window.md` |
+| 2026-12-03T19:03:41Z | project-manager | Обновлённый обратный перевод подан заказчику на H3-r2; G3 до human approval не запускается | `state/run.json`, `customer/README.md` |
