@@ -579,3 +579,7 @@
 | 2026-12-04T07:49:45Z | project-manager | BLOCKED зафиксирован; вопрос заказчику (A/B) по подтверждению и supersedes ИН-004; `waiting_hitl=H1` | `state/run.json`, `customer/README.md` |
 | 2026-12-04T07:51:29Z | заказчик | Решение: **B** — сохраняем диалог подтверждения ИН-004 (с суммой); «без отдельного подтверждения» относилось к функционалу уведомлений | `customer/decisions/ИН-002-ZD-008-confirm-B.md` |
 | 2026-12-04T07:51:29Z | project-manager | Решение зафиксировано; `supersedes` ИН-004 не вводится; запуск дельты `requirements` (коррекция КП-003/005/010) | `state/run.json` |
+| 2026-12-04T07:53:00Z | requirements | КП-003/005/010 и ТР-003/005/010 скорректированы (подтверждение через D2 ИН-004 + `cancelForAccount`); Handoff принят | `docs/tree.yaml` |
+| 2026-12-04T07:55:00Z | decomposition | `output_contract` ЗД-008 выровнен под решение B; Handoff принят | `docs/tree.yaml` |
+| 2026-12-04T07:57:00Z | solution-ui | UI-спецификация rev 4 и прототип: диалог D2 ИН-004 возвращён/сохранён; прототип HTTP 200; Handoff принят | `docs/ui/ИН-002/` |
+| 2026-12-04T07:58:04Z | project-manager | G4a перевыпущен (`pass`, commit 5a45357, бюджет 2/3); блокер ЗД-008 снят (основание устранено); возврат к реализации ЗД-008 | `state/gates/ИН-002/G4a-5a45357.json`, `state/run.json` |

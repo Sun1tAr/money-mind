@@ -34,10 +34,10 @@
     },
     "G4a": {
       "status": "passed",
-      "verdict": "state/gates/ИН-002/G4a-3dc4da7.json",
+      "verdict": "state/gates/ИН-002/G4a-5a45357.json",
       "evidence": ["docs/ui/ИН-002/UI-спецификация.md", "docs/ui/ИН-002/prototype", "customer/approvals/ИН-002-H4a-r3.md"],
       "loops": 0,
-      "at": "2026-12-04T07:08:12Z"
+      "at": "2026-12-04T07:58:04Z"
     },
     "G4b": {
       "status": "passed",
@@ -101,16 +101,7 @@
   "release": null,
   "risk": null,
   "break": null,
-  "blockers": [
-    {
-      "code": "released_behavior_change_undeclared",
-      "area": "ИН-002 / implementation / ЗД-008",
-      "reason": "ЗД-008 и КП-003/005/010 требуют подтверждения одним тапом без диалога, но выпущенная ИН-004 (в base `main`) содержит диалог D2 с суммой, закреплённый e2e вне write_files ЗД-008; узел ИН-002 не объявляет `supersedes`.",
-      "evidence": "src/ui/screens/confirm-dialog.js; tests/ui/confirm-amount.e2e.spec.ts; tests/ui/navigation.e2e.spec.ts:434; docs/tree.yaml (ИН-002 supersedes: [])",
-      "requires": "Решение заказчика: (A) подтвердить supersedes ИН-004 и авторизовать правку/удаление её e2e, либо (B) сохранить D2 и скорректировать КП-003/005/010 и output_contract ЗД-008.",
-      "resolution": "Заказчик выбрал B (customer/decisions/ИН-002-ZD-008-confirm-B.md): D2 сохраняется; «без отдельного подтверждения» — про уведомления. Идёт коррекция КП-003/005/010 и output_contract ЗД-008; блокер снимается после завершения ЗД-008."
-    }
-  ],
+  "blockers": [],
   "budget_extensions": [
     {
       "gate": "G1",
@@ -123,5 +114,5 @@
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-04T07:51:29Z"
+  "updated_at": "2026-12-04T07:58:04Z"
 }
