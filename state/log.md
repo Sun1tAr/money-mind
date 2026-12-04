@@ -601,3 +601,7 @@
 | 2026-12-04T10:31:25Z | заказчик | H7 approved: «Закрывай инициативу», «Аппрув» (стабилизация подтверждена) | `customer/approvals/ИН-002-H7.md` |
 | 2026-12-04T10:31:25Z | project-manager | H7 зафиксирован; запуск закрытия инициативы (G7, поток 4) | `state/run.json` |
 | 2026-12-04T10:32:00Z | project-manager | G7: ИН-002 → `released` (для снимка); запуск `cicd` finalize ‖ `accumulator` triage | `docs/tree.yaml` |
+| 2026-12-04T10:36:00Z | cicd | finalize: guides↔infra сверены (4 правки), локальный контур ok, stage-эмуляция n/a; Handoff принят | `customer/guides/`, `docs/ci/pipeline.yaml`, `infra/README.md` |
+| 2026-12-04T10:36:00Z | accumulator | triage G7: НК по ИН-002 в `new` нет; НК-015/НК-016 → `triaged`; Handoff принят | `state/accumulator.yaml` |
+| 2026-12-04T10:40:00Z | archive | snapshot `archive/ИН-002/` (docs 45, customer 36, infra, state/{stability,releases,gates}, accumulator-snapshot, meta); тонкая ссылка; индексы; Handoff принят | `archive/ИН-002/` |
+| 2026-12-04T10:40:35Z | project-manager | G7 machine-verdict `pass` (commit e33a8cc, бюджет 0/2); ИН-002 → `archived`; `run.json` → `idle`; коммит `b4e(ИН-002/G7): archived` | `state/gates/ИН-002/G7-e33a8cc.json`, `state/run.json` |
