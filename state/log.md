@@ -561,3 +561,6 @@
 | 2026-12-04T07:07:58Z | заказчик | H4a-r3: «больше замечаний нет» — замечаний по прототипу не осталось | `customer/approvals/ИН-002-H4a-r3.md` |
 | 2026-12-04T07:07:58Z | project-manager | H4a-r3 зафиксирован как approved (основание — дословный ответ); `waiting_hitl` снят; прогон G4a | `customer/approvals/ИН-002-H4a-r3.md`, `state/run.json` |
 | 2026-12-04T07:08:12Z | project-manager | G4a machine/human-verdict `pass` (commit 3dc4da7, бюджет 2/3, H4a-r3); поток 2 → `solution_architecture` | `state/gates/ИН-002/G4a-3dc4da7.json`, `state/run.json` |
+| 2026-12-04T08:30:00Z | solution-architecture | Архитектура ИН-002 (5 ADR, STRIDE, runtime, РШ-009…016 arch); Handoff принят | `docs/arch/ИН-002/`, `docs/tree.yaml` |
+| 2026-12-04T09:00:00Z | delivery-lead | H4b: `approve`, `risk: normal`, Security Champion не требуется; F1–F5 — условия до G5/G6; Handoff принят | `docs/arch/ИН-002/H4b.md`, `customer/approvals/ИН-002-H4b.md` |
+| 2026-12-04T09:00:00Z | project-manager | H4b зафиксирован; прогон G4b | `state/run.json` |
