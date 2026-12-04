@@ -560,3 +560,4 @@
 | 2026-12-04T07:06:25Z | project-manager | Ответ по материалу UI-спецификации §10: классы `.proto-*` (вкл. `proto-banner`) — только отображение прототипа, в приложение не переносятся; H4a-r3 остаётся открытым | `docs/ui/ИН-002/UI-спецификация.md` |
 | 2026-12-04T07:07:58Z | заказчик | H4a-r3: «больше замечаний нет» — замечаний по прототипу не осталось | `customer/approvals/ИН-002-H4a-r3.md` |
 | 2026-12-04T07:07:58Z | project-manager | H4a-r3 зафиксирован как approved (основание — дословный ответ); `waiting_hitl` снят; прогон G4a | `customer/approvals/ИН-002-H4a-r3.md`, `state/run.json` |
+| 2026-12-04T07:08:12Z | project-manager | G4a machine/human-verdict `pass` (commit 3dc4da7, бюджет 2/3, H4a-r3); поток 2 → `solution_architecture` | `state/gates/ИН-002/G4a-3dc4da7.json`, `state/run.json` |
