@@ -565,3 +565,6 @@
 | 2026-12-04T09:00:00Z | delivery-lead | H4b: `approve`, `risk: normal`, Security Champion не требуется; F1–F5 — условия до G5/G6; Handoff принят | `docs/arch/ИН-002/H4b.md`, `customer/approvals/ИН-002-H4b.md` |
 | 2026-12-04T09:00:00Z | project-manager | H4b зафиксирован; прогон G4b | `state/run.json` |
 | 2026-12-04T07:13:38Z | project-manager | G4b machine/human-verdict `pass` (commit b1ea25a, бюджет 0/3, H4b); поток 3 → `cicd ‖ decomposition` | `state/gates/ИН-002/G4b-b1ea25a.json`, `state/run.json` |
+| 2026-12-04T07:17:00Z | decomposition | 10 ЗД (DAG ацикличен, КП 19/19, pg-1…pg-6); Handoff принят | `docs/tree.yaml`, `docs/views/ИН-002/` |
+| 2026-12-04T07:17:00Z | cicd | Дельта CI (guard уведомлений), APK-проверка, `customer/guides/deploy.md`, `infra/README.md`; Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
+| 2026-12-04T07:17:48Z | project-manager | G5 machine-verdict `pass` (commit 206ad2f, бюджет 0/6); поток 3 → `implementation` (10 ЗД) | `state/gates/ИН-002/G5-206ad2f.json`, `state/run.json` |
