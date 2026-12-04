@@ -774,6 +774,14 @@ nodes:
   write_files: [src/domain/notification-types.ts, tests/domain/notification-types.test.ts]
   parallel_group: pg-1
   depends_on: []
+- id: ИК-048
+  type: ИК
+  parent: ЗД-001
+  commit: bbe2d70
+  test_refs:
+  - КП-006
+  - КП-007
+  sbom_ref: null
 - id: ЗД-002
   type: ЗД
   parent: РШ-010
