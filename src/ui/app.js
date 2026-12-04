@@ -250,18 +250,19 @@ export function createMemoryRepositories(seed = {}) {
 }
 
 /* =========================================================================
-   Локальное хранилище устройства (Capacitor + SQLite) — ЗД-008.
+   Локальное хранилище устройства (Capacitor + SQLite) — ЗД-008, ЗД-011.
    -------------------------------------------------------------------------
    На устройстве данные должны сохраняться между запусками (ТР-008/КП-011, ТЗ §5),
-   поэтому композиция подключает реальный драйвер `createDeviceDb()` и репозитории
-   `Sqlite*Repository` (contracts §4). Инициализация асинхронна: приложение монтируется
-   сразу, а БД открывается при первом обращении к данным. Сбой открытия/миграции не
-   скрывается — экран S1 показывает состояние «Ошибка» с кнопкой «Повторить»
-   (T-15..T-17), а повторный запрос повторяет попытку инициализации (contracts §6).
+   поэтому композиция подключает хранилище устройства через **единственную** фабрику
+   `createDeviceStorage` (`src/data/device-storage.ts`): она собирает драйвер SQLite,
+   миграции и все репозитории контрактов, включая настройки уведомлений ИН-002
+   (`NOTIFICATION_SETTINGS`, схема v4), над одним соединением. Здесь дублирующая
+   сборка стека не выполняется (DRY, ЗД-011). Инициализация асинхронна: приложение
+   монтируется сразу, а БД открывается при первом обращении к данным. Сбой
+   открытия/миграции не скрывается — экран S1 показывает состояние «Ошибка» с кнопкой
+   «Повторить» (T-15..T-17), а повторный запрос повторяет попытку инициализации
+   (contracts §6).
    ========================================================================= */
-
-/** Имя файла локальной БД в app-private storage. [runtime §6] */
-const DEVICE_DATABASE = 'moneymind';
 
 /** Запущено ли приложение в нативной оболочке (Android/iOS), а не в браузере. */
 function isNativePlatform() {
@@ -277,41 +278,14 @@ function isNativePlatform() {
 }
 
 /**
- * Поднимает хранилище устройства: открывает БД, применяет миграции и собирает репозитории
- * счётов, подтверждений, категорий и настроек уведомлений над **одним** соединением.
- * [contracts §4; data-model ИН-002 §2; ЗД-002/ЗД-010]
- *
- * `createDeviceStorage()` (ЗД-008) отдаёт базовые репозитории, но не раскрывает соединение и
- * не знает о `NOTIFICATION_SETTINGS`; `device-storage.ts` не входит в область ЗД-010, поэтому
- * композиция корня приложения собирает тот же стек сама — с единым соединением, чтобы настройки
- * уведомлений жили в той же локальной БД и переживали перезапуск [ТР-006, ТР-007].
+ * Поднимает хранилище устройства через единую фабрику `createDeviceStorage`
+ * (`src/data/device-storage.ts`). Фабрика отдаёт репозитории счётов, подтверждений,
+ * категорий и настроек уведомлений над одним соединением; имя файла БД по умолчанию —
+ * `DEVICE_DATABASE` из фабрики. [contracts §4; data-model ИН-002 §2; ЗД-008/ЗД-011]
  */
 async function openDeviceStorage() {
-  const [
-    { createDeviceDb },
-    { migrate, SCHEMA_VERSION },
-    { SqliteAccountRepository },
-    { SqliteConfirmationRepository },
-    { SqliteCategoryRepository },
-    { SqliteNotificationSettingsRepository },
-  ] = await Promise.all([
-    import('../data/sqlite-device-driver.ts'),
-    import('../data/migrations.ts'),
-    import('../data/account-repository.ts'),
-    import('../data/confirmation-repository.ts'),
-    import('../data/category-repository.ts'),
-    import('../data/notification-settings-repository.ts'),
-  ]);
-
-  const db = await createDeviceDb({ database: DEVICE_DATABASE, version: SCHEMA_VERSION });
-  await migrate(db);
-  return {
-    accounts: new SqliteAccountRepository(db),
-    confirmations: new SqliteConfirmationRepository(db),
-    categories: new SqliteCategoryRepository(db),
-    notificationSettings: new SqliteNotificationSettingsRepository(db),
-    close: () => db.close(),
-  };
+  const { createDeviceStorage } = await import('../data/device-storage.ts');
+  return createDeviceStorage();
 }
 
 /**
@@ -322,7 +296,7 @@ async function openDeviceStorage() {
  * (кнопка «Повторить» на S1). Такой прокси сохраняет синхронную композицию `createApp`,
  * не блокируя монтирование экрана нативным открытием БД.
  *
- * @param {() => Promise<object>} create — фабрика `{accounts, confirmations, close}`.
+ * @param {() => Promise<object>} create — фабрика `{accounts, confirmations, categories, notificationSettings, close}`.
  */
 function createDeferredRepositories(create) {
   let storage = null;
