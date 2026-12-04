@@ -1,0 +1,38 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G5",
+  "initiative": "ИН-002",
+  "commit": "206ad2f",
+  "machine": {
+    "verdict": "pass",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-002: status=active, ожидается ['active']"
+      },
+      {
+        "id": "tasks",
+        "ok": true,
+        "detail": "docs/views/ИН-002/Задачи.md"
+      },
+      {
+        "id": "gen_views",
+        "ok": true,
+        "detail": "OK: 86 узлов; ИН: ИН-001 [archived], ИН-002 [active], ИН-003 [archived], ИН-004 [archived], ИН-005 [planned], ИН-006 [archived]\nНК: new 0 (зависших 0), triaged 0"
+      },
+      {
+        "id": "budget",
+        "ok": true,
+        "detail": "G5: 0/6 циклов (loops=0, HITL-revisions=0)"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "pass",
+  "blocked": [],
+  "at": "2026-12-04T07:17:48Z"
+}
