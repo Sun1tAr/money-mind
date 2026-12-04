@@ -577,3 +577,5 @@
 | 2026-12-04T07:47:00Z | implementer | ЗД-007 (NotificationScheduler): ИК-054; тесты 363/0 | `src/services/notification-scheduler.ts` |
 | 2026-12-04T07:49:45Z | implementer | ЗД-008 → **BLOCKED**: конфликт с выпущенной ИН-004 (диалог D2) при `supersedes: []`; изменений не вносил | `state/handoffs/ИН-002-implementation-ЗД-008.md` |
 | 2026-12-04T07:49:45Z | project-manager | BLOCKED зафиксирован; вопрос заказчику (A/B) по подтверждению и supersedes ИН-004; `waiting_hitl=H1` | `state/run.json`, `customer/README.md` |
+| 2026-12-04T07:51:29Z | заказчик | Решение: **B** — сохраняем диалог подтверждения ИН-004 (с суммой); «без отдельного подтверждения» относилось к функционалу уведомлений | `customer/decisions/ИН-002-ZD-008-confirm-B.md` |
+| 2026-12-04T07:51:29Z | project-manager | Решение зафиксировано; `supersedes` ИН-004 не вводится; запуск дельты `requirements` (коррекция КП-003/005/010) | `state/run.json` |
