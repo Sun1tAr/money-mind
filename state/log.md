@@ -583,3 +583,7 @@
 | 2026-12-04T07:55:00Z | decomposition | `output_contract` ЗД-008 выровнен под решение B; Handoff принят | `docs/tree.yaml` |
 | 2026-12-04T07:57:00Z | solution-ui | UI-спецификация rev 4 и прототип: диалог D2 ИН-004 возвращён/сохранён; прототип HTTP 200; Handoff принят | `docs/ui/ИН-002/` |
 | 2026-12-04T07:58:04Z | project-manager | G4a перевыпущен (`pass`, commit 5a45357, бюджет 2/3); блокер ЗД-008 снят (основание устранено); возврат к реализации ЗД-008 | `state/gates/ИН-002/G4a-5a45357.json`, `state/run.json` |
+| 2026-12-04T08:00:00Z | implementer | ЗД-008 (S1, D2 сохранён): ИК-055; e2e 102/0, unit 363/0 | `src/ui/screens/home.js` |
+| 2026-12-04T08:02:00Z | implementer | ЗД-009 (окно S2): ИК-056; e2e 116/0 | `src/ui/screens/settings.js` |
+| 2026-12-04T08:04:00Z | implementer | ЗД-010 (композиция app.js): ИК-057; e2e 122/0, unit 363/0 | `src/ui/app.js` |
+| 2026-12-04T08:05:00Z | project-manager | Реализация (10 ЗД) завершена; этап → `review`; запуск сводного `reviewer` (G6) | `state/run.json` |
