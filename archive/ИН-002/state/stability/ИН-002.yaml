@@ -1,0 +1,20 @@
+schema: b4e/stability@1
+initiative: ИН-002
+defects:
+- id: ДФ-001
+  ref: ЗД-010 / ЗД-011 (единая точка сборки хранилища)
+  text: >-
+    Дублирование сборки хранилища устройства: новый репозиторий NOTIFICATION_SETTINGS не внесён в общую
+    фабрику createDeviceStorage (src/data/device-storage.ts); сборка набора репозиториев поверх соединения
+    SQLite продублирована в src/ui/app.js (openDeviceStorage). Нарушение единой точки сборки (DRY);
+    при изменении списка репозиториев точки могут разойтись.
+  severity: medium
+  commit_found: 668eb89
+  status: fixed
+  fix_commit: 60343cc
+  closed_by: implementer (ЗД-011)
+  note: >-
+    Исправлено задачей ЗД-011: notificationSettings перенесён в createDeviceStorage (единое соединение),
+    app.js вызывает одну фабрику, дубль удалён. Issue: DTS-04-Issue-5.md.
+notes: >-
+  Дефекты регистрируются менеджером до H7; H7 требует отсутствия open-дефектов.

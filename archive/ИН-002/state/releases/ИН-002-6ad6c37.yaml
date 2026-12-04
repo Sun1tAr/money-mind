@@ -1,0 +1,13 @@
+schema: b4e/release@1
+initiative: ИН-002
+commit: 6ad6c37
+workflow: null
+contours:
+- stage
+published_at: null
+notes: >-
+  Кандидат релиза ИН-002 «Напоминания и уведомления по счетам». G6 pass на commit 6ad6c37
+  (unit 364/364, e2e 122/122, coverage 98.94 %, security HIGH/CRITICAL=0; ревью ЗД-001…ЗД-011 — approve).
+  H6 (локальная приёмка) — принята. Сборка APK (GitHub Actions, тег v0.5.<run_number>) — после слияния
+  ветки feature/in-002-napominaniya-uvedomleniya в main (выполняет человек).
+  Дефект ДФ-001 (дублирование сборки хранилища) устранён ЗД-011; см. DTS-04-Issue-5.md.
