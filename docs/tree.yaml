@@ -928,6 +928,18 @@ nodes:
   write_files: [src/ui/screens/settings.js, src/ui/styles/settings.css, tests/ui/settings.e2e.spec.ts]
   parallel_group: pg-5
   depends_on: [ЗД-006]
+- id: ИК-056
+  type: ИК
+  parent: ЗД-009
+  commit: 3eaba0d
+  test_refs:
+  - КП-006
+  - КП-007
+  - КП-008
+  - КП-009
+  - КП-015
+  - КП-019
+  sbom_ref: null
 - id: ЗД-010
   type: ЗД
   parent: РШ-014
