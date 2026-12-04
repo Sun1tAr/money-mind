@@ -864,6 +864,15 @@ nodes:
   write_files: [src/services/notification-settings-service.ts, tests/services/notification-settings-service.test.ts]
   parallel_group: pg-3
   depends_on: [ЗД-002]
+- id: ИК-053
+  type: ИК
+  parent: ЗД-006
+  commit: 6d8cb60
+  test_refs:
+  - КП-006
+  - КП-007
+  - КП-015
+  sbom_ref: null
 - id: ЗД-007
   type: ЗД
   parent: РШ-011
