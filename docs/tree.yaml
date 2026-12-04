@@ -882,6 +882,19 @@ nodes:
   write_files: [src/services/notification-scheduler.ts, tests/services/notification-scheduler.test.ts]
   parallel_group: pg-4
   depends_on: [ЗД-003, ЗД-004, ЗД-005, ЗД-006]
+- id: ИК-054
+  type: ИК
+  parent: ЗД-007
+  commit: 8edbb84
+  test_refs:
+  - КП-001
+  - КП-003
+  - КП-005
+  - КП-007
+  - КП-016
+  - КП-017
+  - КП-018
+  sbom_ref: null
 - id: ЗД-008
   type: ЗД
   parent: РШ-006
