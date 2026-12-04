@@ -568,3 +568,12 @@
 | 2026-12-04T07:17:00Z | decomposition | 10 ЗД (DAG ацикличен, КП 19/19, pg-1…pg-6); Handoff принят | `docs/tree.yaml`, `docs/views/ИН-002/` |
 | 2026-12-04T07:17:00Z | cicd | Дельта CI (guard уведомлений), APK-проверка, `customer/guides/deploy.md`, `infra/README.md`; Handoff принят | `.github/`, `infra/`, `docs/ci/`, `customer/guides/` |
 | 2026-12-04T07:17:48Z | project-manager | G5 machine-verdict `pass` (commit 206ad2f, бюджет 0/6); поток 3 → `implementation` (10 ЗД) | `state/gates/ИН-002/G5-206ad2f.json`, `state/run.json` |
+| 2026-12-04T07:20:00Z | implementer | ЗД-001 (типы/дефолты): ИК-048; тесты 274/0 | `src/domain/notification-types.ts` |
+| 2026-12-04T07:25:00Z | implementer | ЗД-002 (схема v4 + репозиторий): ИК-049; тесты 288/0 | `src/data/*` |
+| 2026-12-04T07:30:00Z | implementer | ЗД-003 (ReminderPlanner): ИК-050; тесты 303/0 | `src/services/reminder-planner.ts` |
+| 2026-12-04T07:34:00Z | implementer | ЗД-004 (NotificationPresenter): ИК-051; тесты 314/0 | `src/services/notification-presenter.ts` |
+| 2026-12-04T07:39:00Z | implementer | ЗД-005 (NotificationGateway + F5): ИК-052; тесты 335/0; guard уведомлений зелёный | `src/native/notification-gateway.ts`, `package.json`, `AndroidManifest.xml` |
+| 2026-12-04T07:43:00Z | implementer | ЗД-006 (NotificationSettingsService): ИК-053; тесты 344/0 | `src/services/notification-settings-service.ts` |
+| 2026-12-04T07:47:00Z | implementer | ЗД-007 (NotificationScheduler): ИК-054; тесты 363/0 | `src/services/notification-scheduler.ts` |
+| 2026-12-04T07:49:45Z | implementer | ЗД-008 → **BLOCKED**: конфликт с выпущенной ИН-004 (диалог D2) при `supersedes: []`; изменений не вносил | `state/handoffs/ИН-002-implementation-ЗД-008.md` |
+| 2026-12-04T07:49:45Z | project-manager | BLOCKED зафиксирован; вопрос заказчику (A/B) по подтверждению и supersedes ИН-004; `waiting_hitl=H1` | `state/run.json`, `customer/README.md` |

@@ -8,8 +8,8 @@
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "blocked",
+  "waiting_hitl": "H1",
   "gates": {
     "G1": {
       "status": "passed",
@@ -101,7 +101,15 @@
   "release": null,
   "risk": null,
   "break": null,
-  "blockers": [],
+  "blockers": [
+    {
+      "code": "released_behavior_change_undeclared",
+      "area": "ИН-002 / implementation / ЗД-008",
+      "reason": "ЗД-008 и КП-003/005/010 требуют подтверждения одним тапом без диалога, но выпущенная ИН-004 (в base `main`) содержит диалог D2 с суммой, закреплённый e2e вне write_files ЗД-008; узел ИН-002 не объявляет `supersedes`.",
+      "evidence": "src/ui/screens/confirm-dialog.js; tests/ui/confirm-amount.e2e.spec.ts; tests/ui/navigation.e2e.spec.ts:434; docs/tree.yaml (ИН-002 supersedes: [])",
+      "requires": "Решение заказчика: (A) подтвердить supersedes ИН-004 и авторизовать правку/удаление её e2e, либо (B) сохранить D2 и скорректировать КП-003/005/010 и output_contract ЗД-008."
+    }
+  ],
   "budget_extensions": [
     {
       "gate": "G1",
@@ -114,5 +122,5 @@
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-04T07:17:48Z"
+  "updated_at": "2026-12-04T07:49:45Z"
 }
