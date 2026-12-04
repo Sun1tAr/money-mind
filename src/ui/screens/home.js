@@ -10,6 +10,14 @@
  * §6 (доступность); ТР-001…ТР-003, ТР-006, ТР-011, ТР-012; КП-001…КП-004,
  * КП-007, КП-012; РШ-001, РШ-003, РШ-005, РШ-006; прототип
  * `docs/ui/ИН-004/prototype/`.
+ * ИН-002 (ЗД-008): docs/ui/ИН-002/UI-спецификация.md §3 (S1), §4 (состояния), §7
+ * (цвет карточки: заливка/обводка/палочка), §8 (тексты); ТР-003, ТР-005, ТР-010…ТР-013;
+ * КП-003, КП-005, КП-010…КП-013, КП-019; РШ-006, РШ-008, РШ-016. Подсветка карточек по
+ * датам и `--p` (палочка = цвету обводки, прежняя заливка сохранена), подсветка целевой
+ * карточки при переходе из уведомления, кнопка-шестерёнка; подтверждение — через
+ * существующий диалог ИН-004 (D2 с фактической суммой), после подтверждения вызывается
+ * `NotificationScheduler.cancelForAccount`; открытие способа оплаты напоминания не отменяет.
+ *
  * ИН-006 (ЗД-028): docs/ui/ИН-006/UI-спецификация.md §3 (S1, CHOOSE), §5 (тексты),
  * §6 (доступность); ТР-015…ТР-018, ТР-021, ТР-022; КП-016…КП-019, КП-022, КП-023;
  * РШ-004, РШ-008; ADR-008; прототип `docs/ui/ИН-006/prototype/`. Кнопка-стрелка вызывает
@@ -17,9 +25,8 @@
  * лист CHOOSE из встроенного справочника, ADR-008); выбор банка → внешний переход по пакету;
  * «Моего банка нет в списке»/пустой справочник → копирование реквизита и подсказка;
  * способ не настроен → тост и переход к форме; кнопка «Категории» ведёт к S5.
- * По нажатию кнопки «О приложении» (S1) открывается диалог с названием и версией
- * сборки (`ctx.aboutBuild` → `App.getInfo()`); при недоступности нативного слоя
- * (web) — fallback «версия недоступна (web)» без падения.
+ * Кнопка-шестерёнка на S1 заменяет кнопку «О приложении» и открывает окно настроек S2
+ * (ТР-008; содержимое «Информация о приложении» перенесено в S2, ЗД-009).
  *
  * Разметка — классы дизайн-системы B⁴e Старт и компоненты префикса `mm-*`
  * (обоснованы в UI-спецификации). Цвета/шрифты — только токены ДС.
@@ -86,6 +93,28 @@ function formatDayFull(isoDate) {
   return `${day} ${MONTHS_GEN[month - 1]}`;
 }
 
+/** «Сегодня» в локальном поясе устройства как `YYYY-MM-DD`. [РШ-016, ТР-011…ТР-013] */
+function todayIso(date) {
+  const value = date instanceof Date ? date : new Date(date);
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  return `${value.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Прогресс приближения крайней даты `--p = clamp((сегодня − план)/(крайняя − план), 0, 1)`.
+ * До планируемой — 0; в крайнюю и после — 1; в окне — линейно. [РШ-016, ТР-012, КП-012]
+ */
+function progressFraction(planDate, dueDate, today) {
+  if (today < planDate) return 0;
+  if (today >= dueDate) return 1;
+  const plan = Date.parse(`${planDate}T00:00:00`);
+  const due = Date.parse(`${dueDate}T00:00:00`);
+  const now = Date.parse(`${today}T00:00:00`);
+  if (!(due > plan)) return 1; // вырожденное окно (план = крайняя) — цвет крайней даты
+  return (now - plan) / (due - plan);
+}
+
 /**
  * Группирует вхождения по дню планируемой даты, сохраняя порядок выдачи сервиса.
  * Вхождения отсортированы по дню, поэтому одинаковые даты идут подряд. [ТР-010, РШ-018]
@@ -105,9 +134,11 @@ function groupByDay(occurrences) {
  * `data-all-done` позволяет скрыть заголовок (вместе с группой), когда все карточки дня
  * подтверждены и скрыты режимом `hideDone`. [UI §4, РШ-018]
  */
-function dayGroupMarkup(group, categoryNames) {
+function dayGroupMarkup(group, categoryNames, today, targetAccountId) {
   const allDone = group.items.every((occurrence) => occurrence.done);
-  const cards = group.items.map((occurrence) => cardMarkup(occurrence, categoryNames)).join('');
+  const cards = group.items
+    .map((occurrence) => cardMarkup(occurrence, categoryNames, today, targetAccountId))
+    .join('');
   return `
     <div class="mm-day" data-day="${escapeHtml(group.date)}"
          data-all-done="${allDone ? '1' : '0'}">
@@ -138,14 +169,18 @@ function formatRub(amountMinor) {
 }
 
 /**
- * Разметка карточки счёта (UI §3 S1; ИН-004 РШ-002, РШ-005, РШ-006).
+ * Разметка карточки счёта (UI §3 S1; ИН-004 РШ-002, РШ-005, РШ-006; ИН-002 ЗД-008).
  *
  * - чип категории показывается, если у счёта назначена известная категория (НК-003);
  * - кнопка-стрелка способа оплаты — только у расхода с заданным `payment_method`
  *   (ТР-011, КП-012); у дохода и без режима кнопки нет (ТР-012, НК-007);
+ * - цвет по датам: до планируемой — типная заливка (`.mm-card--in/--out`), в окне/после —
+ *   `.mm-card--due` с прогрессом `--p` (ИН-002 ТР-011…ТР-013, РШ-006/РШ-016);
+ * - целевая карточка перехода из уведомления подсвечивается `.mm-card--highlight`
+ *   (ИН-002 ТР-010, РШ-008);
  * - прежней гиперссылки «где оплачивать» нет (ТР-010/ТР-011).
  */
-function cardMarkup(occurrence, categoryNames) {
+function cardMarkup(occurrence, categoryNames, today, targetAccountId) {
   const { account, done, planDate, dueDate } = occurrence;
   const isIncoming = account.type === 'in';
   const doneLabel = isIncoming ? 'Получено' : 'Оплачено';
@@ -153,6 +188,13 @@ function cardMarkup(occurrence, categoryNames) {
     ? `Подтвердить получение по счёту «${escapeHtml(account.title)}»`
     : `Подтвердить оплату счёта «${escapeHtml(account.title)}»`;
   const confirmVariant = isIncoming ? 'b4-btn--blue' : 'b4-btn--accent';
+
+  // Цвет по датам: после планируемой даты карточка переходит в «окно» с прогрессом --p.
+  const inWindow = today >= planDate;
+  const progress = inWindow ? progressFraction(planDate, dueDate, today) : 0;
+  const dueClass = inWindow ? ' mm-card--due' : '';
+  const dueStyle = inWindow ? ` style="--p:${progress.toFixed(3)}"` : '';
+  const highlightClass = account.id === targetAccountId ? ' mm-card--highlight' : '';
 
   const categoryName = account.categoryId ? categoryNames.get(account.categoryId) : null;
   const categoryMarkup = categoryName
@@ -168,7 +210,7 @@ function cardMarkup(occurrence, categoryNames) {
     : '';
 
   return `
-    <article class="mm-card ${isIncoming ? 'mm-card--in' : 'mm-card--out'}"
+    <article class="mm-card ${isIncoming ? 'mm-card--in' : 'mm-card--out'}${dueClass}${highlightClass}"${dueStyle}
              data-id="${escapeHtml(account.id)}" data-type="${account.type}" data-done="${done ? '1' : '0'}"
              data-amount-minor="${account.amountMinor}"
              data-pay-method="${escapeHtml(account.paymentMethod || '')}"
@@ -322,66 +364,16 @@ function openBankSheet({ banks = [], onPick, onMissing } = {}) {
 }
 
 /**
- * Открывает диалог «О приложении» (S1) с названием и версией сборки.
- *
- * Версия/сборка приходят из композиции (`ctx.aboutBuild` → `App.getInfo()`); если нативный
- * слой недоступен (веб/предпросмотр), `info` = `null` и показывается fallback
- * «версия недоступна (web)» без падения.
- * Диалог — тот же компонент `b4-modal`, что и лист CHOOSE. [UI §3 S1]
- *
- * @param {object} [about]
- * @param {{name?: string, version?: string, build?: string}|null} [about.info] — данные сборки.
- * @returns {HTMLDialogElement} созданный диалог.
+ * Каркас экрана S1: панель, блоки состояний, фильтр, список, кнопка создания.
  */
-function openAboutDialog({ info = null } = {}) {
-  const name = info && info.name ? String(info.name) : 'Money Mind';
-  const versionLine = info && info.version
-    ? `Версия ${escapeHtml(String(info.version))}`
-      + (info.build ? ` (сборка ${escapeHtml(String(info.build))})` : '')
-    : 'версия недоступна (web)';
-
-  const dialog = document.createElement('dialog');
-  dialog.className = 'b4-modal mm-about';
-  dialog.setAttribute('aria-labelledby', 'mm-about-title');
-  dialog.innerHTML = `
-    <div class="b4-modal__head">
-      <h2 class="b4-modal__title" id="mm-about-title">О приложении</h2>
-      <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-close aria-label="Закрыть">
-        <svg class="b4-icon"><use href="#i-close"/></svg>
-      </button>
-    </div>
-    <div class="b4-modal__body">
-      <p class="mm-about__name">${escapeHtml(name)}</p>
-      <p class="mm-about__version" data-about-version>${versionLine}</p>
-    </div>
-    <div class="b4-modal__foot">
-      <button class="b4-btn b4-btn--secondary" type="button" data-close>Закрыть</button>
-    </div>`;
-  document.body.appendChild(dialog);
-
-  const close = () => dialog.close();
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog || event.target.closest('[data-close]')) close();
-  });
-  dialog.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    close();
-  });
-  dialog.addEventListener('close', () => dialog.remove());
-
-  dialog.showModal();
-  return dialog;
-}
-
-/** Каркас экрана S1: панель, блоки состояний, фильтр, список, кнопка создания. */
 function screenMarkup(labels) {
   return `
     <section class="view" id="view-home" aria-label="Главный экран">
       <header class="app-bar">
         <span class="app-bar__title">Money Mind</span>
         <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" type="button"
-                data-tooltip="О приложении" aria-label="О приложении" data-about>
-          <svg class="b4-icon"><use href="#i-info"/></svg>
+                data-tooltip="Настройки" aria-label="Настройки" data-settings>
+          <svg class="b4-icon"><use href="#i-settings"/></svg>
         </button>
       </header>
 
@@ -492,12 +484,20 @@ function screenMarkup(labels) {
  * Монтирует экран S1 в `root`.
  *
  * @param {HTMLElement} root — точка монтирования.
- * @param {object} ctx — { period, monthView, confirmation, categories?, params }.
+ * @param {object} ctx — { period, now, monthView, confirmation, scheduler?, categories?, params }.
+ *   `ctx.scheduler.cancelForAccount` вызывается после подтверждения (ИН-002 ЗД-007/ЗД-008);
+ *   `ctx.params.targetAccountId` — целевой счёт перехода из уведомления (подсветка, ТР-010).
  * @returns {Promise<void>}
  */
 export async function mountHome(root, ctx) {
   const labels = monthLabels(ctx.period);
   root.innerHTML = screenMarkup(labels);
+
+  // «Сегодня» — по моменту устройства; целевой счёт перехода из уведомления (если передан).
+  const today = todayIso(ctx.now || new Date());
+  const targetAccountId = typeof ctx?.params?.targetAccountId === 'string'
+    ? ctx.params.targetAccountId
+    : null;
 
   const view = root.querySelector('#view-home');
   const blocks = [...view.querySelectorAll('[data-block]')];
@@ -578,7 +578,7 @@ export async function mountHome(root, ctx) {
       if (state === 'list') {
         renderFilter();
         cardsHost.innerHTML = groupByDay(occurrences)
-          .map((group) => dayGroupMarkup(group, categoryNames)).join('');
+          .map((group) => dayGroupMarkup(group, categoryNames, today, targetAccountId)).join('');
         monthCount.textContent = `${occurrences.length} `
           + plural(occurrences.length, 'счёт', 'счёта', 'счетов');
         filterEmpty.hidden = !(categoryFilter !== null && occurrences.length === 0);
@@ -702,20 +702,12 @@ export async function mountHome(root, ctx) {
     bankNoHandler();
   }
 
-  // Клики экрана: подтверждение, способ оплаты, фильтр, показ подтверждённых, создание.
+  // Клики экрана: настройки, подтверждение, способ оплаты, фильтр, показ подтверждённых, создание.
   view.addEventListener('click', async (event) => {
-    if (event.target.closest('[data-about]')) {
+    if (event.target.closest('[data-settings]')) {
       event.preventDefault();
-      let info = null;
-      try {
-        if (typeof ctx.aboutBuild === 'function') {
-          const about = await ctx.aboutBuild();
-          info = about && about.info ? about.info : null;
-        }
-      } catch {
-        info = null;
-      }
-      openAboutDialog({ info });
+      // Кнопка-шестерёнка открывает окно настроек S2 (ТР-008); маршрут регистрирует ЗД-010.
+      if (typeof window.mmApp !== 'undefined' && window.mmApp) window.mmApp.navigate('settings');
       return;
     }
 
@@ -737,6 +729,15 @@ export async function mountHome(root, ctx) {
           return;
         }
         await load();
+        // После подтверждения напоминания счёта прекращаются: отмена срабатываний по ключам,
+        // включая назначенные на сегодня [ИН-002 ТР-003/ТР-005, КП-003/КП-005; architecture §6.2].
+        if (ctx.scheduler && typeof ctx.scheduler.cancelForAccount === 'function') {
+          try {
+            await ctx.scheduler.cancelForAccount(id, ctx.period);
+          } catch {
+            /* отмена идемпотентна и повторится на следующем событии; подтверждение не откатывается */
+          }
+        }
         const label = type === 'in' ? 'Получено' : 'Оплачено';
         const prefix = type === 'in' ? 'Получение подтверждено: ' : 'Оплата подтверждена: ';
         toast('success', `${label} · ${formatRub(actualAmountMinor)}`,
@@ -752,6 +753,8 @@ export async function mountHome(root, ctx) {
       event.preventDefault();
       const card = payJump.closest('.mm-card');
       const title = card.querySelector('.mm-card__title').textContent;
+      // Открытие способа оплаты — не подтверждение: напоминания счёта не отменяются
+      // [ИН-002 ТР-003/ТР-005, КП-003; architecture §6.2].
       await openPayMethod(card.dataset.payMethod, card.dataset.payValue, card.dataset.id, title);
       return;
     }

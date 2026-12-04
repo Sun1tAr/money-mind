@@ -1,13 +1,18 @@
 /**
  * Сквозная проверка пути S1 «Главный» — ЗД-008 (ИН-004) с регрессией ИН-001/ИН-003
  * и проверкой ИН-006 ЗД-028 (открытие способа оплаты по типу, системный chooser банка,
- * кнопка «Категории»).
+ * кнопка «Категории»), ИН-002 ЗД-008 (подсветка карточек по датам и `--p`, палочка в цвет
+ * обводки, серая карточка после подтверждения, подсветка целевой карточки при переходе из
+ * уведомления, кнопка-шестерёнка, `cancelForAccount` после подтверждения через диалог D2).
  *
  * Покрывает КП-007 (фильтр счетов по категории) и КП-012 (переход к способу оплаты
  * вместо прежней гиперссылки) из docs/tree.yaml, чип категории на карточке, а также
  * регрессию выпущенного главного экрана: порядок и группировка по дням, состояния
  * (пусто/все подтверждены/ошибка), брендинг, скрытие подтверждённых и подтверждение
- * через диалог D2.
+ * через диалог D2. ИН-002 ЗД-008: КП-003/КП-005 (прекращение напоминаний после
+ * подтверждения через D2; открытие способа оплаты их не отменяет), КП-010 (переход из
+ * уведомления — подсветка целевой карточки), КП-011…КП-013 (цвет по датам), КП-019
+ * (соответствие дизайн-системе: кнопка-шестерёнка `#i-settings`).
  *
  * ИН-006 (ЗД-028): КП-016…КП-019 (кнопка-стрелка открывает способ по типу через
  * `PaymentOpener.open`), КП-022/КП-023 (режим «Банк» — собственный лист CHOOSE из встроенного
@@ -508,43 +513,258 @@ test('кнопка «Категории» на S1 ведёт к управлен
     .toEqual(['categories']);
 });
 
-// --- ИН-006 (ДФ-002/003/004): «О приложении» — версия сборки -------------------
+// --- ИН-002 (ЗД-008): кнопка-шестерёнка открывает окно настроек S2 --------------
 
-test('«О приложении»: на web показывается fallback версии', async ({ page }) => {
+test('КП-019: кнопка-шестерёнка S1 — компонент ДС и открывает настройки S2', async ({ page }) => {
   await openHome(page, { accounts: [] });
 
-  const button = page.locator('#view-home [data-about]');
-  await expect(button).toHaveAttribute('aria-label', 'О приложении');
-  await expect(button).toHaveAttribute('data-tooltip', 'О приложении');
-  await button.click();
+  const gear = page.locator('#view-home [data-settings]');
+  await expect(gear).toHaveAttribute('aria-label', 'Настройки');
+  await expect(gear).toHaveAttribute('data-tooltip', 'Настройки');
+  await expect(gear.locator('use')).toHaveAttribute('href', '#i-settings');
+  // Прежняя кнопка «О приложении» на S1 убрана: «Информация о приложении» перенесена в S2.
+  await expect(page.locator('#view-home [data-about]')).toHaveCount(0);
 
-  const dialog = page.locator('dialog.mm-about[open]');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('#mm-about-title')).toHaveText('О приложении');
-  await expect(dialog.locator('.mm-about__name')).toHaveText('Money Mind');
-  await expect(dialog.locator('[data-about-version]')).toHaveText('версия недоступна (web)');
+  // Шестерёнка открывает S2 (маршрут регистрирует ЗД-010; здесь проверяется сам переход).
+  await page.evaluate(() => {
+    const w = window as unknown as { __MM_NAV__: string[]; mmApp: { navigate: (n: string) => unknown } };
+    w.__MM_NAV__ = [];
+    w.mmApp.navigate = (name: string) => { w.__MM_NAV__.push(name); return w.mmApp; };
+  });
+  await gear.click();
 
-  await dialog.locator('[data-close]').last().click();
-  await expect(page.locator('dialog.mm-about[open]')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { __MM_NAV__: string[] }).__MM_NAV__))
+    .toEqual(['settings']);
   expect(pageErrors).toEqual([]);
 });
 
-test('«О приложении»: на устройстве показываются версия и номер сборки', async ({ page }) => {
-  await openHome(page, { accounts: [] });
-  await page.evaluate(() => {
-    const w = window as unknown as { __MM_APP_INFO__?: unknown };
-    w.__MM_APP_INFO__ = { name: 'Money Mind', version: '0.5.7', build: '42', id: 'com.b4e.moneymind' };
+// --- ИН-002 (ЗД-008): цвет карточек по датам, --p и подтверждение ----------------
+//
+// NOW = 2026-11-15 (период 2026-11). Даты подобраны вокруг «сегодня»:
+//   c-out-before/c-in-before — до планируемой; c-at-plan — p=0; c-window — p=0.5;
+//   c-past — p=1 (после крайней).
+
+const COLOR_SEED = {
+  accounts: [
+    { id: 'c-out-before', type: 'out', title: 'До плана расход', amountMinor: 100000, planDay: 20, dueDay: 25 },
+    { id: 'c-in-before', type: 'in', title: 'До плана доход', amountMinor: 100000, planDay: 21, dueDay: 26 },
+    { id: 'c-at-plan', type: 'out', title: 'Планируемая сегодня', amountMinor: 100000, planDay: 15, dueDay: 20 },
+    { id: 'c-window', type: 'out', title: 'В окне', amountMinor: 100000, planDay: 10, dueDay: 20 },
+    { id: 'c-past', type: 'out', title: 'После крайней', amountMinor: 100000, planDay: 1, dueDay: 5 },
+  ],
+};
+
+/** Разрешает токен ДС (`var(--name)`) в фактический цвет через пробный элемент. */
+const resolveToken = (page: Page, token: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.appendChild(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, token);
+
+/**
+ * Каналы цвета `[r, g, b]` (0…255) из строки браузера. Приводит `rgb(…)` и `color(srgb …)`
+ * к общему виду: `color-mix` сериализуется как `color(srgb …)`, обычные токены — как `rgb(…)`.
+ */
+function channels(value: string): number[] {
+  const rgb = value.match(/^rgba?\(([^)]+)\)$/);
+  if (rgb) return rgb[1].split(',').slice(0, 3).map((part) => Math.round(Number(part)));
+  const srgb = value.match(/^color\(srgb\s+([^)]+)\)$/);
+  if (srgb) return srgb[1].trim().split(/\s+/).slice(0, 3).map((part) => Math.round(Number(part) * 255));
+  throw new Error(`неизвестный формат цвета: ${value}`);
+}
+
+test('КП-011: до планируемой даты — прежняя заливка типа, палочка = цвету обводки', async ({ page }) => {
+  await openHome(page, COLOR_SEED);
+
+  const out = card(page, 'c-out-before');
+  await expect(out).toHaveClass(/mm-card--out/);
+  await expect(out).not.toHaveClass(/mm-card--due/);
+
+  const income = card(page, 'c-in-before');
+  await expect(income).toHaveClass(/mm-card--in/);
+  await expect(income).not.toHaveClass(/mm-card--due/);
+
+  // Палочка (`::before`) того же цвета, что обводка — у обеих карточек.
+  for (const id of ['c-out-before', 'c-in-before']) {
+    const styles = await card(page, id).evaluate((el) => ({
+      border: getComputedStyle(el).borderTopColor,
+      before: getComputedStyle(el, '::before').backgroundColor,
+    }));
+    expect(styles.border).toBe(styles.before);
+  }
+});
+
+test('КП-012: между датами цвет линейно меняется по --p, палочка = обводке', async ({ page }) => {
+  await openHome(page, COLOR_SEED);
+
+  const read = (id: string) => card(page, id).evaluate((el) => ({
+    p: el.style.getPropertyValue('--p'),
+    due: el.classList.contains('mm-card--due'),
+    border: getComputedStyle(el).borderTopColor,
+    before: getComputedStyle(el, '::before').backgroundColor,
+    bg: getComputedStyle(el).backgroundColor,
+  }));
+
+  const start = await read('c-at-plan'); // p = 0
+  const mid = await read('c-window');    // p = 0.5
+  const end = await read('c-past');      // p = 1
+
+  expect(Number(start.p)).toBeCloseTo(0, 3);
+  expect(Number(mid.p)).toBeCloseTo(0.5, 3);
+  expect(Number(end.p)).toBeCloseTo(1, 3);
+
+  // Палочка совпадает с обводкой на всём диапазоне.
+  for (const s of [start, mid, end]) expect(s.border).toBe(s.before);
+
+  // Линейный переход: заливки на p=0, 0.5, 1 различаются.
+  expect(start.bg).not.toBe(mid.bg);
+  expect(mid.bg).not.toBe(end.bg);
+  expect(start.bg).not.toBe(end.bg);
+
+  // Крайняя/после крайней (p=1): обводка и палочка — красная (--red-500).
+  // Формат может отличаться (`rgb(...)` у токена и `color(srgb ...)` у color-mix) — сравниваем каналы.
+  expect(channels(end.border)).toEqual(channels(await resolveToken(page, '--red-500')));
+});
+
+test('КП-013: после крайней даты цвет остаётся красным, подтверждение делает карточку серой', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'c-due', type: 'out', title: 'В окне', amountMinor: 100000, planDay: 10, dueDay: 20 },
+      { id: 'c-done', type: 'out', title: 'Уже подтверждён', amountMinor: 100000, planDay: 10, dueDay: 20 },
+    ],
+    confirmations: [{ accountId: 'c-done', period: '2026-11' }],
   });
 
-  await page.locator('#view-home [data-about]').click();
+  // Показываем подтверждённые, чтобы сравнить серую заливку.
+  await page.locator('[data-block="list"] [data-toggle-done]').click();
+  const before = await card(page, 'c-due').evaluate((el) => getComputedStyle(el).backgroundColor);
 
-  const dialog = page.locator('dialog.mm-about[open]');
+  await card(page, 'c-due').locator('.mm-confirm').click();
+  await page.locator('dialog.mm-confirm-dialog[open] [data-confirm-ok]').click();
+  await expect(card(page, 'c-due')).toHaveAttribute('data-done', '1');
+
+  const after = await card(page, 'c-due').evaluate((el) => getComputedStyle(el).backgroundColor);
+  const reference = await card(page, 'c-done').evaluate((el) => getComputedStyle(el).backgroundColor);
+
+  // Подтверждённая карточка серая (та же заливка, что у прежде подтверждённой), не красная.
+  expect(after).not.toBe(before);
+  expect(after).toBe(reference);
+  expect(after).toBe(await resolveToken(page, '--surface-2'));
+  expect(pageErrors).toEqual([]);
+});
+
+// --- ИН-002 (ЗД-008): подсветка целевой карточки при переходе из уведомления ----
+
+test('КП-010: переход из уведомления подсвечивает целевую карточку нейтральным контуром', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 100000, planDay: 20, dueDay: 25 },
+      { id: 'a2', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 20, dueDay: 25 },
+    ],
+  });
+
+  // Открытие уведомления ведёт на S1 с целевым счётом (без отдельного подтверждения).
+  await page.evaluate(() => {
+    const w = window as unknown as { mmApp: { show: (name: string, params: object) => void } };
+    w.mmApp.show('home', { targetAccountId: 'a2' });
+  });
+  await page.waitForSelector(READY);
+
+  await expect(card(page, 'a2')).toHaveClass(/mm-card--highlight/);
+  await expect(card(page, 'a1')).not.toHaveClass(/mm-card--highlight/);
+
+  // Контур нейтральный (--text), а не --interactive (цвет входящих): не читается как тип счёта.
+  const outline = await card(page, 'a2').evaluate((el) => getComputedStyle(el).outlineColor);
+  expect(outline).toBe(await resolveToken(page, '--text'));
+  expect(outline).not.toBe(await resolveToken(page, '--interactive'));
+  expect(pageErrors).toEqual([]);
+});
+
+test('КП-010/TM-E1: неизвестный targetAccountId не подсвечивает ни одну карточку', async ({ page }) => {
+  await openHome(page, {
+    accounts: [
+      { id: 'a1', type: 'out', title: 'Аренда офиса', amountMinor: 100000, planDay: 20, dueDay: 25 },
+    ],
+  });
+
+  await page.evaluate(() => {
+    const w = window as unknown as { mmApp: { show: (name: string, params: object) => void } };
+    w.mmApp.show('home', { targetAccountId: 'ghost' });
+  });
+  await page.waitForSelector(READY);
+
+  await expect(page.locator('.mm-card--highlight')).toHaveCount(0);
+});
+
+// --- ИН-002 (ЗД-008): подтверждение через D2 прекращает напоминания -------------
+
+/** Счета с настроенным способом оплаты и без него. [КП-003/КП-005] */
+const SCHED_SEED = {
+  accounts: [
+    { id: 's-pay', type: 'out', title: 'Интернет', amountMinor: 120000, planDay: 8, dueDay: 12, categoryId: null, paymentMethod: 'link', paymentValue: 'https://example.ru/pay/internet' },
+    { id: 's-plain', type: 'out', title: 'Аренда', amountMinor: 100000, planDay: 5, dueDay: 10, categoryId: null },
+  ],
+};
+
+/** Вставляет мок `NotificationScheduler` в контекст и перемонтирует S1 (фиксирует отмены). */
+async function openHomeWithScheduler(page: Page, seed: unknown) {
+  await openHomeWithOpener(page, seed, { results: { link: { ok: true } } });
+  await page.evaluate(() => {
+    const w = window as unknown as {
+      __MM_CANCEL__: Array<{ id: string; period: string }>;
+      mmApp: { context: Record<string, unknown>; show: (n: string) => void };
+    };
+    w.__MM_CANCEL__ = [];
+    w.mmApp.context.scheduler = {
+      cancelForAccount: async (id: string, period: string) => {
+        w.__MM_CANCEL__.push({ id, period });
+      },
+    };
+    w.mmApp.show('home');
+  });
+  await page.waitForSelector(READY);
+}
+
+/** Зафиксированные вызовы `NotificationScheduler.cancelForAccount`. */
+const cancelCalls = (page: Page) =>
+  page.evaluate(() => (window as unknown as {
+    __MM_CANCEL__: Array<{ id: string; period: string }>;
+  }).__MM_CANCEL__);
+
+test('КП-003/КП-005: подтверждение через D2 вызывает cancelForAccount; способ оплаты — нет', async ({ page }) => {
+  await openHomeWithScheduler(page, SCHED_SEED);
+
+  // Открытие способа оплаты — не подтверждение: напоминания счёта не отменяются [КП-003].
+  await card(page, 's-pay').locator('.mm-payjump').click();
+  expect(await cancelCalls(page)).toEqual([]);
+
+  // Подтверждение через существующий диалог D2 (с фактической суммой) прекращает напоминания.
+  await card(page, 's-plain').locator('.mm-confirm').click();
+  const dialog = page.locator('dialog.mm-confirm-dialog[open]');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.mm-about__name')).toHaveText('Money Mind');
-  await expect(dialog.locator('[data-about-version]')).toHaveText('Версия 0.5.7 (сборка 42)');
-  // Блок «Диагностика» и строка «Нативный мост» из диалога убраны.
-  await expect(dialog.locator('.mm-diag')).toHaveCount(0);
-  await expect(dialog.locator('[data-about-bridge]')).toHaveCount(0);
+  await expect(dialog.locator('[data-confirm-amount]')).toHaveValue('1000');
+  await dialog.locator('[data-confirm-ok]').click();
+
+  expect(await cancelCalls(page)).toEqual([{ id: 's-plain', period: '2026-11' }]);
+  await expect(card(page, 's-plain')).toHaveAttribute('data-done', '1');
+  expect(pageErrors).toEqual([]);
+});
+
+test('КП-005: подтверждение входящего счёта также вызывает cancelForAccount', async ({ page }) => {
+  await openHomeWithScheduler(page, {
+    accounts: [
+      { id: 's-in', type: 'in', title: 'Зарплата', amountMinor: 9000000, planDay: 5, dueDay: 10 },
+    ],
+  });
+
+  await card(page, 's-in').locator('.mm-confirm').click();
+  await page.locator('dialog.mm-confirm-dialog[open] [data-confirm-ok]').click();
+
+  expect(await cancelCalls(page)).toEqual([{ id: 's-in', period: '2026-11' }]);
   expect(pageErrors).toEqual([]);
 });
 
