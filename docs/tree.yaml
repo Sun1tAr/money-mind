@@ -826,6 +826,16 @@ nodes:
   write_files: [src/services/notification-presenter.ts, tests/services/notification-presenter.test.ts]
   parallel_group: pg-2
   depends_on: [ЗД-001]
+- id: ИК-051
+  type: ИК
+  parent: ЗД-004
+  commit: 61532a4
+  test_refs:
+  - КП-002
+  - КП-004
+  - КП-014
+  - КП-015
+  sbom_ref: null
 - id: ЗД-005
   type: ЗД
   parent: РШ-009
