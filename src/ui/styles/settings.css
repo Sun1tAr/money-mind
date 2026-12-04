@@ -1,0 +1,66 @@
+/* =========================================================================
+   ИН-002 — окно настроек S2 (ЗД-009).
+   Перенесённый блок «Информация о приложении» и раздел «Уведомления»:
+   время, чек-бокс суммы, радиогруппы режимов направлений.
+   Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css):
+   собственных HEX и шрифтов нет.
+   ========================================================================= */
+
+/* Окно — самостоятельное модальное (`<dialog>`), не поповер «под» шестерёнкой. [РШ-001] */
+.b4-modal.mm-settings {
+  width: min(360px, calc(100vw - 32px));
+}
+.mm-settings [hidden] { display: none !important; }
+
+/* Тело окна: разделы отделены воздухом; разделитель без внешних отступов. */
+.mm-settings .b4-modal__body { gap: var(--space-5); }
+.mm-settings__form { display: grid; gap: var(--space-4); }
+.mm-settings__form .b4-divider { margin: 0; }
+
+/* Заголовки разделов («Информация о приложении», «Уведомления»). [T-21, T-23] */
+.mm-settings__legend {
+  font-size: var(--fs-overline);
+  line-height: var(--lh-overline);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-overline);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Информация о приложении: название и версия сборки. [T-22] */
+.mm-settings__about { display: grid; gap: var(--space-2); }
+.mm-settings__about .mm-about__name { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: var(--fw-bold); }
+.mm-settings__about .mm-about__version {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Раздел «Уведомления»: время, чек-бокс, две радиогруппы. */
+.mm-settings__section { display: grid; gap: var(--space-4); }
+.mm-settings__time .b4-hint { min-height: 18px; }
+
+/* Радиогруппа режима направления: подпись и три варианта с пояснением рядом. [РШ-002/РШ-003] */
+.mm-radio-group {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mm-radio-group legend { margin-bottom: var(--space-2); padding: 0; }
+.mm-radio-group .b4-choice { display: flex; }
+
+/* Чек-бокс суммы — под временем и над «Исходящими счетами». [РШ-005] */
+.mm-settings__amount { display: flex; }
+.mm-settings__amount small { color: var(--text-muted); }
+
+/* Состояние загрузки значений и ошибка загрузки. [UI §4 S2] */
+.mm-settings__status { display: grid; gap: var(--space-2); }
+.mm-settings__skeleton { height: 18px; }
+.mm-settings__skeleton:last-child { width: 60%; }
+.mm-settings__load-error {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
