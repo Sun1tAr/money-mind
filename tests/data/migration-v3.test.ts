@@ -155,9 +155,13 @@ test('КП-024/F-01: миграция v2→v3 создаёт name_key и уни�
 
   await migrate(db);
 
-  assert.equal(SCHEMA_VERSION, 3, 'константа SCHEMA_VERSION = 3');
-  assert.deepEqual(MIGRATIONS.map((m) => m.version), [1, 2, 3], 'зарегистрированы миграции v1..v3');
-  assert.deepEqual(await appliedVersions(db), [1, 2, 3], 'применены все версии схемы');
+  assert.equal(SCHEMA_VERSION, 4, 'текущая константа SCHEMA_VERSION = 4 (ИН-002)');
+  assert.deepEqual(
+    MIGRATIONS.map((m) => m.version),
+    [1, 2, 3, 4],
+    'зарегистрированы миграции v1..v4',
+  );
+  assert.deepEqual(await appliedVersions(db), [1, 2, 3, 4], 'применены все версии схемы');
 
   assert.ok(
     (await columnNames(db, 'CATEGORY')).includes('name_key'),
@@ -256,17 +260,17 @@ test('миграция v2→v3 идемпотентна: повторный за
   await migrate(db);
   const afterSecond = await readCategories(db);
 
-  assert.deepEqual(await appliedVersions(db), [1, 2, 3], 'повторный запуск не добавляет версий');
+  assert.deepEqual(await appliedVersions(db), [1, 2, 3, 4], 'повторный запуск не добавляет версий');
   assert.deepEqual(afterSecond, afterFirst, 'повторный запуск не меняет имена и ключи');
 });
 
-test('миграция с нуля приводит к v3: name_key и ux_category_key на месте', async (t) => {
+test('миграция с нуля приводит к v4: name_key и ux_category_key на месте', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
 
   await migrate(db);
 
-  assert.deepEqual(await appliedVersions(db), [1, 2, 3], 'свежая БД получает v1..v3');
+  assert.deepEqual(await appliedVersions(db), [1, 2, 3, 4], 'свежая БД получает v1..v4');
   assert.ok((await columnNames(db, 'CATEGORY')).includes('name_key'));
   assert.ok((await uniqueIndexes(db, 'CATEGORY')).includes('ux_category_key'));
 });
