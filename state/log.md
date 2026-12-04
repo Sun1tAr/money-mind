@@ -587,3 +587,7 @@
 | 2026-12-04T08:02:00Z | implementer | ЗД-009 (окно S2): ИК-056; e2e 116/0 | `src/ui/screens/settings.js` |
 | 2026-12-04T08:04:00Z | implementer | ЗД-010 (композиция app.js): ИК-057; e2e 122/0, unit 363/0 | `src/ui/app.js` |
 | 2026-12-04T08:05:00Z | project-manager | Реализация (10 ЗД) завершена; этап → `review`; запуск сводного `reviewer` (G6) | `state/run.json` |
+| 2026-12-04T08:20:00Z | reviewer | G6: ЗД-001…010 — `approve`, 0 блокеров; отчёты `docs/reviews/ИН-002/`; non-blocking: ЗД-005 F-1 (локскрин), ЗД-008 (тост), ЗД-010 (device-storage) | `docs/reviews/ИН-002/` |
+| 2026-12-04T08:25:00Z | project-manager | Evidence G6 собран (локальный прогон: 363/363, покрытие 98.93 %, e2e 122/122, lint/build 0, audit high/crit 0); G6 machine-verdict `pass` (commit 668eb89, бюджет 0/3); ИН-002 → `acceptance`; поставлен H6 заказчику | `state/gates/ИН-002/G6-668eb89.json`, `state/run.json` |
+| 2026-12-04T08:28:20Z | заказчик | H6 не выдан: дубль сборки device-storage (ЗД-010) квалифицирован как нарушение принципов разработки; требуется ЗД-011 и отдельная Issue | `customer/approvals/ИН-002-H6.md` |
+| 2026-12-04T08:28:20Z | project-manager | H6 rejected; дефект `ДФ-001` (`state/stability/ИН-002.yaml`, open); ИН-002 → реализация (ЗД-011); Issue `DTS-04-Issue-5.md` | `state/run.json`, `state/stability/ИН-002.yaml`, `DTS-04-Issue-5.md` |

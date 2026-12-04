@@ -1,0 +1,18 @@
+schema: b4e/evidence@1
+initiative: ИН-002
+commit: "668eb89"
+tests: pass
+lint: pass
+build: pass
+coverage: 98.93
+security:
+  high_critical: 0
+notes: >-
+  Локальный прогон (Node 22, c8 + Playwright): unit 363/363 (coverage 98.93 % lines/stmts,
+  branch 93.89 %, funcs 93.98 %; порог 70 % соблюдён); e2e tests/ui 122/122 (включая выпущенную
+  ИН-004 D2); npm run lint exit 0; npm run build exit 0; npm audit --audit-level=high exit 0
+  (только moderate). Ревью ЗД-001…ЗД-010 — approve (docs/reviews/ИН-002/). Секретов нет;
+  новых HIGH/CRITICAL нет.
+  Открытые non-blocking: ЗД-005 F-1 (нативный publicBody/setPublicVersion на заблокированном
+  экране — область H6/отдельной ЗД); ЗД-008 — формулировка видимого тоста ИН-004; ЗД-010 — вторая
+  точка сборки device-storage (follow-up).

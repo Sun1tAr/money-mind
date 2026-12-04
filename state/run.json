@@ -3,7 +3,7 @@
   "project": "money-mind",
   "initiative": "ИН-002",
   "flow": 1,
-  "stage": "review",
+  "stage": "implementation",
   "entry": "planned",
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
@@ -52,6 +52,13 @@
       "evidence": ["docs/views/ИН-002/Задачи.md", "docs/tree.yaml", ".github/workflows/ci.yml", "infra/"],
       "loops": 0,
       "at": "2026-12-04T07:17:48Z"
+    },
+    "G6": {
+      "status": "passed",
+      "verdict": "state/gates/ИН-002/G6-668eb89.json",
+      "evidence": ["state/evidence/ИН-002/668eb89/g6.yaml", "docs/reviews/ИН-002/"],
+      "loops": 0,
+      "at": "2026-12-04T08:25:00Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -97,7 +104,7 @@
   },
   "recovery": { "initiative_block_recoveries": 1 },
   "tasks": {},
-  "stability": { "open": 0, "closed": 0, "registry": null },
+  "stability": { "open": 1, "closed": 0, "registry": "state/stability/ИН-002.yaml" },
   "release": null,
   "risk": null,
   "break": null,
@@ -114,5 +121,5 @@
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-04T08:05:00Z"
+  "updated_at": "2026-12-04T08:28:20Z"
 }
