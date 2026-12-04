@@ -48,10 +48,10 @@
     },
     "G5": {
       "status": "passed",
-      "verdict": "state/gates/ИН-002/G5-206ad2f.json",
+      "verdict": "state/gates/ИН-002/G5-7813a1c.json",
       "evidence": ["docs/views/ИН-002/Задачи.md", "docs/tree.yaml", ".github/workflows/ci.yml", "infra/"],
       "loops": 0,
-      "at": "2026-12-04T07:17:48Z"
+      "at": "2026-12-04T08:30:51Z"
     },
     "G6": {
       "status": "passed",
@@ -121,5 +121,5 @@
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-04T08:28:20Z"
+  "updated_at": "2026-12-04T08:30:51Z"
 }

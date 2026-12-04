@@ -591,3 +591,5 @@
 | 2026-12-04T08:25:00Z | project-manager | Evidence G6 собран (локальный прогон: 363/363, покрытие 98.93 %, e2e 122/122, lint/build 0, audit high/crit 0); G6 machine-verdict `pass` (commit 668eb89, бюджет 0/3); ИН-002 → `acceptance`; поставлен H6 заказчику | `state/gates/ИН-002/G6-668eb89.json`, `state/run.json` |
 | 2026-12-04T08:28:20Z | заказчик | H6 не выдан: дубль сборки device-storage (ЗД-010) квалифицирован как нарушение принципов разработки; требуется ЗД-011 и отдельная Issue | `customer/approvals/ИН-002-H6.md` |
 | 2026-12-04T08:28:20Z | project-manager | H6 rejected; дефект `ДФ-001` (`state/stability/ИН-002.yaml`, open); ИН-002 → реализация (ЗД-011); Issue `DTS-04-Issue-5.md` | `state/run.json`, `state/stability/ИН-002.yaml`, `DTS-04-Issue-5.md` |
+| 2026-12-04T08:30:00Z | decomposition | Добавлена ЗД-011 (device-storage — единая точка сборки); DAG ацикличен; Handoff принят | `docs/tree.yaml` |
+| 2026-12-04T08:30:51Z | project-manager | G5 перепроверен (`pass`, commit 7813a1c, бюджет 0/6); запуск реализации ЗД-011 | `state/gates/ИН-002/G5-7813a1c.json`, `state/run.json` |
