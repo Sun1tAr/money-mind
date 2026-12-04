@@ -564,3 +564,4 @@
 | 2026-12-04T08:30:00Z | solution-architecture | Архитектура ИН-002 (5 ADR, STRIDE, runtime, РШ-009…016 arch); Handoff принят | `docs/arch/ИН-002/`, `docs/tree.yaml` |
 | 2026-12-04T09:00:00Z | delivery-lead | H4b: `approve`, `risk: normal`, Security Champion не требуется; F1–F5 — условия до G5/G6; Handoff принят | `docs/arch/ИН-002/H4b.md`, `customer/approvals/ИН-002-H4b.md` |
 | 2026-12-04T09:00:00Z | project-manager | H4b зафиксирован; прогон G4b | `state/run.json` |
+| 2026-12-04T07:13:38Z | project-manager | G4b machine/human-verdict `pass` (commit b1ea25a, бюджет 0/3, H4b); поток 3 → `cicd ‖ decomposition` | `state/gates/ИН-002/G4b-b1ea25a.json`, `state/run.json` |
