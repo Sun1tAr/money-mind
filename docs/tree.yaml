@@ -949,6 +949,15 @@ nodes:
   write_files: [src/ui/app.js, tests/ui/notifications-flow.e2e.spec.ts]
   parallel_group: pg-6
   depends_on: [ЗД-005, ЗД-007, ЗД-008, ЗД-009]
+- id: ИК-057
+  type: ИК
+  parent: ЗД-010
+  commit: d69721e
+  test_refs:
+  - КП-010
+  - КП-016
+  - КП-018
+  sbom_ref: null
 - id: ИН-003
   type: ИН
   title: 'Косметические правки: брендинг, подписи, порядок и навигация'
