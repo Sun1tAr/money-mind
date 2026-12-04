@@ -598,3 +598,5 @@
 | 2026-12-04T08:36:51Z | project-manager | Evidence G6 пересобран (364/364, покрытие 98.94 %, e2e 122/122, lint/build/audit 0); G6 `pass` (commit 6ad6c37, 11/11 approve); `ДФ-001` → fixed; ИН-002 → `acceptance`; поставлен H6 (повторно) | `state/gates/ИН-002/G6-6ad6c37.json`, `state/run.json` |
 | 2026-12-04T08:51:46Z | заказчик | H6-r2 approved: «аппрув» (локальная приёмка ИН-002 принята) | `customer/approvals/ИН-002-H6-r2.md` |
 | 2026-12-04T08:51:55Z | project-manager | H6 machine-verdict `pass` (commit 6ad6c37); релиз зафиксирован `state/releases/ИН-002-6ad6c37.yaml`; ИН-002 → `stabilizing`; поставлен H7 (сборка релиза + проверка на устройстве) | `state/gates/ИН-002/H6-6ad6c37.json`, `state/releases/ИН-002-6ad6c37.yaml`, `state/run.json` |
+| 2026-12-04T10:31:25Z | заказчик | H7 approved: «Закрывай инициативу», «Аппрув» (стабилизация подтверждена) | `customer/approvals/ИН-002-H7.md` |
+| 2026-12-04T10:31:25Z | project-manager | H7 зафиксирован; запуск закрытия инициативы (G7, поток 4) | `state/run.json` |
