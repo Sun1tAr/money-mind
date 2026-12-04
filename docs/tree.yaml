@@ -967,6 +967,15 @@ nodes:
   write_files: [src/data/device-storage.ts, src/ui/app.js, tests/device/sqlite-driver.test.ts]
   parallel_group: pg-7
   depends_on: [ЗД-010]
+- id: ИК-058
+  type: ИК
+  parent: ЗД-011
+  commit: 60343cc
+  test_refs:
+  - КП-006
+  - КП-007
+  - КП-015
+  sbom_ref: null
 - id: ИН-003
   type: ИН
   title: 'Косметические правки: брендинг, подписи, порядок и навигация'
