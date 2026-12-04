@@ -3,13 +3,13 @@
   "project": "money-mind",
   "initiative": "ИН-002",
   "flow": 1,
-  "stage": "implementation",
+  "stage": "stabilizing",
   "entry": "planned",
   "input": "state/input/ИН-002.md",
   "branch": "feature/in-002-napominaniya-uvedomleniya",
   "base": "main",
-  "status": "in_progress",
-  "waiting_hitl": null,
+  "status": "waiting_human",
+  "waiting_hitl": "H7",
   "gates": {
     "G1": {
       "status": "passed",
@@ -55,10 +55,10 @@
     },
     "G6": {
       "status": "passed",
-      "verdict": "state/gates/ИН-002/G6-668eb89.json",
-      "evidence": ["state/evidence/ИН-002/668eb89/g6.yaml", "docs/reviews/ИН-002/"],
+      "verdict": "state/gates/ИН-002/G6-6ad6c37.json",
+      "evidence": ["state/evidence/ИН-002/6ad6c37/g6.yaml", "docs/reviews/ИН-002/"],
       "loops": 0,
-      "at": "2026-12-04T08:25:00Z"
+      "at": "2026-12-04T08:36:51Z"
     }
   },
   "budgets": "configs/gate-budgets.yaml",
@@ -100,12 +100,20 @@
       "at": "2026-12-04T09:00:00Z",
       "by": "Delivery Lead (агент)",
       "record": "customer/approvals/ИН-002-H4b.md"
+    },
+    "H6": {
+      "status": "approved",
+      "rev": 2,
+      "at": "2026-12-04T08:51:46Z",
+      "by": "заказчик",
+      "record": "customer/approvals/ИН-002-H6-r2.md",
+      "previous_record": "customer/approvals/ИН-002-H6.md"
     }
   },
   "recovery": { "initiative_block_recoveries": 1 },
   "tasks": {},
-  "stability": { "open": 1, "closed": 0, "registry": "state/stability/ИН-002.yaml" },
-  "release": null,
+  "stability": { "open": 0, "closed": 1, "registry": "state/stability/ИН-002.yaml" },
+  "release": "state/releases/ИН-002-6ad6c37.yaml",
   "risk": null,
   "break": null,
   "blockers": [],
@@ -121,5 +129,5 @@
     }
   ],
   "started_at": "2026-12-03T09:40:28Z",
-  "updated_at": "2026-12-04T08:30:51Z"
+  "updated_at": "2026-12-04T08:51:55Z"
 }

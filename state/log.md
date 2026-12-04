@@ -593,3 +593,8 @@
 | 2026-12-04T08:28:20Z | project-manager | H6 rejected; дефект `ДФ-001` (`state/stability/ИН-002.yaml`, open); ИН-002 → реализация (ЗД-011); Issue `DTS-04-Issue-5.md` | `state/run.json`, `state/stability/ИН-002.yaml`, `DTS-04-Issue-5.md` |
 | 2026-12-04T08:30:00Z | decomposition | Добавлена ЗД-011 (device-storage — единая точка сборки); DAG ацикличен; Handoff принят | `docs/tree.yaml` |
 | 2026-12-04T08:30:51Z | project-manager | G5 перепроверен (`pass`, commit 7813a1c, бюджет 0/6); запуск реализации ЗД-011 | `state/gates/ИН-002/G5-7813a1c.json`, `state/run.json` |
+| 2026-12-04T08:34:00Z | implementer | ЗД-011 (единая сборка хранилища): ИК-058; unit 364/0, e2e 122/0 | `src/data/device-storage.ts`, `src/ui/app.js` |
+| 2026-12-04T08:35:00Z | reviewer | G6: ЗД-011 — `approve`, единственная точка сборки подтверждена; отчёт `docs/reviews/ИН-002/ЗД-011.md` | `docs/reviews/ИН-002/ЗД-011.md` |
+| 2026-12-04T08:36:51Z | project-manager | Evidence G6 пересобран (364/364, покрытие 98.94 %, e2e 122/122, lint/build/audit 0); G6 `pass` (commit 6ad6c37, 11/11 approve); `ДФ-001` → fixed; ИН-002 → `acceptance`; поставлен H6 (повторно) | `state/gates/ИН-002/G6-6ad6c37.json`, `state/run.json` |
+| 2026-12-04T08:51:46Z | заказчик | H6-r2 approved: «аппрув» (локальная приёмка ИН-002 принята) | `customer/approvals/ИН-002-H6-r2.md` |
+| 2026-12-04T08:51:55Z | project-manager | H6 machine-verdict `pass` (commit 6ad6c37); релиз зафиксирован `state/releases/ИН-002-6ad6c37.yaml`; ИН-002 → `stabilizing`; поставлен H7 (сборка релиза + проверка на устройстве) | `state/gates/ИН-002/H6-6ad6c37.json`, `state/releases/ИН-002-6ad6c37.yaml`, `state/run.json` |

@@ -10,11 +10,11 @@ defects:
     при изменении списка репозиториев точки могут разойтись.
   severity: medium
   commit_found: 668eb89
-  status: open
-  fix_commit: null
-  closed_by: null
+  status: fixed
+  fix_commit: 60343cc
+  closed_by: implementer (ЗД-011)
   note: >-
-    Квалифицировано заказчиком на H6 как нарушение принципов разработки; исправляется задачей ЗД-011
-    (перенести notificationSettings в createDeviceStorage; app.js — одна фабрика). Отдельная Issue: DTS-04-Issue-5.md.
+    Исправлено задачей ЗД-011: notificationSettings перенесён в createDeviceStorage (единое соединение),
+    app.js вызывает одну фабрику, дубль удалён. Issue: DTS-04-Issue-5.md.
 notes: >-
   Дефекты регистрируются менеджером до H7; H7 требует отсутствия open-дефектов.
