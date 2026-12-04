@@ -268,8 +268,8 @@ test('migrate идемпотентна на драйвере устройств�
   await migrate(db);
 
   const rows = await db.all<{ version: number }>('SELECT version FROM schema_version');
-  // Схема v3 (ИН-006): применяются миграции v1..v3; повторный запуск ничего не добавляет.
-  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3]);
+  // Схема v4 (ИН-002): применяются миграции v1..v4; повторный запуск ничего не добавляет.
+  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3, 4]);
 });
 
 test('КП-001: вхождения месяца отсортированы от старой к новой по планируемой дате', async (t) => {
@@ -440,4 +440,48 @@ test('createDeviceStorage: данные сохраняются между зап
   // Миграции идемпотентны: повторное открытие не дублирует записи.
   const accountsAfterRestart = await second.accounts.list();
   assert.equal(accountsAfterRestart.length, 1);
+});
+
+test('createDeviceStorage: настройки уведомлений в единой фабрике над тем же соединением', async (t) => {
+  const calls: unknown[][] = [];
+  // Одно соединение моделирует один и тот же файл БД между запусками.
+  const connection = createOpenableConnection(calls);
+  const loadModule = async (): Promise<CapacitorSqliteModule> =>
+    fakeSqliteModule(connection, calls);
+  t.after(async () => {
+    try {
+      await connection.close();
+    } catch {
+      /* уже закрыто */
+    }
+  });
+
+  // ЗД-011: фабрика возвращает репозиторий настроек над тем же соединением.
+  const first = await createDeviceStorage({ database: 'moneymind' }, loadModule);
+  assert.equal(typeof first.notificationSettings.get, 'function');
+  assert.equal(typeof first.notificationSettings.upsert, 'function');
+
+  // Строки ещё нет → значения по умолчанию (data-model §2), без записи.
+  assert.deepEqual(await first.notificationSettings.get(), {
+    remindTime: '12:00',
+    outMode: 'two_dates',
+    inMode: 'two_dates',
+    showAmount: false,
+  });
+
+  await first.notificationSettings.upsert({
+    remindTime: '08:30',
+    outMode: 'daily',
+    inMode: 'off',
+    showAmount: true,
+  });
+
+  // «Повторный запуск»: новая композиция видит настройки в той же БД (одно соединение).
+  const second = await createDeviceStorage({ database: 'moneymind' }, loadModule);
+  assert.deepEqual(await second.notificationSettings.get(), {
+    remindTime: '08:30',
+    outMode: 'daily',
+    inMode: 'off',
+    showAmount: true,
+  });
 });

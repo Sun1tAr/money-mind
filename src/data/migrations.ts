@@ -1,8 +1,9 @@
 /**
- * Аддитивные идемпотентные миграции схемы — ЗД-002 (v1), ЗД-001 ИН-004 (v2), ЗД-019 ИН-006 (v3).
+ * Аддитивные идемпотентные миграции схемы — ЗД-002 (v1), ЗД-001 ИН-004 (v2),
+ * ЗД-019 ИН-006 (v3), ЗД-002 ИН-002 (v4).
  *
  * Источник: docs/arch/ИН-001/data-model.md §8; docs/arch/ИН-004/data-model.md §6;
- *           docs/arch/ИН-006/data-model.md §6.
+ *           docs/arch/ИН-006/data-model.md §6; docs/arch/ИН-002/data-model.md §7.
  * Правила: миграции применяются только вперёд, повторный запуск ничего не меняет
  * (контроль по `schema_version`; DDL использует `IF NOT EXISTS`), существующие данные
  * не теряются (миграции аддитивны).
@@ -17,6 +18,7 @@ import {
   SCHEMA_V1,
   SCHEMA_V2,
   SCHEMA_V3,
+  SCHEMA_V4,
   SCHEMA_VERSION,
 } from './schema.ts';
 
@@ -36,6 +38,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 1, statements: SCHEMA_V1 },
   { version: 2, statements: SCHEMA_V2 },
   { version: 3, statements: SCHEMA_V3, apply: applySchemaV3 },
+  { version: 4, statements: SCHEMA_V4 },
 ];
 
 /**

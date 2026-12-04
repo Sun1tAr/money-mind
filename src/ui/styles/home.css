@@ -1,7 +1,9 @@
 /* =========================================================================
    ИН-001 — экран S1 «Главный» (ЗД-006).
    ИН-004 (ЗД-008): чип категории, фильтр по категориям, кнопка-стрелка способа оплаты.
-   Компоненты префикса mm-* (обоснование — UI-спецификация ИН-004 §5).
+   ИН-002 (ЗД-008): подсветка карточек по датам и `--p`, палочка в цвет обводки,
+   серая карточка после подтверждения, подсветка целевой карточки при переходе из
+   уведомления. Компоненты префикса mm-* (обоснование — UI-спецификация ИН-002 §7/§9).
    Только токены дизайн-системы B⁴e Старт (src/ui/ds/tokens.css).
    ========================================================================= */
 
@@ -41,14 +43,17 @@
 /* Заголовок дня скрывается, если все карточки дня скрыты (подтверждены). [КП-010, РШ-018] */
 [data-block="list"][data-hide-done="1"] .mm-day[data-all-done="1"] { display: none; }
 
-/* ---------- Карточка счёта (UI §3 S1, РШ-002) ---------- */
+/* ---------- Карточка счёта (UI §3 S1, РШ-002) ----------
+   Цвет обводки и «палочки» — единое значение `--card-line`, поэтому палочка всегда
+   совпадает по цвету с обводкой (ИН-002 §7). */
 .mm-card {
+  --card-line: var(--border-strong);
   display: flex;
   align-items: stretch;
   gap: var(--space-3);
   padding: 14px var(--space-4);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-line);
   background: var(--surface);
   min-width: 0;
 }
@@ -57,7 +62,7 @@
   flex: none;
   width: 4px;
   border-radius: var(--radius-full);
-  background: var(--border-strong);
+  background: var(--card-line);
 }
 .mm-card__main {
   flex: 1;
@@ -168,26 +173,41 @@
 .mm-card__actions { display: inline-flex; align-items: center; gap: 6px; }
 .mm-payjump { flex: none; }
 
-/* ---------- Варианты по типу и состоянию [ТР-004, КП-006] ---------- */
+/* ---------- Варианты по типу и состоянию (ИН-002 §7, ТР-011…ТР-013, КП-011…КП-013) ----------
+   До планируемой — прежняя заливка типа; обводка и палочка — цветом типа (`--card-line`).
+   В окне/после планируемой — `.mm-card--due` с прогрессом `--p: 0…1`: заливка и обводка
+   линейно от нежно-розовой к красно-алой; режим уведомлений на цвет не влияет.
+   Подтверждённый — серая карточка (последнее правило перекрывает варианты). */
 /* Входящий — синий */
 .mm-card--in {
+  --card-line: var(--interactive);
   background: var(--interactive-soft);
-  border-color: color-mix(in srgb, var(--interactive) 28%, transparent);
 }
-.mm-card--in::before { background: var(--interactive); }
 .mm-card--in .mm-amount { color: var(--interactive-text); }
 
 /* Исходящий — оранжевый */
 .mm-card--out {
+  --card-line: var(--accent);
   background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 }
-.mm-card--out::before { background: var(--accent); }
 .mm-card--out .mm-amount { color: var(--accent-text); }
 
+/* Окно между планируемой и крайней датой (и после) — линейный цвет по --p [КП-012/КП-013].
+   Заливка: color-mix(--red-300 p%, --red-50); обводка/палочка: color-mix(--red-500 p%, --red-300). */
+.mm-card--due {
+  --card-line: color-mix(in srgb, var(--red-500) calc(var(--p, 0) * 100%), var(--red-300));
+  background: color-mix(in srgb, var(--red-300) calc(var(--p, 0) * 100%), var(--red-50));
+}
+
+/* Подсветка целевой карточки при переходе из уведомления — нейтральный контур [ТР-010, РШ-008].
+   Не `--interactive` (синий), чтобы не читаться как тип счёта. */
+.mm-card--highlight { outline: 2px solid var(--text); outline-offset: 2px; }
+
 /* Подтверждённый — серый */
-.mm-card[data-done="1"] { background: var(--surface-2); border-color: var(--border); }
-.mm-card[data-done="1"]::before { background: var(--navy-300); }
+.mm-card[data-done="1"] {
+  --card-line: var(--border-strong);
+  background: var(--surface-2);
+}
 .mm-card[data-done="1"] .mm-card__title { color: var(--text-secondary); }
 .mm-card[data-done="1"] .mm-amount { color: var(--text-muted); }
 

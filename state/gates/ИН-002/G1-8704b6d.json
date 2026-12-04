@@ -1,0 +1,33 @@
+{
+  "schema": "b4e/gate-verdict@1",
+  "gate": "G1",
+  "initiative": "ИН-002",
+  "commit": "8704b6d",
+  "machine": {
+    "verdict": "fail",
+    "checks": [
+      {
+        "id": "tree_status",
+        "ok": true,
+        "detail": "ИН-002: status=active, ожидается ['active', 'planned']"
+      },
+      {
+        "id": "tz",
+        "ok": true,
+        "detail": "docs/initiatives/ИН-002/ТЗ.md"
+      },
+      {
+        "id": "inbox_no_high",
+        "ok": false,
+        "detail": "есть high-вопрос"
+      }
+    ]
+  },
+  "human": {
+    "verdict": "pass",
+    "records": []
+  },
+  "verdict": "fail",
+  "blocked": [],
+  "at": "2026-12-03T11:44:23Z"
+}

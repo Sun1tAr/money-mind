@@ -39,6 +39,21 @@
 #   - versionCode/versionName инкрементируются на каждый релиз: перед сборкой патчится build.gradle
 #     в рабочей копии раннера (versionCode = run_number, versionName = 0.5.<run_number>, совпадает
 #     с тегом Release); файл в репозитории не меняется.
+#
+# ИН-002 (дельта): триггеры, среды, секреты и версия не меняются; новых джобов нет.
+# В задание quality добавлен шаг проверки зависимости и разрешений Android:
+#   - notification-controls: infra/scripts/check-notifications-controls.sh — в package.json
+#     объявлена @capacitor/local-notifications ^6.x (единственная новая рантайм-зависимость),
+#     в AndroidManifest.xml присутствуют POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM,
+#     USE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED;
+#   - unit-тесты новых модулей (NotificationSettingsService, ReminderPlanner, NotificationPresenter,
+#     NotificationScheduler) и миграция схемы v4 идут в общем `npm run test:coverage`
+#     (tests/**/*.test.ts), порог покрытия >= 70 % не снижается.
+# В задание apk: `npm ci` подтягивает плагин, `npx cap sync android` регистрирует его нативный код;
+# пост-проверка infra/scripts/check-apk-assets.sh расширена — плагин @capacitor/local-notifications
+# обязан присутствовать в android-assets и в собранном APK. Доставка и инструкции не меняются
+# (GitHub Release; customer/guides/deploy.md).
+# Обоснование: docs/arch/ИН-002/runtime.md §1, §3, §6; docs/arch/ИН-002/H4b.md §7 (F5).
 schema: b4e/ci@1
 project: money-mind
 
@@ -73,6 +88,7 @@ jobs:
       - compose-config                      # docker compose -f <compose_local> config -q
       - migration-and-validation            # ИН-004: tests/data/{schema-diff,repositories}.test.ts + tests/domain/validation.test.ts (TM-N4, TM-N5)
       - security-controls                   # ИН-004/ИН-006: infra/scripts/check-security-controls.sh (TM-N2 allowBackup=false, TM-N3 нет логирования реквизитов, TM-N4 usesCleartextTraffic=false, TM-N8 нет QUERY_ALL_PACKAGES)
+      - notification-controls               # ИН-002: infra/scripts/check-notifications-controls.sh — @capacitor/local-notifications в package.json + разрешения POST_NOTIFICATIONS/SCHEDULE_EXACT_ALARM/USE_EXACT_ALARM/RECEIVE_BOOT_COMPLETED в AndroidManifest.xml
       - playwright-install                  # ИН-006: npx playwright install --with-deps chromium
       - e2e                                 # ИН-006: npm run test:e2e (tests/ui/*.e2e.spec.ts; КП-027, КП-028; включает сборку web-UI через pretest:e2e)
     artifacts: [sbom.spdx.json, playwright-report]
@@ -83,12 +99,12 @@ jobs:
     steps:
       - setup: [jdk17, android-sdk-34, gradle]   # android-sdk-34: android-actions/setup-android@v4.0.4 (packages: platform-tools) + sdkmanager platforms;android-34 и build-tools;34.0.0. v3 запрашивал удалённый пакет `tools` → падение «Failed to find package 'tools'» (ДФ-004)
       - branding: "launcher-ресурсы из infra/assets/app-icon.svg: bash infra/scripts/gen-launcher-icons.sh (@capacitor/assets@3.0.5, librsvg2-bin) — ТР-002/КП-002"
-      - build: [npm ci, "npm run build", "npx cap sync android"]   # порядок обязателен: build web-UI → cap sync (иначе в ассеты попадёт устаревший бандл); cap sync регистрирует плагин @capacitor/app (backButton, ТР-004..ТР-007)
-      - verify-assets: "bash infra/scripts/check-apk-assets.sh — после cap sync: android-assets содержат ExternalNavigation и @capacitor/app (падение при устаревших ассетах)"
+      - build: [npm ci, "npm run build", "npx cap sync android"]   # порядок обязателен: build web-UI → cap sync (иначе в ассеты попадёт устаревший бандл); cap sync регистрирует плагины @capacitor/app (backButton, ТР-004..ТР-007) и @capacitor/local-notifications (ИН-002)
+      - verify-assets: "bash infra/scripts/check-apk-assets.sh — после cap sync: android-assets содержат ExternalNavigation, @capacitor/app и @capacitor/local-notifications (падение при устаревших ассетах)"
       - sign: "keystore из GitHub Secrets → android/keystore.properties"
       - version: "патч android/app/build.gradle в раннере: versionCode = github.run_number, versionName = 0.5.<run_number> (ИН-006; файл в репозитории не меняется)"
       - release: ["chmod +x android/gradlew", "./gradlew assembleRelease"]
-      - verify-apk: "bash infra/scripts/check-apk-assets.sh android/app/build/outputs/apk/release/app-release.apk — падает, если в собранном APK устаревшие ассеты"
+      - verify-apk: "bash infra/scripts/check-apk-assets.sh android/app/build/outputs/apk/release/app-release.apk — падает, если в собранном APK устаревшие ассеты или нет плагина уведомлений (ИН-002)"
     artifacts: [app-release.apk]
 
   release:                                  # только слияние в main; needs: apk

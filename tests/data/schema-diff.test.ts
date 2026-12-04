@@ -1,16 +1,18 @@
 /**
- * Тест структуры схемы v3 — ЗД-001 ИН-004 (v2), ЗД-019 ИН-006 (v3). Покрывает КП-015 (ТР-014, РШ-017).
+ * Тест структуры схемы v4 — ЗД-001 ИН-004 (v2), ЗД-019 ИН-006 (v3), ЗД-002 ИН-002 (v4).
+ * Покрывает КП-015 (ТР-014, РШ-017).
  *
- * Фиксирует эталонную структуру схемы **v3** (ИН-006), независимую от `src/data/schema.ts`,
+ * Фиксирует эталонную структуру схемы **v4** (ИН-002), независимую от `src/data/schema.ts`,
  * и сравнивает с ней фактическую схему БД после миграций: состав и порядок колонок каждой
  * таблицы, индексы, UNIQUE и FOREIGN KEY. Любое незаявленное поле/таблица/индекс дают
  * непустой diff и падение теста.
  *
- * Замена прежней проверки ИН-003 («схема v1 неизменна», КП-009): ИН-004 и ИН-006 осознанно
- * меняют схему (v1 → v2 → v3, аддитивно). Совместимость чтения данных прежних версий
- * проверяется отдельно — `migration-v2.test.ts`, `migration-v3.test.ts`.
+ * Замена прежней проверки ИН-003 («схема v1 неизменна», КП-009): ИН-004, ИН-006 и ИН-002
+ * осознанно меняют схему (v1 → v2 → v3 → v4, аддитивно). Совместимость чтения данных прежних
+ * версий проверяется отдельно — `migration-v2.test.ts`, `migration-v3.test.ts`, `migration-v4.test.ts`.
  *
- * Источник эталона: docs/arch/ИН-004/data-model.md §2..§4; docs/arch/ИН-006/data-model.md §3.1, §6.
+ * Источник эталона: docs/arch/ИН-004/data-model.md §2..§4; docs/arch/ИН-006/data-model.md §3.1, §6;
+ * docs/arch/ИН-002/data-model.md §2..§4.
  * Драйвер — встроенный `node:sqlite` (реальный движок, база in-memory), без подмен.
  */
 import { test } from 'node:test';
@@ -70,8 +72,8 @@ function createInMemoryDb(): Db {
 }
 
 /**
- * Эталонная структура схемы v3 — независимое описание, не выведенное из реализации.
- * Колонки: `имя:тип:NOT NULL:PK`. [data-model §2; ИН-006 §3.1]
+ * Эталонная структура схемы v4 — независимое описание, не выведенное из реализации.
+ * Колонки: `имя:тип:NOT NULL:PK`. [data-model §2; ИН-006 §3.1; ИН-002 §2]
  */
 const EXPECTED_COLUMNS: Record<string, readonly string[]> = {
   ACCOUNT: [
@@ -103,10 +105,18 @@ const EXPECTED_COLUMNS: Record<string, readonly string[]> = {
     'updated_at:INTEGER:1:0',
     'name_key:TEXT:0:0',
   ],
+  NOTIFICATION_SETTINGS: [
+    'id:INTEGER:0:1',
+    'remind_time:TEXT:1:0',
+    'out_mode:TEXT:1:0',
+    'in_mode:TEXT:1:0',
+    'show_amount:INTEGER:1:0',
+    'updated_at:INTEGER:1:0',
+  ],
   schema_version: ['version:INTEGER:1:0', 'applied_at:INTEGER:1:0'],
 };
 
-/** Индексы схемы v3: имя → таблица и колонки по порядку. [data-model §4; ИН-006 §3.1] */
+/** Индексы схемы v4: имя → таблица и колонки по порядку. [data-model §4; ИН-006 §3.1] */
 const EXPECTED_INDEXES: Record<string, { table: string; columns: string[] }> = {
   idx_confirmation_account_id: { table: 'CONFIRMATION', columns: ['account_id'] },
   idx_account_category_id: { table: 'ACCOUNT', columns: ['category_id'] },
@@ -133,7 +143,7 @@ async function tableColumns(db: Db, table: string): Promise<string[]> {
 
 // --- КП-015: версия и реестр миграций --------------------------------------
 
-test('КП-015: schema_version = 3 и зарегистрированы миграции v1, v2, v3', async (t) => {
+test('КП-015: schema_version = 4 и зарегистрированы миграции v1, v2, v3, v4', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -142,18 +152,18 @@ test('КП-015: schema_version = 3 и зарегистрированы мигр�
     'SELECT version FROM schema_version ORDER BY version',
   );
 
-  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3], 'применены все версии схемы');
-  assert.equal(SCHEMA_VERSION, 3, 'константа SCHEMA_VERSION = 3');
+  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3, 4], 'применены все версии схемы');
+  assert.equal(SCHEMA_VERSION, 4, 'константа SCHEMA_VERSION = 4');
   assert.deepEqual(
     MIGRATIONS.map((m) => m.version),
-    [1, 2, 3],
-    'зарегистрированы миграции v1, v2 и v3',
+    [1, 2, 3, 4],
+    'зарегистрированы миграции v1..v4',
   );
 });
 
-// --- КП-015: структура схемы v3 --------------------------------------------
+// --- КП-015: структура схемы v4 --------------------------------------------
 
-test('КП-015: состав и порядок колонок таблиц совпадает со схемой v3', async (t) => {
+test('КП-015: состав и порядок колонок таблиц совпадает со схемой v4', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -163,7 +173,7 @@ test('КП-015: состав и порядок колонок таблиц со�
   }
 });
 
-test('КП-015: схема v3 аддитивна — таблица CATEGORY создана, прежние таблицы сохранены', async (t) => {
+test('КП-015: схема v4 аддитивна — таблицы CATEGORY и NOTIFICATION_SETTINGS, прежние сохранены', async (t) => {
   const db = createInMemoryDb();
   t.after(() => db.close());
   await migrate(db);
@@ -174,8 +184,8 @@ test('КП-015: схема v3 аддитивна — таблица CATEGORY с�
 
   assert.deepEqual(
     tables.map((r) => r.name),
-    ['ACCOUNT', 'CATEGORY', 'CONFIRMATION', 'schema_version'],
-    'v1-таблицы не потеряны, добавлена CATEGORY',
+    ['ACCOUNT', 'CATEGORY', 'CONFIRMATION', 'NOTIFICATION_SETTINGS', 'schema_version'],
+    'v1-таблицы не потеряны, добавлены CATEGORY и NOTIFICATION_SETTINGS',
   );
 });
 
@@ -249,7 +259,7 @@ test('КП-015: повторная migrate идемпотентна — верс
   const versions = await db.all<{ version: number }>(
     'SELECT version FROM schema_version ORDER BY version',
   );
-  assert.deepEqual(versions.map((r) => r.version), [1, 2, 3], 'повторный запуск не добавляет версий');
+  assert.deepEqual(versions.map((r) => r.version), [1, 2, 3, 4], 'повторный запуск не добавляет версий');
   assert.deepEqual(
     await tableColumns(db, 'ACCOUNT'),
     EXPECTED_COLUMNS.ACCOUNT,

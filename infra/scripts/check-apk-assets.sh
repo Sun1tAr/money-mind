@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Пост-проверка артефакта ИН-006: нативный мост ExternalNavigation и плагин @capacitor/app
-# должны реально попасть в сборку. Падаем, если в Android-ассеты или собранный APK попал
-# устаревший web-бандл (первопричина ДФ-002/003/004 — docs/arch/ИН-006/mobile-bridge-diagnostics.md §5).
+# Пост-проверка артефакта ИН-006 и ИН-002: нативный мост ExternalNavigation, плагин @capacitor/app
+# и плагин локальных уведомлений @capacitor/local-notifications (ИН-002) должны реально попасть в
+# сборку. Падаем, если в Android-ассеты или собранный APK попал устаревший web-бандл или не
+# зарегистрирован плагин (первопричина ДФ-002/003/004 — docs/arch/ИН-006/mobile-bridge-diagnostics.md §5).
 # Скрипт только читает файлы.
 #
 # Использование:
@@ -35,6 +36,10 @@ check_marker "$BUNDLE" "openBank" "app.bundle.js содержит openBank (вы
 check_marker "$PLUGINS" "@capacitor/app" "capacitor.plugins.json содержит @capacitor/app"
 check_marker "$SETTINGS" "capacitor-app" "capacitor.settings.gradle содержит :capacitor-app"
 
+# 2b. Плагин локальных уведомлений ИН-002 подключён (@capacitor/local-notifications, ТР-001/ТР-018).
+check_marker "$PLUGINS" "@capacitor/local-notifications" "capacitor.plugins.json содержит @capacitor/local-notifications"
+check_marker "$SETTINGS" "capacitor-local-notifications" "capacitor.settings.gradle содержит :capacitor-local-notifications"
+
 # 3. Необязательно — содержимое собранного APK (аргумент-путь).
 if [ "$#" -ge 1 ] && [ -n "${1:-}" ]; then
   APK="$1"
@@ -48,7 +53,9 @@ if [ "$#" -ge 1 ] && [ -n "${1:-}" ]; then
     || fail "APK: app.bundle.js не содержит ExternalNavigation (устаревшие ассеты в сборке)"
   grep -q -- "@capacitor/app" "$TMP/assets/capacitor.plugins.json" \
     || fail "APK: capacitor.plugins.json не содержит @capacitor/app"
-  echo "ok: APK содержит код ИН-006 ($APK)"
+  grep -q -- "@capacitor/local-notifications" "$TMP/assets/capacitor.plugins.json" \
+    || fail "APK: capacitor.plugins.json не содержит @capacitor/local-notifications (APK без плагина уведомлений)"
+  echo "ok: APK содержит код ИН-006/ИН-002 ($APK)"
 fi
 
-echo "Проверка артефакта ИН-006 пройдена."
+echo "Проверка артефакта ИН-006/ИН-002 пройдена."

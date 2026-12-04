@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Money Mind — прототип ИН-002 «Напоминания и уведомления по счетам»</title>
+  <link rel="stylesheet" href="ds/tokens.css">
+  <link rel="stylesheet" href="ds/components.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/home.css">
+  <link rel="stylesheet" href="styles/prototype.css">
+</head>
+<body>
+<div class="proto">
+
+  <!-- ======================= Демо-панель прототипа ======================= -->
+  <aside class="proto-panel" aria-label="Панель прототипа">
+    <div class="proto-panel__card">
+      <span class="proto-panel__title">Экран</span>
+      <div class="proto-btnrow">
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-show="home">Главный (S1)</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-show="notifs">Уведомления (S4)</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-open-settings>Настройки (S2)</button>
+      </div>
+    </div>
+
+    <div class="proto-panel__card">
+      <span class="proto-panel__title">Состояние главного (S1)</span>
+      <div class="proto-btnrow">
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-state="loading">Загрузка</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-state="empty">Пусто</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-state="error">Ошибка</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s is-active" data-state="list">Список</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-state="all-done">Все подтверждены</button>
+      </div>
+      <p class="proto-hint">В состоянии «Список» одновременно показаны все цвета: до планируемой,
+        в окне, в крайнюю, после крайней и подтверждённые (серые).</p>
+    </div>
+
+    <div class="proto-panel__card">
+      <span class="proto-panel__title">Уведомления</span>
+      <div class="proto-btnrow">
+        <button class="b4-btn b4-btn--soft b4-btn--s is-active" data-dir="out">Исходящий</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-dir="in">Входящий</button>
+      </div>
+      <div class="proto-btnrow">
+        <button class="b4-btn b4-btn--soft b4-btn--s is-active" data-date="plan">Планируемая</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-date="mid">Промежуточная</button>
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-date="due">Крайняя</button>
+      </div>
+      <label class="b4-choice">
+        <input class="b4-check" type="checkbox" data-amount-toggle>
+        <span>Показывать сумму в уведомлениях<small>На заблокированном экране сумма не показывается никогда</small></span>
+      </label>
+      <label class="b4-choice">
+        <input class="b4-check" type="checkbox" data-permission-toggle checked>
+        <span>Разрешение на уведомления выдано<small>Без разрешения уведомления не приходят</small></span>
+      </label>
+    </div>
+
+    <div class="proto-panel__card">
+      <span class="proto-panel__title">Тема (демонстрация прототипа)</span>
+      <div class="proto-btnrow">
+        <button class="b4-btn b4-btn--soft b4-btn--s" data-demo-theme>Тема прототипа: светлая</button>
+      </div>
+      <p class="proto-hint">Переключатель проверяет контраст палитры на обеих темах; это не настройка приложения — ИН-002 тёмную тему не добавляет.</p>
+      <p class="proto-hint">Запуск: <code>docker compose -f infra/compose.local.yaml --profile prototype up</code>,
+        адрес <code>http://localhost:8080/ИН-002/prototype/</code></p>
+    </div>
+  </aside>
+
+  <!-- ======================= Устройство ======================= -->
+  <div class="proto-device" role="group" aria-label="Прототип экрана приложения">
+    <div class="proto-status" aria-hidden="true"><span>9:41</span><span>Money Mind · Android</span></div>
+    <div class="app-shell" id="app">
+
+      <!-- ================= S1. Главный экран ================= -->
+      <section class="view" id="view-home" aria-label="Главный экран">
+        <header class="app-bar">
+          <span class="app-bar__title">Money Mind</span>
+          <button class="b4-btn b4-btn--ghost b4-btn--icon mm-tip-below" type="button"
+                  data-tooltip="Настройки" aria-label="Настройки" data-open-settings>
+            <svg class="b4-icon"><use href="ds/assets/icons.svg#i-settings"/></svg>
+          </button>
+        </header>
+
+        <div class="app-content">
+          <!-- Состояние: загрузка -->
+          <div data-block="loading" hidden>
+            <p class="b4-small b4-muted" role="status">Загрузка счетов…</p>
+            <div class="mm-skel-card">
+              <span class="b4-skeleton b4-skeleton--circle"></span>
+              <span class="mm-skel-card__main"><span class="b4-skeleton"></span><span class="b4-skeleton"></span></span>
+            </div>
+            <div class="mm-skel-card">
+              <span class="b4-skeleton b4-skeleton--circle"></span>
+              <span class="mm-skel-card__main"><span class="b4-skeleton"></span><span class="b4-skeleton"></span></span>
+            </div>
+          </div>
+
+          <!-- Состояние: пусто -->
+          <div data-block="empty" hidden>
+            <div class="mm-empty">
+              <span class="b4-icon-tile"><svg class="b4-icon b4-icon--24"><use href="ds/assets/icons.svg#i-file"/></svg></span>
+              <p class="mm-empty__title">Счетов пока нет</p>
+              <p class="mm-empty__text">Добавьте первый счёт — он будет повторяться каждый месяц в указанное число.</p>
+              <button class="b4-btn b4-btn--primary" type="button"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-plus"/></svg> Создать счёт</button>
+            </div>
+          </div>
+
+          <!-- Состояние: ошибка -->
+          <div data-block="error" hidden>
+            <div class="b4-alert b4-alert--error" role="alert">
+              <svg class="b4-icon"><use href="ds/assets/icons.svg#i-s-error"/></svg>
+              <div class="b4-alert__body">
+                <div class="b4-alert__title">Не удалось загрузить счета</div>
+                <div class="b4-alert__text">Данные хранятся на устройстве. Проверьте свободное место и повторите попытку.</div>
+              </div>
+            </div>
+            <div class="mm-error-actions">
+              <button class="b4-btn b4-btn--secondary" type="button" data-retry><svg class="b4-icon"><use href="ds/assets/icons.svg#i-loader"/></svg> Повторить</button>
+            </div>
+          </div>
+
+          <!-- Состояние: все подтверждены -->
+          <div data-block="all-done" hidden>
+            <div class="mm-success">
+              <span class="mm-success__icon"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check-circle"/></svg></span>
+              <p class="mm-empty__title">Все счета подтверждены</p>
+              <p class="mm-empty__text">За текущий месяц счета оплачены и получены.</p>
+            </div>
+          </div>
+
+          <!-- Состояние: список -->
+          <div data-block="list" hidden>
+            <div class="mm-month">
+              <span class="mm-month__title">Счета за ноябрь</span>
+              <span class="mm-month__count">6 счетов</span>
+            </div>
+
+            <div class="mm-cards" data-cards>
+              <div class="mm-day">
+                <div class="mm-day-heading">10 ноября</div>
+
+                <article class="mm-card mm-card--out" data-id="a1" data-type="out" data-done="0" data-amount-minor="97000">
+                  <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Интернет»">
+                    <span class="mm-card__title">Интернет</span>
+                    <span class="mm-card__meta"><span>Планируемая: <span>10 ноя</span></span><span>Крайняя: <span>15 ноя</span></span></span>
+                  </div>
+                  <span class="mm-card__side">
+                    <span class="mm-amount">− 970 ₽</span>
+                    <span class="mm-card__actions">
+                      <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm type="button" aria-label="Подтвердить оплату счёта «Интернет»"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check"/></svg></button>
+                    </span>
+                    <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
+                  </span>
+                </article>
+                <p class="proto-annot"><span class="mm-scenario-tag">до планируемой</span> исходящий — оранжевый</p>
+
+                <article class="mm-card mm-card--in" data-id="a2" data-type="in" data-done="0" data-amount-minor="5500000">
+                  <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Зарплата»">
+                    <span class="mm-card__title">Зарплата</span>
+                    <span class="mm-card__meta"><span>Планируемая: <span>10 ноя</span></span><span>Крайняя: <span>15 ноя</span></span></span>
+                  </div>
+                  <span class="mm-card__side">
+                    <span class="mm-amount">+ 55 000 ₽</span>
+                    <span class="mm-card__actions">
+                      <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-confirm" data-confirm type="button" aria-label="Подтвердить получение по счёту «Зарплата»"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check"/></svg></button>
+                    </span>
+                    <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
+                  </span>
+                </article>
+                <p class="proto-annot"><span class="mm-scenario-tag">до планируемой</span> входящий — синий</p>
+              </div>
+
+              <div class="mm-day">
+                <div class="mm-day-heading">12 ноября</div>
+                <article class="mm-card mm-card--due" style="--p:0.4" data-id="a3" data-type="out" data-done="0" data-amount-minor="45000">
+                  <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Мобильная связь»">
+                    <span class="mm-card__title">Мобильная связь</span>
+                    <span class="mm-card__meta"><span>Планируемая: <span>10 ноя</span></span><span>Крайняя: <span>15 ноя</span></span></span>
+                  </div>
+                  <span class="mm-card__side">
+                    <span class="mm-amount">− 450 ₽</span>
+                    <span class="mm-card__actions">
+                      <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm type="button" aria-label="Подтвердить оплату счёта «Мобильная связь»"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check"/></svg></button>
+                    </span>
+                    <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
+                  </span>
+                </article>
+                <p class="proto-annot"><span class="mm-scenario-tag">в окне 10–15</span> заливка и обводка линейно к красно-алой (здесь ~40%); палочка того же цвета, что обводка</p>
+              </div>
+
+              <div class="mm-day">
+                <div class="mm-day-heading">15 ноября</div>
+                <article class="mm-card mm-card--due" style="--p:1" data-id="a4" data-type="in" data-done="0" data-amount-minor="1200000">
+                  <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Перевод от Ивана»">
+                    <span class="mm-card__title">Перевод от Ивана</span>
+                    <span class="mm-card__meta"><span>Планируемая: <span>10 ноя</span></span><span>Крайняя: <span>15 ноя</span></span></span>
+                  </div>
+                  <span class="mm-card__side">
+                    <span class="mm-amount">+ 12 000 ₽</span>
+                    <span class="mm-card__actions">
+                      <button class="b4-btn b4-btn--blue b4-btn--round b4-btn--icon mm-confirm" data-confirm type="button" aria-label="Подтвердить получение по счёту «Перевод от Ивана»"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check"/></svg></button>
+                    </span>
+                    <span class="b4-badge b4-badge--success mm-done-badge">Получено</span>
+                  </span>
+                </article>
+                <p class="proto-annot"><span class="mm-scenario-tag">крайняя дата</span> заливка, обводка и палочка красно-алые</p>
+
+                <article class="mm-card mm-card--due" style="--p:1" data-id="a5" data-type="out" data-done="0" data-amount-minor="1500000">
+                  <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Подписка»">
+                    <span class="mm-card__title">Подписка</span>
+                    <span class="mm-card__meta"><span>Планируемая: <span>10 ноя</span></span><span>Крайняя: <span>15 ноя</span></span></span>
+                  </div>
+                  <span class="mm-card__side">
+                    <span class="mm-amount">− 15 000 ₽</span>
+                    <span class="mm-card__actions">
+                      <button class="b4-btn b4-btn--accent b4-btn--round b4-btn--icon mm-confirm" data-confirm type="button" aria-label="Подтвердить оплату счёта «Подписка»"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check"/></svg></button>
+                    </span>
+                    <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
+                  </span>
+                </article>
+                <p class="proto-annot"><span class="mm-scenario-tag">после крайней</span> заливка, обводка и палочка красно-алые до подтверждения</p>
+
+                <article class="mm-card mm-card--out" data-id="a6" data-type="out" data-done="1" data-amount-minor="320000">
+                  <div class="mm-card__main" data-open-edit tabindex="0" role="button" aria-label="Открыть счёт «Коммуналка»">
+                    <span class="mm-card__title">Коммуналка</span>
+                    <span class="mm-card__meta"><span>Планируемая: <span>10 ноя</span></span><span>Крайняя: <span>15 ноя</span></span></span>
+                  </div>
+                  <span class="mm-card__side">
+                    <span class="mm-amount">− 3 200 ₽</span>
+                    <span class="b4-badge b4-badge--success mm-done-badge">Оплачено</span>
+                  </span>
+                </article>
+                <p class="proto-annot"><span class="mm-scenario-tag">подтверждён</span> серый (прежнее правило ИН-001)</p>
+              </div>
+            </div>
+
+            <button class="b4-btn b4-btn--soft b4-btn--block" type="button" data-toggle-done>
+              <svg class="b4-icon"><use href="ds/assets/icons.svg#i-check-circle"/></svg> <span data-toggle-text>Скрыть подтверждённые</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="b4-fab b4-fab--primary app-fab mm-tip-end" type="button" data-tooltip="Создать счёт" aria-label="Создать счёт">
+          <svg class="b4-icon b4-icon--24"><use href="ds/assets/icons.svg#i-plus"/></svg>
+        </button>
+      </section>
+
+      <!-- ================= S4. Уведомления (симуляция) ================= -->
+      <section class="view" id="view-notifs" aria-label="Уведомления" hidden>
+        <header class="app-bar">
+          <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-show="home" aria-label="Назад на главный">
+            <svg class="b4-icon"><use href="ds/assets/icons.svg#i-arrow-left"/></svg>
+          </button>
+          <span class="app-bar__title">Уведомления</span>
+        </header>
+        <div class="app-content">
+          <div class="proto-banner proto-banner--warn" data-notif-perm-banner hidden>
+            <svg class="b4-icon"><use href="ds/assets/icons.svg#i-s-warning"/></svg>
+            <span>Разрешение на уведомления не выдано. Напоминания не приходят.</span>
+          </div>
+          <div class="proto-banner proto-banner--info">
+            <svg class="b4-icon"><use href="ds/assets/icons.svg#i-info"/></svg>
+            <span>Напоминания формируются на устройстве и приходят без сети. Время — по часовому поясу устройства.</span>
+          </div>
+
+          <div class="proto-notifs" data-notifs>
+            <div class="proto-notif proto-notif--locked">
+              <div class="proto-notif__caption">Заблокированный экран — только название счёта</div>
+              <div class="proto-notif__stage">
+                <div class="proto-ncard">
+                  <span class="proto-ncard__app"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-bell"/></svg> Money Mind</span>
+                  <span class="proto-ncard__title" data-ncard-title>Счета не оплачены</span>
+                  <span class="proto-ncard__names" data-ncard-names>Интернет, Подписка</span>
+                  <!-- Сумма на заблокированном экране не отображается при любом чек-боксе (ТР-014) -->
+                </div>
+              </div>
+            </div>
+
+            <div class="proto-notif proto-notif--shade">
+              <div class="proto-notif__caption">Шторка уведомлений (разблокирован)</div>
+              <div class="proto-notif__stage">
+                <div class="proto-ncard proto-ncard--open" role="button" tabindex="0" data-open-from-notif aria-label="Открыть уведомление и перейти к списку счетов">
+                  <span class="proto-ncard__app"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-bell"/></svg> Money Mind</span>
+                  <span class="proto-ncard__title" data-ncard-title>Счета не оплачены</span>
+                  <span class="proto-ncard__names" data-ncard-names>Интернет, Подписка</span>
+                  <span class="proto-ncard__amount" data-ncard-amount hidden>Сумма: − 16 000 ₽</span>
+                  <span class="proto-hide-amount" data-ncard-hidden>Сумма скрыта (чек-бокс выключен)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="proto-banner proto-banner--info" data-notif-off hidden>
+            <svg class="b4-icon"><use href="ds/assets/icons.svg#i-close"/></svg>
+            <span>Режим «Отключено»: напоминания по этому направлению не приходят. Цвет карточек не меняется.</span>
+          </div>
+          <p class="proto-annot">Режим доставки задаётся в настройках (S2). Здесь показаны тексты для выбранных направления и даты.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- Невизуальное объявление результата подтверждения (H4a-r2, замечание 5: видимый тост убран). -->
+<p class="b4-sr" role="status" aria-live="polite" data-confirm-live></p>
+
+<!-- ================= S2. Окно настроек ================= -->
+<dialog class="b4-modal mm-settings" id="dlg-settings" aria-labelledby="dlg-settings-title">
+  <div class="b4-modal__head">
+    <h2 class="b4-modal__title" id="dlg-settings-title">Настройки</h2>
+    <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-close aria-label="Закрыть"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-close"/></svg></button>
+  </div>
+  <div class="b4-modal__body mm-settings__body">
+
+    <!-- Перенесённый блок «Информация о приложении» -->
+    <section class="mm-settings__section" aria-labelledby="set-about">
+      <span class="mm-settings__legend" id="set-about">Информация о приложении</span>
+      <div class="mm-settings__about">
+        <span class="mm-settings__about-name">Money Mind</span>
+        <span class="mm-settings__about-ver">Версия 1.0.0 (сборка 42)</span>
+      </div>
+    </section>
+
+    <hr class="b4-divider" style="margin:0">
+
+    <!-- Раздел «Уведомления» -->
+    <section class="mm-settings__section" aria-labelledby="set-notif">
+      <span class="mm-settings__legend" id="set-notif">Уведомления</span>
+
+      <div class="b4-field" data-time-field>
+        <label class="b4-label" for="set-time">Время напоминаний</label>
+        <input class="b4-input" type="time" id="set-time" value="12:00" data-time-input>
+      </div>
+
+      <!-- H4a-r2, замечание 1: чек-бокс суммы перенесён под время и над «Исходящими счетами».
+           H4a-r2, замечание 2: подсказка «По часовому поясу устройства…» убрана. -->
+      <label class="b4-choice" data-amount-check>
+        <input class="b4-check" type="checkbox" data-setting-amount>
+        <span>Показывать сумму в уведомлениях<small>По умолчанию выключено. На заблокированном экране сумма не показывается никогда.</small></span>
+      </label>
+
+      <div class="mm-radio-group" role="radiogroup" aria-labelledby="set-out" data-mode-group="out">
+        <span class="b4-label" id="set-out">Исходящие счета</span>
+        <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-out" value="off"><span>Отключено<small>Уведомлений нет</small></span></label>
+        <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-out" value="two" checked><span>Две даты<small>В планируемую и крайнюю даты</small></span></label>
+        <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-out" value="daily"><span>Каждый день<small>Ежедневно с планируемой по крайнюю включительно</small></span></label>
+      </div>
+
+      <div class="mm-radio-group" role="radiogroup" aria-labelledby="set-in" data-mode-group="in">
+        <span class="b4-label" id="set-in">Входящие счета</span>
+        <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-in" value="off"><span>Отключено<small>Уведомлений нет</small></span></label>
+        <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-in" value="two" checked><span>Две даты<small>В планируемую и крайнюю даты</small></span></label>
+        <label class="b4-choice"><input class="b4-radio" type="radio" name="mode-in" value="daily"><span>Каждый день<small>Ежедневно с планируемой по крайнюю включительно</small></span></label>
+      </div>
+
+    </section>
+  </div>
+  <div class="b4-modal__foot">
+    <button class="b4-btn b4-btn--secondary" type="button" data-close>Отмена</button>
+    <button class="b4-btn b4-btn--primary" type="button" data-save-settings>Сохранить</button>
+  </div>
+</dialog>
+
+<!-- ================= D2. Диалог подтверждения (переиспользуется из ИН-004) =================
+     Подтверждение оплаты/получения одного счёта выполняется через существующий диалог ИН-004
+     (D2 с фактической суммой), он сохраняется (ЗД-008, решение B). После подтверждения в
+     приложении вызывается NotificationScheduler.cancelForAccount. -->
+<dialog class="b4-modal mm-confirm-dialog" id="dlg-confirm" aria-labelledby="mm-confirm-title">
+  <div class="b4-modal__head">
+    <h2 class="b4-modal__title" id="mm-confirm-title">Подтвердить счёт?</h2>
+    <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-confirm-close aria-label="Закрыть"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-close"/></svg></button>
+  </div>
+  <div class="b4-modal__body">
+    <p data-confirm-card></p>
+    <div class="b4-field" data-confirm-field>
+      <label class="b4-label" for="mm-confirm-amount">Фактическая сумма, ₽ <span class="req">*</span></label>
+      <input class="b4-input" id="mm-confirm-amount" name="confirm_amount" type="number" min="0" step="0.01"
+             inputmode="decimal" required aria-invalid="false" data-confirm-amount value="970">
+      <span class="b4-hint" data-confirm-hint>Поле предзаполнено плановой суммой счёта. При необходимости укажите фактическую сумму.</span>
+    </div>
+  </div>
+  <div class="b4-modal__foot">
+    <button class="b4-btn b4-btn--secondary" type="button" data-confirm-close>Отмена</button>
+    <button class="b4-btn b4-btn--primary" type="button" data-confirm-ok"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check"/></svg> Подтвердить</button>
+  </div>
+</dialog>
+
+<script src="ds/ds.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

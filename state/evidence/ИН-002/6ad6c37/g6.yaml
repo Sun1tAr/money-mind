@@ -1,0 +1,18 @@
+schema: b4e/evidence@1
+initiative: ИН-002
+commit: "6ad6c37"
+tests: pass
+lint: pass
+build: pass
+coverage: 98.94
+security:
+  high_critical: 0
+notes: >-
+  Локальный прогон (Node 22, c8 + Playwright): unit 364/364 (coverage 98.94 % lines/stmts,
+  branch 93.89 %, funcs 93.98 %; порог 70 % соблюдён); e2e tests/ui 122/122 (включая выпущенную
+  ИН-004 D2); npm run lint exit 0; npm run build exit 0; npm audit --audit-level=high exit 0
+  (только moderate). Ревью ЗД-001…ЗД-011 — approve (docs/reviews/ИН-002/). Секретов нет;
+  новых HIGH/CRITICAL нет.
+  Учтено: ЗД-011 устранило дублирование сборки хранилища (Issue DTS-04-Issue-5.md), дефект ДФ-001.
+  Открытые non-blocking: ЗД-005 F-1 (нативный publicBody/setPublicVersion на заблокированном
+  экране — область H6); ЗД-008 — формулировка видимого тоста ИН-004; ЗД-011 — ветка database ?? DEVICE_DATABASE.

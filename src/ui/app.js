@@ -15,9 +15,10 @@
  *
  * Хранилище: контракты `AccountRepository` / `ConfirmationRepository` (contracts §4).
  * В нативной оболочке Capacitor (`bootstrap`) подключается локальное хранилище
- * устройства — `createDeviceStorage()` (драйвер SQLite + репозитории + миграции).
- * В браузере и тестах используется `window.__MM_REPOSITORIES__` или in-memory
- * хранилище `createMemoryRepositories`, реализующее те же контракты.
+ * устройства — `openDeviceStorage()` (драйвер SQLite + миграции + репозитории, включая
+ * `NOTIFICATION_SETTINGS` ИН-002; единое соединение). В браузере и тестах используется
+ * `window.__MM_REPOSITORIES__` или in-memory хранилище `createMemoryRepositories`,
+ * реализующее те же контракты.
  *
  * ИН-006 (ЗД-029): композиция дополнена `PaymentOpener` (ЗД-022) поверх нативного моста
  * `ExternalNavigation` (ЗД-021), `CategoryService` с переименованием/удалением (ЗД-024)
@@ -25,19 +26,33 @@
  * экранами S2/S3 и S1 через сервисы контекста. Точка подмены моста в тестах —
  * `window.__MM_NAVIGATION__` (как `__MM_REPOSITORIES__`), точка подмены хранилища —
  * `window.__MM_SEED__`/`__MM_REPOSITORIES__`.
+ *
+ * ИН-002 (ЗД-010): композиционный корень уведомлений. Собраны `NotificationSettingsService`
+ * (ЗД-006), `NotificationScheduler` (ЗД-007) и адаптер платформы `NotificationGateway`
+ * (ЗД-005, `createNotificationGateway`); расписание пересобирается на старте/возврате
+ * (`reschedule`), действие по тапу уведомления (`onAction`) и холодный старт
+ * (`consumeLaunchAction`) открывают S1 с подсветкой целевого счёта (валидация `targetAccountId`),
+ * шестерёнка открывает маршрут `settings` → окно S2 (ЗД-009), сохранение настроек вызывает
+ * `onSettingsChanged`. Точка подмены адаптера в тестах — `window.__MM_NOTIFICATION_GATEWAY__`
+ * (объект порта или фабрика). Контракты — `docs/arch/ИН-002/api/contracts.md` §2, §4–5.
  */
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
+import { DEFAULT_NOTIFICATION_SETTINGS } from '../domain/notification-types.ts';
 import { LocalMonthViewService } from '../services/month-view-service.ts';
 import { LocalConfirmationService } from '../services/confirmation-service.ts';
 import { AccountServiceImpl } from '../services/account-service.ts';
 import { LocalCategoryService } from '../services/category-service.ts';
 import { LocalPaymentOpener } from '../services/payment-opener.ts';
+import { LocalNotificationSettingsService } from '../services/notification-settings-service.ts';
+import { LocalNotificationScheduler } from '../services/notification-scheduler.ts';
 import { createExternalNavigation } from '../native/external-navigation.ts';
+import { createNotificationGateway } from '../native/notification-gateway.ts';
 import { mountHome } from './screens/home.js';
 import { mountAccountForm } from './screens/account-form.js';
 import { mountSuccess } from './screens/success.js';
 import { mountCategories } from './screens/categories.js';
+import { mountSettings } from './screens/settings.js';
 
 /* =========================================================================
    Утилиты периода
@@ -90,6 +105,14 @@ export function createMemoryRepositories(seed = {}) {
   /** @type {Map<string, object>} */
   const categories = new Map();
   for (const category of seed.categories || []) categories.set(category.id, { ...category });
+
+  /**
+   * Singleton-настройки уведомлений (как строка `NOTIFICATION_SETTINGS` id=1, ЗД-002/ЗД-010).
+   * `null` — строки нет: `get()` отдаёт значения по умолчанию без записи. [contracts §2]
+   */
+  let notificationSettings = seed.notificationSettings
+    ? { ...DEFAULT_NOTIFICATION_SETTINGS, ...seed.notificationSettings }
+    : null;
 
   /** Счета: чтение/запись шаблонов. [contracts §4] */
   const accountRepository = {
@@ -206,26 +229,40 @@ export function createMemoryRepositories(seed = {}) {
     },
   };
 
+  /** Настройки уведомлений: singleton, при отсутствии строки — значения по умолчанию. [contracts §2; ЗД-002] */
+  const notificationSettingsRepository = {
+    async get() {
+      return notificationSettings
+        ? { ...notificationSettings }
+        : { ...DEFAULT_NOTIFICATION_SETTINGS };
+    },
+    async upsert(next) {
+      notificationSettings = { ...next };
+    },
+  };
+
   return {
     accounts: accountRepository,
     confirmations: confirmationRepository,
     categories: categoryRepository,
+    notificationSettings: notificationSettingsRepository,
   };
 }
 
 /* =========================================================================
-   Локальное хранилище устройства (Capacitor + SQLite) — ЗД-008.
+   Локальное хранилище устройства (Capacitor + SQLite) — ЗД-008, ЗД-011.
    -------------------------------------------------------------------------
    На устройстве данные должны сохраняться между запусками (ТР-008/КП-011, ТЗ §5),
-   поэтому композиция подключает реальный драйвер `createDeviceDb()` и репозитории
-   `Sqlite*Repository` (contracts §4). Инициализация асинхронна: приложение монтируется
-   сразу, а БД открывается при первом обращении к данным. Сбой открытия/миграции не
-   скрывается — экран S1 показывает состояние «Ошибка» с кнопкой «Повторить»
-   (T-15..T-17), а повторный запрос повторяет попытку инициализации (contracts §6).
+   поэтому композиция подключает хранилище устройства через **единственную** фабрику
+   `createDeviceStorage` (`src/data/device-storage.ts`): она собирает драйвер SQLite,
+   миграции и все репозитории контрактов, включая настройки уведомлений ИН-002
+   (`NOTIFICATION_SETTINGS`, схема v4), над одним соединением. Здесь дублирующая
+   сборка стека не выполняется (DRY, ЗД-011). Инициализация асинхронна: приложение
+   монтируется сразу, а БД открывается при первом обращении к данным. Сбой
+   открытия/миграции не скрывается — экран S1 показывает состояние «Ошибка» с кнопкой
+   «Повторить» (T-15..T-17), а повторный запрос повторяет попытку инициализации
+   (contracts §6).
    ========================================================================= */
-
-/** Имя файла локальной БД в app-private storage. [runtime §6] */
-const DEVICE_DATABASE = 'moneymind';
 
 /** Запущено ли приложение в нативной оболочке (Android/iOS), а не в браузере. */
 function isNativePlatform() {
@@ -240,10 +277,15 @@ function isNativePlatform() {
   }
 }
 
-/** Поднимает хранилище устройства через сборку `src/data/device-storage.ts`. */
+/**
+ * Поднимает хранилище устройства через единую фабрику `createDeviceStorage`
+ * (`src/data/device-storage.ts`). Фабрика отдаёт репозитории счётов, подтверждений,
+ * категорий и настроек уведомлений над одним соединением; имя файла БД по умолчанию —
+ * `DEVICE_DATABASE` из фабрики. [contracts §4; data-model ИН-002 §2; ЗД-008/ЗД-011]
+ */
 async function openDeviceStorage() {
   const { createDeviceStorage } = await import('../data/device-storage.ts');
-  return createDeviceStorage({ database: DEVICE_DATABASE });
+  return createDeviceStorage();
 }
 
 /**
@@ -254,7 +296,7 @@ async function openDeviceStorage() {
  * (кнопка «Повторить» на S1). Такой прокси сохраняет синхронную композицию `createApp`,
  * не блокируя монтирование экрана нативным открытием БД.
  *
- * @param {() => Promise<object>} create — фабрика `{accounts, confirmations, close}`.
+ * @param {() => Promise<object>} create — фабрика `{accounts, confirmations, categories, notificationSettings, close}`.
  */
 function createDeferredRepositories(create) {
   let storage = null;
@@ -304,6 +346,7 @@ function createDeferredRepositories(create) {
       'remove',
       'countAccountsByCategory',
     ]),
+    notificationSettings: delegate('notificationSettings', ['get', 'upsert']),
     /** Закрывает соединение с локальной БД, если оно открыто. */
     async dispose() {
       if (!storage) return;
@@ -374,6 +417,39 @@ function selectNavigation() {
   const injected = typeof window !== 'undefined' ? window.__MM_NAVIGATION__ : null;
   if (injected) return injected;
   return createLazyNavigation(createExternalNavigation);
+}
+
+/* =========================================================================
+   Адаптер уведомлений платформы — ЗД-005/ЗД-010.
+   -------------------------------------------------------------------------
+   `NotificationGateway` поднимается поверх плагина `@capacitor/local-notifications`
+   (`createNotificationGateway`, динамический импорт только на устройстве). В тестах и
+   предпросмотре адаптер подставляется точкой `window.__MM_NOTIFICATION_GATEWAY__`
+   (как `__MM_NAVIGATION__`): объект порта либо фабрика, возвращающая его. Недоступность
+   плагина не роняет приложение — композиция уведомлений просто не поднимается (contracts §7).
+   ========================================================================= */
+
+/** Выбирает адаптер уведомлений: инъекция (тесты/предпросмотр) или нативный мост. */
+async function openNotificationGateway() {
+  const injected = typeof window !== 'undefined' ? window.__MM_NOTIFICATION_GATEWAY__ : null;
+  if (injected) return typeof injected === 'function' ? injected() : injected;
+  return createNotificationGateway();
+}
+
+/** Настройки уведомлений: репозиторий из хранилища либо безопасный in-memory запас. [ЗД-006/ЗД-010] */
+function resolveNotificationSettingsRepository(repositories) {
+  if (repositories && repositories.notificationSettings) return repositories.notificationSettings;
+  // Хранилище без singleton-настроек (внешняя подстановка): не роняем сервис настроек,
+  // работаем на значениях по умолчанию в памяти до записи.
+  let stored = null;
+  return {
+    async get() {
+      return stored ? { ...stored } : { ...DEFAULT_NOTIFICATION_SETTINGS };
+    },
+    async upsert(next) {
+      stored = { ...next };
+    },
+  };
 }
 
 /* =========================================================================
@@ -448,6 +524,7 @@ const ROUTES = {
   edit: '#/edit',
   success: '#/done',
   categories: '#/categories',
+  settings: '#/settings',
 };
 
 /** Разбирает текущий хэш в имя экрана и параметры. */
@@ -460,6 +537,7 @@ export function parseRoute(hash = (typeof location !== 'undefined' ? location.ha
   }
   if (value.startsWith('#/done')) return { name: 'success', params: {} };
   if (value.startsWith('#/categories')) return { name: 'categories', params: {} };
+  if (value.startsWith('#/settings')) return { name: 'settings', params: {} };
   return { name: 'home', params: {} };
 }
 
@@ -486,6 +564,53 @@ export function createApp({ root, repositories, now = new Date() }) {
   const navigation = selectNavigation();
   const paymentOpener = new LocalPaymentOpener(navigation);
 
+  // --- Уведомления ИН-002 (ЗД-010): настройки, планировщик и адаптер платформы. ------------------
+  // Сервис настроек — единственный путь чтения/записи NOTIFICATION_SETTINGS; обёртка дополнительно
+  // инициирует пересборку расписания после успешного сохранения (`onSettingsChanged`, contracts §5).
+  const notificationSettingsService = new LocalNotificationSettingsService(
+    resolveNotificationSettingsRepository(repositories),
+  );
+  /** Инициируется после готовности планировщика; вызывается из `settings.save`. */
+  let settingsChangedHandler = null;
+  const settings = {
+    get: () => notificationSettingsService.get(),
+    save: async (input) => {
+      const result = await notificationSettingsService.save(input);
+      if (result && result.ok === true && typeof settingsChangedHandler === 'function') {
+        // Пересборка не блокирует закрытие окна; сбой повторится на следующем событии (contracts §7).
+        Promise.resolve().then(() => settingsChangedHandler()).catch(() => {});
+      }
+      return result;
+    },
+  };
+
+  // Адаптер платформы создаётся асинхронно (динамический импорт плагина). До готовности фасады
+  // `scheduler`/`reschedule` ждут — UI не блокируется, экраны получают стабильные методы.
+  let notificationGateway = null;
+  const schedulerReady = (async () => {
+    try {
+      const gateway = await openNotificationGateway();
+      if (!gateway) return null;
+      notificationGateway = gateway;
+      return new LocalNotificationScheduler({ settings, monthView, gateway });
+    } catch {
+      // Плагин недоступен (web/предпросмотр) — уведомления не поднимаются; UI работает. [contracts §7]
+      return null;
+    }
+  })();
+
+  /** Фасад планировщика: методы доступны сразу, выполняются после готовности адаптера. */
+  const scheduler = {
+    reschedule: () => schedulerReady.then((s) => (s ? s.reschedule() : undefined)),
+    cancelForAccount: (accountId, period) =>
+      schedulerReady.then((s) => (s ? s.cancelForAccount(accountId, period) : undefined)),
+    onSettingsChanged: () => schedulerReady.then((s) => (s ? s.onSettingsChanged() : undefined)),
+  };
+  settingsChangedHandler = () => scheduler.onSettingsChanged();
+
+  /** Целевой счёт перехода из уведомления: подсветка на S1 (РШ-008, ТР-010). */
+  let pendingTargetAccountId = null;
+
   const context = {
     period: periodOf(now),
     now: now instanceof Date ? now : new Date(now),
@@ -499,6 +624,10 @@ export function createApp({ root, repositories, now = new Date() }) {
     // Диспетчер способа оплаты и порт нативного моста — для S1/S2/S3. [ЗД-022, ЗД-029]
     paymentOpener,
     navigation,
+    // Настройки уведомлений (окно S2, ЗД-009) и планировщик (S1 — отмена после подтверждения,
+    // ЗД-007/ЗД-008). [ЗД-010]
+    settings,
+    scheduler,
     // «О приложении» (S1): версия сборки. [ДФ-002/003/004]
     aboutBuild,
     navigate,
@@ -507,7 +636,7 @@ export function createApp({ root, repositories, now = new Date() }) {
   /** @type {Map<string, (el: HTMLElement, ctx: object) => unknown>} */
   const screens = new Map();
 
-  /** Регистрирует экран по имени маршрута. ЗД-007 добавляет create/edit/success; ЗД-029 — categories. */
+  /** Регистрирует экран по имени маршрута. ЗД-007 добавляет create/edit/success; ЗД-029 — categories; ЗД-010 — settings. */
   function register(name, mount) {
     screens.set(name, mount);
     return api;
@@ -515,10 +644,22 @@ export function createApp({ root, repositories, now = new Date() }) {
 
   /** Показывает экран: очищает точку монтирования и вызывает его mount. */
   function show(name, params = {}) {
+    // Окно настроек S2 — модальный слой поверх S1 (РШ-001/КП-008): точка монтирования не
+    // очищается, главный экран остаётся позади открытого окна.
+    if (name === 'settings') {
+      const mountSettingsScreen = screens.get('settings');
+      if (mountSettingsScreen) mountSettingsScreen(root, { ...context, params });
+      return api;
+    }
+    let effective = params;
+    if (name === 'home' && pendingTargetAccountId !== null) {
+      effective = { ...params, targetAccountId: pendingTargetAccountId };
+    }
+    pendingTargetAccountId = null;
     const mount = screens.get(name) || screens.get('home');
     if (!mount) return api;
     root.replaceChildren();
-    mount(root, { ...context, params });
+    mount(root, { ...context, params: effective });
     return api;
   }
 
@@ -551,6 +692,16 @@ export function createApp({ root, repositories, now = new Date() }) {
    * @returns {object} api — для цепочки вызовов.
    */
   function back() {
+    // Окно настроек S2 — отдельный модальный слой: закрываем его и возвращаемся на S1 (РШ-001).
+    const settingsDialog = typeof document !== 'undefined'
+      ? document.querySelector('dialog.mm-settings[open]')
+      : null;
+    if (settingsDialog) {
+      settingsDialog.close();
+      navigate('home');
+      return api;
+    }
+
     // D1 (модальный диалог поверх S3): снимаем верхний слой, остаёмся на предыдущем экране.
     const dialog = typeof document !== 'undefined' ? document.querySelector('dialog[open]') : null;
     if (dialog) {
@@ -571,14 +722,62 @@ export function createApp({ root, repositories, now = new Date() }) {
     return api;
   }
 
-  // Экраны: S1 — ЗД-006; S2 (создание), S3 (правка), S4 (успех) — ЗД-007; S5 (категории) — ЗД-026.
+  /** Проверяет, что целевой счёт существует (валидация extra уведомления, TM-E1). */
+  async function accountExists(id) {
+    try {
+      const repo = repositories.accounts;
+      if (!repo || typeof repo.get !== 'function') return false;
+      return Boolean(await repo.get(id));
+    } catch {
+      // Недоступность хранилища: подсветку не применяем, S1 открывается без неё.
+      return false;
+    }
+  }
+
+  /**
+   * Открывает S1 со списком неоплаченных и подсвечивает целевой счёт перехода из уведомления.
+   * `targetAccountId` валидируется: неизвестный счёт не подсвечивается [ТР-010, РШ-008; contracts §4].
+   */
+  async function openTargetAccount(targetAccountId) {
+    if (typeof targetAccountId !== 'string' || targetAccountId === '') return;
+    const valid = await accountExists(targetAccountId);
+    pendingTargetAccountId = valid ? targetAccountId : null;
+    if (parseRoute().name === 'home') show('home');
+    else location.hash = ROUTES.home;
+  }
+
+  /** Холодный старт: приложение запущено тапом по уведомлению — открыть S1 с подсветкой. [contracts §4] */
+  async function consumeLaunchAction() {
+    if (!notificationGateway) return;
+    try {
+      const targetAccountId = await notificationGateway.consumeLaunchAction();
+      if (typeof targetAccountId === 'string' && targetAccountId !== '') {
+        await openTargetAccount(targetAccountId);
+      }
+    } catch {
+      /* нет отложенного действия запуска — открывается S1 без подсветки */
+    }
+  }
+
+  // Экраны: S1 — ЗД-006; S2 (создание), S3 (правка), S4 (успех) — ЗД-007; S5 — ЗД-026; S2-настройки — ЗД-009.
   const api = {
     register,
     navigate,
     show,
     mount,
     back,
-    services: { monthView, confirmation, account, category, paymentOpener, navigation },
+    /** Пересборка расписания по событию приложения (старт/возврат). [ЗД-010] */
+    reschedule: () => scheduler.reschedule(),
+    services: {
+      monthView,
+      confirmation,
+      account,
+      category,
+      paymentOpener,
+      navigation,
+      settings,
+      scheduler,
+    },
     context,
   };
   register('home', (el, ctx) => mountHome(el, ctx));
@@ -586,6 +785,25 @@ export function createApp({ root, repositories, now = new Date() }) {
   register('edit', (el, ctx) => mountAccountForm(el, { ...ctx, mode: 'edit' }));
   register('success', (el, ctx) => mountSuccess(el, ctx));
   register('categories', (el, ctx) => mountCategories(el, ctx));
+  register('settings', (el, ctx) => mountSettings(el, ctx));
+
+  // Действие по тапу уведомления и холодный старт: открыть S1 с подсветкой целевого счёта
+  // (ТР-010, КП-010). Подписка ставится, когда адаптер готов; ошибки адаптера не роняют
+  // приложение. До готовности вызовов не происходит.
+  schedulerReady
+    .then((readyScheduler) => {
+      if (!readyScheduler || !notificationGateway) return undefined;
+      try {
+        notificationGateway.onAction((targetAccountId) => {
+          void openTargetAccount(targetAccountId);
+        });
+      } catch {
+        /* адаптер без действий по уведомлению — подписка не ставится */
+      }
+      return consumeLaunchAction();
+    })
+    .catch(() => {});
+
   return api;
 }
 
@@ -625,6 +843,13 @@ function bootstrap() {
   const app = createApp({ root, repositories, now });
   app.mount();
 
+  // Пересборка расписания напоминаний на старте приложения [ТР-001, ЗД-010].
+  void app.reschedule();
+  // Возврат в приложение (WebView снова виден) — пересборка расписания [ЗД-010].
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void app.reschedule();
+  });
+
   window.addEventListener('hashchange', () => app.mount());
   window.mmApp = app;
   // Единый обработчик «назад» доступен для предпросмотра и тестов. [ЗД-014]
@@ -638,6 +863,14 @@ function bootstrap() {
     if (listener && typeof listener.catch === 'function') listener.catch(() => {});
   } catch {
     /* плагин недоступен в среде предпросмотра — навигация идёт через window.mmApp.back */
+  }
+
+  // Возврат в приложение на устройстве: пересборка расписания напоминаний [ЗД-010].
+  try {
+    const resume = CapacitorApp.addListener('resume', () => { void app.reschedule(); });
+    if (resume && typeof resume.catch === 'function') resume.catch(() => {});
+  } catch {
+    /* плагин недоступен в среде предпросмотра — пересборка идёт по visibilitychange */
   }
 
   // Освобождаем соединение с локальной БД при выгрузке WebView (мобильный сценарий).

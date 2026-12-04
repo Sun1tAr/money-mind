@@ -1,9 +1,11 @@
 /**
- * DDL-схема локального хранилища — ЗД-002 (v1), ЗД-001 ИН-004 (v2), ЗД-019 ИН-006 (v3).
+ * DDL-схема локального хранилища — ЗД-002 (v1), ЗД-001 ИН-004 (v2),
+ * ЗД-019 ИН-006 (v3), ЗД-002 ИН-002 (v4).
  *
  * Источник: docs/arch/ИН-001/data-model.md §1..§4, §6;
  *           docs/arch/ИН-004/data-model.md §2..§4, §6 (схема v2);
- *           docs/arch/ИН-006/data-model.md §3.1, §6 (схема v3; F-01, F-07).
+ *           docs/arch/ИН-006/data-model.md §3.1, §6 (схема v3; F-01, F-07);
+ *           docs/arch/ИН-002/data-model.md §2..§4, §7 (схема v4).
  *
  * Ограничения целостности на уровне движка:
  * - PK по `id` во всех таблицах;
@@ -19,10 +21,14 @@
  * Схема v3 аддитивна к v2: у `CATEGORY` добавляется нормализованный ключ `name_key`
  * и уникальный индекс `ux_category_key` по нему — регистронезависимая уникальность
  * имени, работающая и для кириллицы (`COLLATE NOCASE` сворачивает только ASCII). [data-model §3.1; F-01]
+ *
+ * Схема v4 аддитивна к v3: создаётся singleton-таблица `NOTIFICATION_SETTINGS` (одна строка,
+ * `CHECK (id = 1)`) и вставляется строка по умолчанию (12:00, «Две даты», сумма выключена).
+ * Прежние таблицы и данные не затрагиваются. [data-model §2..§4, §7]
  */
 
 /** Текущая версия схемы хранилища. [data-model §4] */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** Таблица версий схемы (ведётся миграциями, `migrations.ts`). */
 export const CREATE_SCHEMA_VERSION_TABLE = `
@@ -160,3 +166,40 @@ export const CREATE_CATEGORY_KEY_INDEX = `
  * после этой инструкции, в той же транзакции. [data-model §6]
  */
 export const SCHEMA_V3: readonly string[] = [ALTER_CATEGORY_ADD_NAME_KEY];
+
+// --- Схема v4 (ИН-002): singleton-настройки уведомлений ----------------------
+
+/**
+ * Единственная строка настроек уведомлений приложения. [data-model §2, §3]
+ *
+ * `id INTEGER PRIMARY KEY CHECK (id = 1)` — ровно одна строка на приложение.
+ * `CHECK (remind_time GLOB '[0-2][0-9]:[0-5][0-9]')` — грубая проверка формата `HH:MM` на
+ * уровне движка; точная валидация `00:00`…`23:59` — в `NotificationSettingsService` (ЗД-006).
+ * Режимы и чек-бокс ограничены допустимыми значениями.
+ */
+export const CREATE_NOTIFICATION_SETTINGS_TABLE = `
+  CREATE TABLE IF NOT EXISTS NOTIFICATION_SETTINGS (
+    id          INTEGER PRIMARY KEY CHECK (id = 1),
+    remind_time TEXT    NOT NULL CHECK (remind_time GLOB '[0-2][0-9]:[0-5][0-9]'),
+    out_mode    TEXT    NOT NULL CHECK (out_mode IN ('off', 'two_dates', 'daily')),
+    in_mode     TEXT    NOT NULL CHECK (in_mode IN ('off', 'two_dates', 'daily')),
+    show_amount INTEGER NOT NULL CHECK (show_amount IN (0, 1)),
+    updated_at  INTEGER NOT NULL
+  )`;
+
+/**
+ * Строка по умолчанию `id=1` (12:00, «Две даты», сумма выключена). [data-model §2, §4]
+ * `INSERT OR IGNORE` — идемпотентность: повторный запуск миграции не создаёт вторую строку.
+ * `updated_at` — момент миграции, epoch ms (SQLite `strftime` в секундах × 1000).
+ */
+export const INSERT_DEFAULT_NOTIFICATION_SETTINGS = `
+  INSERT OR IGNORE INTO NOTIFICATION_SETTINGS
+    (id, remind_time, out_mode, in_mode, show_amount, updated_at)
+  VALUES (1, '12:00', 'two_dates', 'two_dates', 0,
+          CAST(strftime('%s', 'now') AS INTEGER) * 1000)`;
+
+/** Инструкции четвёртой версии схемы — аддитивные, применяются одной транзакцией. */
+export const SCHEMA_V4: readonly string[] = [
+  CREATE_NOTIFICATION_SETTINGS_TABLE,
+  INSERT_DEFAULT_NOTIFICATION_SETTINGS,
+];
