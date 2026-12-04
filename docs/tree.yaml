@@ -765,6 +765,96 @@ nodes:
   - check:КП-011
   - check:КП-012
   - check:КП-013
+- id: ЗД-001
+  type: ЗД
+  parent: РШ-010
+  input_contract: 'Типы ИН-002: Direction, ReminderMode, ReminderKind, ReminderSpec, NotificationSettings, PendingReminder, PermissionState (docs/arch/ИН-002/api/contracts.md §1–2, §4) и значения по умолчанию (data-model.md §2)'
+  output_contract: 'Модуль src/domain/notification-types.ts — экспорт типов и DEFAULT_NOTIFICATION_SETTINGS (remindTime 12:00, outMode/inMode two_dates, showAmount false); ниже по DAG типы не переопределяются'
+  test_refs: [КП-006, КП-007]
+  write_files: [src/domain/notification-types.ts, tests/domain/notification-types.test.ts]
+  parallel_group: pg-1
+  depends_on: []
+- id: ЗД-002
+  type: ЗД
+  parent: РШ-010
+  input_contract: 'notification-types.ts (ЗД-001); текущая схема v3 (src/data/schema.ts, migrations.ts); правила data-model.md §2–§4, §7'
+  output_contract: 'Схема v4: таблица NOTIFICATION_SETTINGS (singleton id=1, CHECK-ограничения, строка по умолчанию 12:00/two_dates/0) и NotificationSettingsRepository (get/upsert singleton); аддитивная идемпотентная миграция v3→v4 в одной транзакции'
+  test_refs: [КП-006, КП-007, КП-015]
+  write_files: [src/data/schema.ts, src/data/migrations.ts, src/data/notification-settings-repository.ts, tests/data/migration-v4.test.ts, tests/data/notification-settings-repository.test.ts]
+  parallel_group: pg-2
+  depends_on: [ЗД-001]
+- id: ЗД-003
+  type: ЗД
+  parent: РШ-011
+  input_contract: 'PlannerInput: occurrences (Occurrence[] из MonthViewService, done=false), settings, now, horizonEnd; режимы off/two_dates/daily; remindTime по часовому поясу устройства (api/contracts.md §3)'
+  output_contract: 'Чистая функция ReminderPlanner.plan(): ReminderSpec[] с детерминированными key (accountId+дата+kind), срабатывания только в (now, horizonEnd] и не после dueDate; числовая константа горизонта HORIZON_DAYS ≥ 2 календарных месяцев (условие H4b F1)'
+  test_refs: [КП-001, КП-007]
+  write_files: [src/services/reminder-planner.ts, tests/services/reminder-planner.test.ts]
+  parallel_group: pg-2
+  depends_on: [ЗД-001]
+- id: ЗД-004
+  type: ЗД
+  parent: РШ-013
+  input_contract: 'present(args: {direction, kind, accountNames, amountMinor, showAmount}); дословные тексты T-50/51/52, T-53, T-54 (ТЗ §3; UI-спецификация §8)'
+  output_contract: 'Чистая функция NotificationPresenter.present(): {title, body, publicBody}; сумма в body только при showAmount=true; publicBody всегда только названия без суммы; при showAmount=false body равен publicBody'
+  test_refs: [КП-002, КП-004, КП-014, КП-015]
+  write_files: [src/services/notification-presenter.ts, tests/services/notification-presenter.test.ts]
+  parallel_group: pg-2
+  depends_on: [ЗД-001]
+- id: ЗД-005
+  type: ЗД
+  parent: РШ-009
+  input_contract: 'Контракт NotificationGateway (api/contracts.md §4); runtime.md §1–§3 (плагин, разрешения Android, канал)'
+  output_contract: 'Адаптер src/native/notification-gateway.ts над @capacitor/local-notifications (точный будильник allowWhileIdle, publicBody на заблокированном экране, валидация targetAccountId); зависимость @capacitor/local-notifications ^6.x в package.json (условие H4b F5); разрешения POST_NOTIFICATIONS/SCHEDULE_EXACT_ALARM/USE_EXACT_ALARM/RECEIVE_BOOT_COMPLETED; шаг npx cap sync android в CI'
+  test_refs: [КП-016, КП-017, КП-018, КП-019]
+  write_files: [src/native/notification-gateway.ts, package.json, .github/workflows/ci.yml, android/app/src/main/AndroidManifest.xml, tests/device/notification-gateway.test.ts]
+  parallel_group: pg-3
+  depends_on: [ЗД-001]
+- id: ЗД-006
+  type: ЗД
+  parent: РШ-010
+  input_contract: 'NotificationSettingsRepository (ЗД-002); контракт NotificationSettingsService (api/contracts.md §2); значения по умолчанию (ЗД-001)'
+  output_contract: 'NotificationSettingsService.get() (значения по умолчанию без записи) и save() с валидацией HH:MM 00:00–23:59 (ошибка T-34, запись не выполняется); upsert singleton с обновлением updated_at'
+  test_refs: [КП-006, КП-007, КП-015]
+  write_files: [src/services/notification-settings-service.ts, tests/services/notification-settings-service.test.ts]
+  parallel_group: pg-3
+  depends_on: [ЗД-002]
+- id: ЗД-007
+  type: ЗД
+  parent: РШ-011
+  input_contract: 'ReminderPlanner (ЗД-003), NotificationPresenter (ЗД-004), NotificationGateway (ЗД-005), NotificationSettingsService (ЗД-006), MonthViewService (существующий); контракт NotificationScheduler (api/contracts.md §5)'
+  output_contract: 'NotificationScheduler.reschedule() (вхождения по горизонту → plan → сверка с listPending → schedule/cancel), cancelForAccount(accountId, period) идемпотентно (после подтверждения, включая срабатывание на сегодня), onSettingsChanged(); пересборка на старте/возврате, после сохранения настроек и загрузки устройства'
+  test_refs: [КП-001, КП-003, КП-005, КП-007, КП-016, КП-017, КП-018]
+  write_files: [src/services/notification-scheduler.ts, tests/services/notification-scheduler.test.ts]
+  parallel_group: pg-4
+  depends_on: [ЗД-003, ЗД-004, ЗД-005, ЗД-006]
+- id: ЗД-008
+  type: ЗД
+  parent: РШ-006
+  input_contract: 'РШ-006/РШ-016 (производный цвет: --p=clamp((сегодня−planDate)/(dueDate−planDate),0,1), заливка color-mix(--red-300 p, --red-50), обводка=палочка --card-line, до плана --accent/--interactive, после подтверждения серая); РШ-008 (подсветка .mm-card--highlight контуром --text); NotificationScheduler.cancelForAccount (ЗД-007)'
+  output_contract: 'S1: подсветка карточек по датам и --p, палочка в цвет обводки, серая после подтверждения; подтверждение одним тапом без диалога с вызовом cancelForAccount; открытие способа оплаты не отменяет напоминания; подсветка целевой карточки при переходе из уведомления; кнопка-шестерёнка'
+  test_refs: [КП-003, КП-005, КП-010, КП-011, КП-012, КП-013, КП-019]
+  write_files: [src/ui/screens/home.js, src/ui/styles/home.css, src/ui/ds/assets/icons.svg, tests/ui/home.e2e.spec.ts]
+  parallel_group: pg-5
+  depends_on: [ЗД-007]
+- id: ЗД-009
+  type: ЗД
+  parent: РШ-001
+  input_contract: 'РШ-001…РШ-005 (модальное окно b4-modal, радиогруппы режимов с пояснением рядом, поле времени type=time 12:00, чек-бокс суммы под временем над исходящими, по умолчанию выключен); NotificationSettingsService (ЗД-006); UI-спецификация §3–§4, §8 (тексты T-20…T-34)'
+  output_contract: 'Окно настроек S2 (src/ui/screens/settings.js, src/ui/styles/settings.css): блок «Информация о приложении» и раздел «Уведомления» (время, режимы для исходящих и входящих с пояснением, чек-бокс суммы); сохранение через сервис, ошибка T-34, тост T-80'
+  test_refs: [КП-006, КП-007, КП-008, КП-009, КП-015, КП-019]
+  write_files: [src/ui/screens/settings.js, src/ui/styles/settings.css, tests/ui/settings.e2e.spec.ts]
+  parallel_group: pg-5
+  depends_on: [ЗД-006]
+- id: ЗД-010
+  type: ЗД
+  parent: РШ-014
+  input_contract: 'NotificationGateway.onAction/consumeLaunchAction (ЗД-005), NotificationScheduler (ЗД-007), S1 подсветка (ЗД-008), окно настроек S2 (ЗД-009)'
+  output_contract: 'Композиционный корень src/ui/app.js: сборка зависимостей; reschedule() на старте/возврате; подписка onAction → открытие S1 и подсветка targetAccountId (с валидацией); холодный старт из consumeLaunchAction; открытие S2 по шестерёнке'
+  test_refs: [КП-010, КП-016, КП-018]
+  write_files: [src/ui/app.js, tests/ui/notifications-flow.e2e.spec.ts]
+  parallel_group: pg-6
+  depends_on: [ЗД-005, ЗД-007, ЗД-008, ЗД-009]
 - id: ИН-003
   type: ИН
   title: 'Косметические правки: брендинг, подписи, порядок и навигация'

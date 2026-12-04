@@ -18,6 +18,7 @@
 | `assets/app-icon.svg` | Утверждённый исходник иконки приложения (копия `Brand/Icons/B⁴e Money Mind Icon.svg`); вход генерации launcher-ресурсов |
 | `scripts/gen-launcher-icons.sh` | Генерация launcher-ресурсов Android (`res/mipmap-*`) из `assets/app-icon.svg`; вызывается в CI и вручную (ИН-003, ТР-002) |
 | `scripts/check-security-controls.sh` | Проверка обязательных security-контролей ИН-004/ИН-006 (`allowBackup=false`, `usesCleartextTraffic=false`, запрет логирования реквизитов, запрет `QUERY_ALL_PACKAGES`); вызывается в CI и вручную |
+| `scripts/check-notifications-controls.sh` | Проверка зависимости `@capacitor/local-notifications` в `package.json` и разрешений Android ИН-002 (`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`) в `AndroidManifest.xml`; вызывается в CI и вручную |
 
 ## Схема
 
@@ -62,6 +63,24 @@ bash infra/scripts/check-security-controls.sh
 приложений (TM-N8, ИН-006). Контроли allow-list схем `http(s)`, транзакционной миграции
 v1→v2 и дедупликации при миграции v2→v3 доказываются unit-тестами. Тот же шаг выполняется
 в CI (задание `quality`).
+
+## Зависимость и разрешения ИН-002 (уведомления)
+
+Единственная новая рантайм-зависимость ИН-002 — плагин локальных уведомлений
+`@capacitor/local-notifications ^6.x` (`docs/arch/ИН-002/runtime.md` §1). Он объявляется в
+`package.json`, подтягивается `npm ci` и регистрируется `npx cap sync android`; в собранном APK
+его наличие проверяет `scripts/check-apk-assets.sh`. Разрешения Android
+(`POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`)
+задаются в `android/app/src/main/AndroidManifest.xml` (`runtime.md` §3). Проверка того и другого:
+
+```bash
+# из корня репозитория money-mind
+bash infra/scripts/check-notifications-controls.sh
+```
+
+Скрипт только читает файлы. Тот же шаг выполняется в CI (задание `quality`,
+`.github/workflows/ci.yml`); миграция схемы v4 и модули напоминаний покрываются unit-тестами
+(`tests/**/*.test.ts`, шаг `test:coverage`).
 
 ## E2E-проверки ИН-006 (Playwright)
 
