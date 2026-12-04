@@ -845,6 +845,16 @@ nodes:
   write_files: [src/native/notification-gateway.ts, package.json, .github/workflows/ci.yml, android/app/src/main/AndroidManifest.xml, tests/device/notification-gateway.test.ts]
   parallel_group: pg-3
   depends_on: [ЗД-001]
+- id: ИК-052
+  type: ИК
+  parent: ЗД-005
+  commit: 5bc673d
+  test_refs:
+  - КП-016
+  - КП-017
+  - КП-018
+  - КП-019
+  sbom_ref: null
 - id: ЗД-006
   type: ЗД
   parent: РШ-010
