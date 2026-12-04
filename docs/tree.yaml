@@ -791,6 +791,15 @@ nodes:
   write_files: [src/data/schema.ts, src/data/migrations.ts, src/data/notification-settings-repository.ts, tests/data/migration-v4.test.ts, tests/data/notification-settings-repository.test.ts]
   parallel_group: pg-2
   depends_on: [ЗД-001]
+- id: ИК-049
+  type: ИК
+  parent: ЗД-002
+  commit: b5b0529
+  test_refs:
+  - КП-006
+  - КП-007
+  - КП-015
+  sbom_ref: null
 - id: ЗД-003
   type: ЗД
   parent: РШ-011
