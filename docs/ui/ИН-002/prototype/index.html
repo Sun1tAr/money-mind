@@ -365,6 +365,30 @@
   </div>
 </dialog>
 
+<!-- ================= D2. Диалог подтверждения (переиспользуется из ИН-004) =================
+     Подтверждение оплаты/получения одного счёта выполняется через существующий диалог ИН-004
+     (D2 с фактической суммой), он сохраняется (ЗД-008, решение B). После подтверждения в
+     приложении вызывается NotificationScheduler.cancelForAccount. -->
+<dialog class="b4-modal mm-confirm-dialog" id="dlg-confirm" aria-labelledby="mm-confirm-title">
+  <div class="b4-modal__head">
+    <h2 class="b4-modal__title" id="mm-confirm-title">Подтвердить счёт?</h2>
+    <button class="b4-btn b4-btn--ghost b4-btn--icon" type="button" data-confirm-close aria-label="Закрыть"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-close"/></svg></button>
+  </div>
+  <div class="b4-modal__body">
+    <p data-confirm-card></p>
+    <div class="b4-field" data-confirm-field>
+      <label class="b4-label" for="mm-confirm-amount">Фактическая сумма, ₽ <span class="req">*</span></label>
+      <input class="b4-input" id="mm-confirm-amount" name="confirm_amount" type="number" min="0" step="0.01"
+             inputmode="decimal" required aria-invalid="false" data-confirm-amount value="970">
+      <span class="b4-hint" data-confirm-hint>Поле предзаполнено плановой суммой счёта. При необходимости укажите фактическую сумму.</span>
+    </div>
+  </div>
+  <div class="b4-modal__foot">
+    <button class="b4-btn b4-btn--secondary" type="button" data-confirm-close>Отмена</button>
+    <button class="b4-btn b4-btn--primary" type="button" data-confirm-ok"><svg class="b4-icon"><use href="ds/assets/icons.svg#i-check"/></svg> Подтвердить</button>
+  </div>
+</dialog>
+
 <script src="ds/ds.js"></script>
 <script src="app.js"></script>
 </body>

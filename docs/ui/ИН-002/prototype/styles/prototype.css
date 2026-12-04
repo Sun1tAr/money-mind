@@ -150,6 +150,11 @@
    пояснение доступно рядом с выбором (ТР-009, КП-009; H4a rev2, замечание 2).
    Отдельной кнопки «i» и отдельного экрана пояснения нет. */
 
+/* ---------- Диалог подтверждения D2 (переиспользуется из ИН-004, ЗД-008) ---------- */
+.b4-modal.mm-confirm-dialog { max-width: 360px; }
+.mm-confirm-dialog [data-confirm-card] { margin: 0; font-size: var(--fs-ui); font-weight: 700; }
+.mm-confirm-dialog .req { color: var(--red-500); }
+
 /* ---------- S4. Уведомления (симуляция системных поверхностей) ---------- */
 .proto-notifs { display: grid; gap: var(--space-4); }
 .proto-notif {

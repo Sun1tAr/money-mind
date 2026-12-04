@@ -2,7 +2,8 @@
    Прототип ИН-002 — интерактив.
    Переключение экранов и состояний, окно настроек (шестерёнка), пояснение
    режимов рядом с выбором, чек-бокс суммы, симуляция поверхностей уведомлений,
-   подтверждение одним тапом по карточке (без диалога).
+   подтверждение через диалог D2 ИН-004 (с фактической суммой); после подтверждения —
+   прекращение напоминаний (cancelForAccount).
    Зависит от ds/ds.js (тема, закрытие диалогов по [data-close], тосты).
    ========================================================================= */
 (function () {
@@ -92,10 +93,56 @@
     $$('[data-ncard-hidden]').forEach(function (el) { el.hidden = showAmount; });
   }
 
-  /* ---------- Подтверждение — один тап по карточке, без диалога (КП-003/005/010) ----------
-     Обратная связь — состояние карточки (серая + метка) и невизуальное объявление
-     для вспомогательных технологий; видимый тост убран (H4a-r2, замечание 5). */
-  function confirmCard(card) {
+  /* ---------- Подтверждение — через диалог D2 (переиспользуется из ИН-004, ЗД-008) ----------
+     Кнопка на карточке открывает существующий диалог подтверждения с полем фактической суммы
+     (D2, без изменений из ИН-004). После «Подтвердить» карточка становится серой, напоминания
+     по счёту прекращаются (в приложении вызывается NotificationScheduler.cancelForAccount).
+     Обратная связь — состояние карточки (серая + метка) и невизуальное объявление для
+     вспомогательных технологий; видимый тост убран (H4a-r2, замечание 5). */
+  var confirmDialog = $('#dlg-confirm');
+  var confirmInput = confirmDialog ? $('[data-confirm-amount]', confirmDialog) : null;
+  var confirmField = confirmDialog ? $('[data-confirm-field]', confirmDialog) : null;
+  var confirmHint = confirmDialog ? $('[data-confirm-hint]', confirmDialog) : null;
+  var AMOUNT_HINT = 'Поле предзаполнено плановой суммой счёта. При необходимости укажите фактическую сумму.';
+  var pendingCard = null;
+
+  function setConfirmError(bad) {
+    if (!confirmField) return;
+    confirmField.classList.toggle('is-error', bad);
+    confirmInput.setAttribute('aria-invalid', String(bad));
+    confirmHint.textContent = bad ? 'Укажите сумму в рублях' : AMOUNT_HINT;
+    if (bad) confirmInput.focus();
+  }
+
+  function readAmountValid() {
+    var raw = String(confirmInput.value).trim().replace(',', '.');
+    if (!raw) return false;
+    var rubles = Number(raw);
+    return isFinite(rubles) && rubles >= 0;
+  }
+
+  /* Открывает диалог D2: заголовок со счётом, поле предзаполнено плановой суммой. */
+  function openConfirm(card) {
+    pendingCard = card;
+    var titleEl = card.querySelector('.mm-card__title');
+    var amountMinor = Number(card.getAttribute('data-amount-minor')) || 0;
+    $('[data-confirm-card]', confirmDialog).textContent = 'Счёт «' + (titleEl ? titleEl.textContent : '') + '»';
+    confirmInput.value = String(amountMinor / 100);
+    setConfirmError(false);
+    confirmDialog.showModal();
+    confirmInput.focus();
+  }
+
+  /* Закрывает диалог; при confirmed=true применяет подтверждение к счёту. */
+  function settleConfirm(confirmed) {
+    var card = pendingCard;
+    pendingCard = null;
+    if (confirmDialog.open) confirmDialog.close();
+    if (confirmed && card) applyConfirm(card);
+  }
+
+  /* Применяет подтверждение: карточка серая, напоминания прекращаются (cancelForAccount). */
+  function applyConfirm(card) {
     var type = card.getAttribute('data-type');
     card.setAttribute('data-done', '1');
     card.classList.remove('mm-card--highlight');
@@ -104,6 +151,26 @@
       live.textContent = (type === 'in' ? 'Получение подтверждено' : 'Оплата подтверждена')
         + '. Напоминания по этому счёту прекращаются.';
     }
+  }
+
+  if (confirmDialog) {
+    confirmDialog.addEventListener('click', function (event) {
+      if (event.target === confirmDialog) { settleConfirm(false); return; }
+      if (event.target.closest('[data-confirm-close]')) { settleConfirm(false); return; }
+      if (event.target.closest('[data-confirm-ok]')) {
+        if (!readAmountValid()) { setConfirmError(true); return; }
+        settleConfirm(true);
+      }
+    });
+    confirmInput.addEventListener('input', function () {
+      if (confirmField.classList.contains('is-error')) setConfirmError(false);
+    });
+    confirmDialog.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      settleConfirm(false);
+    });
+    /* Закрытие диалога (Esc, клик по фону, системное) без подтверждения — счёт не меняется. */
+    confirmDialog.addEventListener('close', function () { pendingCard = null; });
   }
 
   /* ---------- Тост ---------- */
@@ -164,7 +231,7 @@
     }
 
     var confirmBtn = event.target.closest('[data-confirm]');
-    if (confirmBtn) { confirmCard(confirmBtn.closest('.mm-card')); return; }
+    if (confirmBtn) { openConfirm(confirmBtn.closest('.mm-card')); return; }
 
     // Клик по карточке — открытие редактирования (в прототипе: пояснение).
     var openEdit = event.target.closest('[data-open-edit]');
