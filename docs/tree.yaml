@@ -809,6 +809,14 @@ nodes:
   write_files: [src/services/reminder-planner.ts, tests/services/reminder-planner.test.ts]
   parallel_group: pg-2
   depends_on: [ЗД-001]
+- id: ИК-050
+  type: ИК
+  parent: ЗД-003
+  commit: 9b6d642
+  test_refs:
+  - КП-001
+  - КП-007
+  sbom_ref: null
 - id: ЗД-004
   type: ЗД
   parent: РШ-013
