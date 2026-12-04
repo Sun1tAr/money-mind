@@ -89,3 +89,26 @@ bash infra/scripts/check-notifications-controls.sh
 дней, тосты, способы оплаты (КП-027, КП-028; `docs/arch/ИН-006/runtime.md` §4). Локально —
 `npx playwright install --with-deps chromium && npm run test:e2e`. В `infra/` отдельных
 сервисов для e2e нет: каждый spec сам поднимает статический сервер приложения (офлайн).
+
+## Проверка контура (G5/G7)
+
+Проект — локальное Android-приложение; self-hosted сервера нет, поэтому классическая эмуляция
+«stage с нуля» (`compose.prod.yaml` + `env/stage.env`) **неприменима**: серверного рантайма, БД и
+внешних портов в проекте нет (решение `archive/ИН-001/decisions/ИН-001-delivery-github-release.md`).
+Эквивалент проверки контура для этого проекта:
+
+1. **Локальная среда (фактически выполнено на G7).**
+
+   ```bash
+   docker compose -f infra/compose.local.yaml config -q
+   docker compose -f infra/compose.local.yaml --profile prototype up -d
+   # web :8081 и prototype :8080 — healthcheck healthy, GET /healthz = 200
+   docker compose -f infra/compose.local.yaml --profile prototype down --remove-orphans
+   ```
+
+2. **Сборка «из чистого клона»** воспроизводится в CI (задание `apk`): `npm ci` → `npm run build` →
+   `npx cap sync android` → `./gradlew assembleRelease`; затем пост-проверки `infra/scripts/check-apk-assets.sh`.
+3. **Офлайн e2e** (`npm run test:e2e`) — шаг задания `quality`; поверхности уведомлений ОС
+   воспроизводятся только ручной приёмкой на устройстве (H6).
+
+Итог G7: локальная compose поднимается и проходит healthcheck; stage-эмуляция неприменима (обосновано).

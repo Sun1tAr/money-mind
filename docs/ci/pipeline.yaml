@@ -2,7 +2,7 @@
 # Проект: локальное Android-приложение (Capacitor/WebView + SQLite). Серверного рантайма нет.
 # Доставка APK конечному пользователю — GitHub Release (asset app-release.apk, постоянная ссылка);
 # self-hosted сервер (VPS/домен/TLS/Docker-хост) не используется.
-# Решение: customer/decisions/ИН-001-delivery-github-release.md.
+# Решение: archive/ИН-001/decisions/ИН-001-delivery-github-release.md.
 #
 # ИН-003 (дельта): пайплайн не меняет триггеры и среды. В сборку APK добавлены:
 #   - брендинг: appName «Money Mind» (capacitor.config.ts, res/strings.xml) и
