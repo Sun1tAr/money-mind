@@ -958,6 +958,15 @@ nodes:
   - КП-016
   - КП-018
   sbom_ref: null
+- id: ЗД-011
+  type: ЗД
+  parent: РШ-010
+  input_contract: 'Единая фабрика createDeviceStorage (src/data/device-storage.ts: DeviceStorage/DeviceStorageOptions, createDeviceDb → migrate → Sqlite*Repository над одним соединением, идемпотентна); NotificationSettingsRepository (src/data/notification-settings-repository.ts, ЗД-002/ИК-049); контракты docs/arch/ИН-002/api/contracts.md §2, §4, data-model.md §2 (NOTIFICATION_SETTINGS, схема v4); текущий дубль сборки в src/ui/app.js (openDeviceStorage, ЗД-010/ИК-057)'
+  output_contract: 'createDeviceStorage возвращает notificationSettings (SqliteNotificationSettingsRepository) над тем же соединением — DeviceStorage.notificationSettings; src/ui/app.js (openDeviceStorage) вызывает одну фабрику createDeviceStorage() и не собирает репозитории повторно; дублирующий набор (createDeviceDb + migrate + Sqlite*Repository в app.js) удалён; поведение не меняется — настройки читаются/пишутся из той же локальной БД, единственность точки сборки хранилища (DRY) [ТР-006, ТР-007; КП-006/007/015]'
+  test_refs: [КП-006, КП-007, КП-015]
+  write_files: [src/data/device-storage.ts, src/ui/app.js, tests/device/sqlite-driver.test.ts]
+  parallel_group: pg-7
+  depends_on: [ЗД-010]
 - id: ИН-003
   type: ИН
   title: 'Косметические правки: брендинг, подписи, порядок и навигация'
