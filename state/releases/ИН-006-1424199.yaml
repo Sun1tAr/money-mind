@@ -1,6 +1,6 @@
 schema: b4e/release@1
 initiative: ИН-006
-commit: 1424199
+commit: "1424199"
 workflow: null
 contours:
 - stage

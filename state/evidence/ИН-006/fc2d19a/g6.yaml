@@ -1,4 +1,4 @@
-schema: b4e/evidence@1
+schema: b4e/g6-evidence@1
 initiative: ИН-006
 commit: "fc2d19a"
 tests: pass

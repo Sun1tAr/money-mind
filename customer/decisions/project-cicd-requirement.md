@@ -1,8 +1,10 @@
 ---
 id: project-cicd-requirement
 source: H2a
+initiative: ИН-001
 by: заказчик
 at: 2026-11-30T19:02:34Z
+status: approved
 supersedes: —
 ---
 

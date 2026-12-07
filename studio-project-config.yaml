@@ -1,0 +1,144 @@
+schema_version: 1
+config_version: 1
+config_status: approved
+project:
+  slug: money-mind
+  name: money-mind
+  profile:
+    id: mobile_application
+    other_type_label: null
+modules:
+  selected:
+  - notifications
+  - docker
+  declined:
+  - id: copywriting_content
+    reason: Локальное приложение без публичного контента и текстов страниц.
+  - id: seo
+    reason: Не публичный сайт; SEO-продвижение не применяется.
+  - id: multilingual
+    reason: Один язык интерфейса.
+  - id: web_analytics
+    reason: Офлайн-приложение, сбор аналитики не ведётся.
+  - id: ecommerce
+    reason: Нет каталога, корзины и заказов.
+  - id: payment_systems
+    reason: Нет реальных платёжных операций; платёжный способ — лишь ссылка/навигация.
+  - id: crm_integration
+    reason: Нет интеграций с CRM.
+  - id: marketing_integrations
+    reason: Нет маркетинговых каналов.
+  - id: admin_panel
+    reason: Нет административного интерфейса и серверного управления.
+  - id: authorization_roles
+    reason: Нет учётных записей и ролей; данные локальны на устройстве.
+  - id: external_api_integrations
+    reason: Приложение полностью офлайн, внешних API нет.
+  - id: realtime_websocket
+    reason: Нет real-time взаимодействия.
+  - id: file_upload_processing
+    reason: Загрузка/обработка пользовательских файлов не требуется.
+  - id: cloud_vps
+    reason: Серверная часть не используется (доставка — GitHub Release).
+  - id: monitoring_logging
+    reason: Нет серверного контура для наблюдаемости.
+  - id: backup
+    reason: Данные локальны на устройстве; серверный бэкап не применяется.
+  - id: enhanced_security
+    reason: Базовых мер профиля достаточно; повышенный профиль не запрашивался.
+  - id: branding
+    reason: Фирменный стиль не пересматривается в рамках конфигурации.
+  - id: animations_interactions
+    reason: Сложные анимации/интерактив не требуются.
+  - id: accessibility
+    reason: Повышенные требования доступности не запрашивались.
+  submodules:
+    selected: []
+    declined:
+    - id: seo_articles
+      reason: Проект не является публичным сайтом; статьи не применяются.
+team:
+  core_agents:
+  - studio-project-manager
+  - studio-understanding
+  - studio-back-translation
+  - studio-requirements
+  - studio-solution-ui
+  - studio-solution-architecture
+  - studio-delivery-lead
+  - studio-cicd
+  - studio-decomposition
+  - studio-implementer
+  - studio-reviewer
+  - studio-accumulator
+  - studio-archive
+  - studio-message-writer
+  - studio-system-operator
+  - studio-local-acceptance-tester
+  project_assignments:
+  - agent_id: studio-solution-architecture
+    assigned-skills:
+    - studio-design-architecture
+    activated_by:
+    - notifications
+    customer_approved: true
+  - agent_id: studio-implementer
+    assigned-skills:
+    - studio-implement-quality
+    - studio-design-tests
+    activated_by:
+    - notifications
+    - docker
+    customer_approved: true
+  - agent_id: studio-reviewer
+    assigned-skills:
+    - studio-review-code
+    activated_by:
+    - notifications
+    - docker
+    customer_approved: true
+  - agent_id: studio-cicd
+    assigned-skills:
+    - studio-engineer-delivery
+    - studio-infra-kit
+    activated_by:
+    - docker
+    customer_approved: true
+  customer_approval: approved
+delivery_requirements:
+  ci:
+    baseline: required_by_studio
+    additional_checks:
+    - check: security
+      classification: requirement
+      note: Обязательные проверки безопасности (секреты, зависимости).
+    - check: e2e
+      classification: requirement
+      note: Пользовательские сценарии в браузере (Playwright).
+  cd:
+    mode: manual
+    source: studio_default
+    classification: preference
+  infrastructure:
+    server:
+      value: "no"
+      classification: requirement
+      note: Приложение локальное, серверный контур не используется.
+    docker:
+      value: "yes"
+      classification: requirement
+      note: Локальная compose-среда и прототип (infra/compose.local.yaml).
+  artifact_delivery:
+    channels:
+    - channel: GitHub Release (APK)
+      classification: requirement
+      note: Доставка подписанного APK через GitHub Release.
+    note: null
+  additional_notes: []
+approvals:
+  project_manager:
+    status: approved
+    approved_at: "2026-12-07T00:00:00Z"
+  customer:
+    status: approved
+    approved_at: "2026-12-07T00:00:00Z"
