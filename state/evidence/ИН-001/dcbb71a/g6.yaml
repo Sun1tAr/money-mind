@@ -1,5 +1,3 @@
-# Evidence-бандл G6 (ИН-001). Источник: локальные прогоны (npm test/lint/build/coverage, npm audit),
-# подтверждённые независимым ревью (docs/reviews/ИН-001/*.md — 9/9 approve).
 commit: dcbb71a
 tests: pass
 lint: pass
@@ -8,9 +6,10 @@ coverage: 99.24
 security:
   high_critical: 0
 notes:
-  - "tests: npm test 87/87 + e2e 21/21 (Playwright/Chromium)"
-  - "lint: eslint exit 0; typecheck tsc --noEmit exit 0"
-  - "build: npm run build ok (app.bundle.js)"
-  - "coverage: 99.24% lines (порог 70%)"
-  - "security: npm audit high/critical = 0; --omit=dev = 0"
-  - "reviews: все отчёты docs/reviews/ИН-001/*.md — approve"
+- 'tests: npm test 87/87 + e2e 21/21 (Playwright/Chromium)'
+- 'lint: eslint exit 0; typecheck tsc --noEmit exit 0'
+- 'build: npm run build ok (app.bundle.js)'
+- 'coverage: 99.24% lines (порог 70%)'
+- 'security: npm audit high/critical = 0; --omit=dev = 0'
+- 'reviews: все отчёты docs/reviews/ИН-001/*.md — approve'
+schema: b4e/g6-evidence@1
